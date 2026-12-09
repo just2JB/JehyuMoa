@@ -1,12 +1,6 @@
 /* ---------- 지도보기 (실제 지도) ----------
-   Leaflet + OpenStreetMap 데이터(CARTO 밝은 지도 타일) 위에 목록과 같은 조건의 가게를
-   Figma '지도 썸네일 핀'으로 보여 줘요. 가까운 핀은 묶어서 숫자로, 핀을 누르면 아래 카드.
-   다른 지도(카카오맵 등)로 바꿀 때는 MAP_TILES와 이 컴포넌트만 바꾸면 돼요. */
-const MAP_TILES = {
-  url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-  maxZoom: 19,
-};
+   목록과 같은 조건의 가게를 Figma '지도 썸네일 핀'으로 보여 줘요. 가까운 핀은 묶어서 숫자로, 핀을 누르면 아래 카드.
+   지도 엔진(네이버 지도 · OpenStreetMap)은 src/lib/maps.js의 createMap()이 골라요. */
 const MAP_START_ZOOM = 17;
 const CLUSTER_PX = 44; // 화면에서 이 거리보다 가까운 핀은 하나로 묶어요
 
@@ -31,8 +25,8 @@ function pinHtml(store, count, on) {
 function clusterOnMap(map, stores) {
   const groups = [];
   stores.forEach((s) => {
-    const pt = map.latLngToLayerPoint([s.lat, s.lng]);
-    const g = groups.find((gr) => gr.pt.distanceTo(pt) < CLUSTER_PX);
+    const pt = map.project(s);
+    const g = groups.find((gr) => Math.hypot(gr.pt.x - pt.x, gr.pt.y - pt.y) < CLUSTER_PX);
     if (g) g.stores.push(s);
     else groups.push({ pt, stores: [s] });
   });
@@ -43,35 +37,48 @@ function MapScreen(props) {
   const { stores, base, rowProps, searchQuery, myPos } = props;
   const boxRef = useRef(null);
   const mapRef = useRef(null);
-  const layerRef = useRef(null);
   const [zoom, setZoom] = useState(MAP_START_ZOOM);
   const [selected, setSelected] = useState(null); // 묶음 대표 가게 id
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false); // 지도가 만들어진 뒤에 핀을 그려요
+  const [forceOsm, setForceOsm] = useState(false); // 네이버 인증 실패 → OpenStreetMap으로 다시 만들기
 
-  // 지도 만들기 (탭에 들어올 때 한 번)
+  // 지도 만들기 (탭에 들어올 때 한 번 · 네이버 SDK는 처음 한 번만 내려받아요)
   useEffect(() => {
-    if (!window.L) {
-      setFailed(true);
-      return;
-    }
-    const start = basePoint(base);
-    const map = L.map(boxRef.current, { zoomControl: false, attributionControl: true }).setView([start.lat, start.lng], MAP_START_ZOOM);
-    L.tileLayer(MAP_TILES.url, { attribution: MAP_TILES.attribution, maxZoom: MAP_TILES.maxZoom, subdomains: "abcd" }).addTo(map);
-    map.attributionControl.setPrefix(false);
-    layerRef.current = L.layerGroup().addTo(map);
-    map.on("zoomend", () => setZoom(map.getZoom()));
-    map.on("click", () => setSelected(null));
-    mapRef.current = map;
-    setReady(true);
-    // 탭 전환 직후 크기가 0일 수 있어 한 번 더 맞춰요
-    const t = setTimeout(() => map.invalidateSize(), 0);
+    let alive = true;
+    let map = null;
+    let timer = null;
+    createMap(boxRef.current, {
+      center: basePoint(base),
+      zoom: MAP_START_ZOOM,
+      forceOsm,
+      onZoom: (z) => setZoom(z),
+      onClick: () => setSelected(null),
+      onFail: () => alive && setForceOsm(true),
+    }).then((m) => {
+      if (!m) {
+        if (alive) setFailed(true);
+        return;
+      }
+      if (!alive) {
+        m.destroy();
+        return;
+      }
+      map = m;
+      mapRef.current = m;
+      setZoom(m.getZoom());
+      setReady(true);
+      // 탭 전환 직후 크기가 0일 수 있어 한 번 더 맞춰요
+      timer = setTimeout(() => m.relayout(), 0);
+    });
     return () => {
-      clearTimeout(t);
-      map.remove();
+      alive = false;
+      clearTimeout(timer);
+      if (map) map.destroy();
       mapRef.current = null;
+      setReady(false);
     };
-  }, []);
+  }, [forceOsm]);
 
   const groups = useMemo(() => (mapRef.current ? clusterOnMap(mapRef.current, stores) : []), [stores, zoom, ready]);
   const selGroup = groups.find((g) => g.stores[0].id === selected) || null;
@@ -83,42 +90,38 @@ function MapScreen(props) {
   // 핀 · 기준점 그리기
   useEffect(() => {
     const map = mapRef.current;
-    const layer = layerRef.current;
-    if (!map || !layer) return;
-    layer.clearLayers();
+    if (!map) return;
 
     const gate = BASES.gate;
-    L.marker([gate.lat, gate.lng], {
-      interactive: false,
-      icon: L.divIcon({ className: "map-gate-icon", html: `<span class="map-gate"><img src="images/map/dot.svg" width="8" height="8" alt="" />ERICA 정문</span>`, iconSize: null }),
-    }).addTo(layer);
-
+    const markers = [
+      {
+        lat: gate.lat,
+        lng: gate.lng,
+        anchor: "point",
+        html: `<span class="map-gate"><img src="images/map/dot.svg" width="8" height="8" alt="" />ERICA 정문</span>`,
+      },
+    ];
     if (myPos) {
-      L.marker([myPos.lat, myPos.lng], {
-        interactive: false,
-        icon: L.divIcon({ className: "map-me-icon", html: `<span class="map-me" aria-label="내 위치"></span>`, iconSize: [18, 18] }),
-      }).addTo(layer);
+      markers.push({ lat: myPos.lat, lng: myPos.lng, anchor: "center", size: [18, 18], z: 1, html: `<span class="map-me" aria-label="내 위치"></span>` });
     }
-
     groups.forEach((g) => {
       const s = g.stores[0];
       const on = selected === s.id;
       const center = g.stores.length > 1 ? averagePoint(g.stores) : s;
-      const marker = L.marker([center.lat, center.lng], {
-        zIndexOffset: on ? 1000 : 0,
-        keyboard: true,
+      markers.push({
+        lat: center.lat,
+        lng: center.lng,
+        anchor: "point",
+        z: on ? 1000 : 2,
         title: g.stores.length > 1 ? `${s.name} 외 ${g.stores.length - 1}곳` : s.name,
-        icon: L.divIcon({ className: "pin-icon", html: pinHtml(s, g.stores.length, on), iconSize: [0, 0] }),
+        html: pinHtml(s, g.stores.length, on),
+        onClick: () => setSelected(s.id),
       });
-      marker.on("click", (e) => {
-        L.DomEvent.stopPropagation(e);
-        setSelected(s.id);
-      });
-      marker.addTo(layer);
     });
+    map.setMarkers(markers);
   }, [groups, selected, myPos]);
 
-  const goTo = (pt) => mapRef.current && mapRef.current.flyTo([pt.lat, pt.lng], Math.max(zoom, MAP_START_ZOOM), { duration: 0.5 });
+  const goTo = (pt) => mapRef.current && mapRef.current.flyTo(pt, Math.max(zoom, MAP_START_ZOOM));
   const home = basePoint(base);
 
   return (

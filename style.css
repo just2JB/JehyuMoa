@@ -1505,10 +1505,8 @@ img {
   font-family: inherit;
 }
 
-/* Leaflet 기본 스타일 덮기: 핀 아이콘 상자 없애고, 출처 표기는 작게 */
-.map-box .pin-icon,
-.map-box .map-gate-icon,
-.map-box .map-me-icon {
+/* Leaflet 기본 스타일 덮기: 핀 아이콘 상자 없애고, 출처 표기는 작게 (카카오맵은 상자가 없어요) */
+.map-box .map-marker-icon {
   background: none;
   border: none;
 }

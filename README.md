@@ -31,7 +31,7 @@
 | 소속 설정 | 사용자의 단과대학을 선택해 적용 가능한 제휴 확인 |
 | 동행 조건 설정 | 함께 방문하는 인원과 단과대학 구성을 설정 |
 | 제휴 상세 | 매장별 혜택, 적용 대상, 이용 조건 확인 |
-| 지도보기 | 실제 지도(OpenStreetMap)에서 제휴 가게 위치 확인, 카카오맵 길찾기 연결 |
+| 지도보기 | 실제 지도(네이버 지도 · 키가 없으면 OpenStreetMap)에서 제휴 가게 위치 확인, 카카오맵 길찾기 연결 |
 
 ## 기본 사용 흐름
 
@@ -59,7 +59,8 @@ HTML에서 CDN으로 라이브러리를 불러오고, `type="text/babel"`로 작
 | ReactDOM 18 | `ReactDOM.createRoot`를 통한 화면 렌더링 |
 | Babel Standalone | 브라우저에서 JSX 변환 |
 | CSS | 모바일 화면 레이아웃과 스타일 |
-| Leaflet 1.9 | 지도보기 화면의 실제 지도 (OpenStreetMap 데이터, CARTO 타일 · API 키 불필요) |
+| 네이버 지도 API v3 | 지도보기 화면의 실제 지도 (`NAVER_MAP_CLIENT_ID`가 있을 때 · 필요할 때만 불러와요) |
+| Leaflet 1.9 | 네이버 키가 없거나 인증에 실패할 때 쓰는 지도 (OpenStreetMap 데이터, CARTO 타일 · API 키 불필요) |
 
 ### 기본 파일 구성
 
@@ -69,10 +70,12 @@ JehyuMoa/
 ├── app.js              # 앱 조립: 상태 · 해시 라우팅 · 화면 연결 (마지막에 실행)
 ├── style.css           # 화면 스타일
 ├── config.example.js   # 설정 템플릿 (복사해서 config.js로 · config.js는 깃 제외)
+├── api/config.js       # Vercel 배포용: 환경변수로 config.js 내용을 만들어 줘요
+├── vercel.json         # /config.js 요청을 api/config로 보내기
 ├── src/
 │   ├── core.js         # React 훅, 로컬 설정 (가장 먼저)
 │   ├── data/           # constants.js (단과대 · 업종 · 정렬 · 거리 기준)
-│   ├── lib/            # storage · geo(거리) · condition(조건) · hours(영업) · search(한글 검색) · sort · router · data(데이터 불러오기·검사)
+│   ├── lib/            # storage · geo(거리) · maps(지도 엔진: 네이버 지도/OSM) · condition(조건) · hours(영업) · search(한글 검색) · sort · router · data(데이터 불러오기·검사)
 │   ├── components/     # common(아이콘·매장 줄·탭 등) · SortMenu · ConditionModal · Splash
 │   └── screens/        # ListScreen · MapScreen · FavoritesScreen · MyScreen · DetailScreen
 ├── data/stores.json    # 제휴 가게 · 혜택 데이터 (입력 방법: docs/data-guide.md)
@@ -129,6 +132,15 @@ cp config.example.js config.js   # 그다음 config.js에 값 입력
 - `config.js`는 `.gitignore`에 있어 깃에 올라가지 않습니다. 템플릿은 `config.example.js`입니다.
 - 브라우저에서 보이는 값이므로 **도메인 제한이 걸린 공개용 키만** 넣고, 비밀 키는 넣지 않습니다.
 - 파일이 없어도 앱은 기본값(키가 필요 없는 OpenStreetMap 지도)으로 동작합니다.
+
+| 설정 이름 | 넣는 값 | 비어 있으면 |
+| --- | --- | --- |
+| `NAVER_MAP_CLIENT_ID` | 네이버 클라우드 Maps Application의 **Client ID** | OpenStreetMap 지도 |
+| `DATA_URL` | 제휴 데이터 JSON 주소 (선택) | `data/stores.json` |
+
+**배포(Vercel)** 에는 `config.js`가 없으므로 Vercel 프로젝트 → Settings → Environment Variables에 같은 이름으로 넣습니다. `vercel.json`이 `/config.js` 요청을 `api/config.js`로 보내고, 이 함수가 환경변수로 같은 설정을 만들어 줍니다. 값을 바꾼 뒤에는 다시 배포해야 적용됩니다.
+
+**네이버 클라우드 설정** — 콘솔 → Maps → Application 등록에서 **Dynamic Map** API를 선택하고, Web 서비스 URL에 사이트 주소(`https://jehyumoa.vercel.app`, 로컬 `http://127.0.0.1:5500` · `http://localhost:5500`)를 등록한 뒤 인증 정보의 **Client ID**를 씁니다. Client Secret은 넣지 않습니다. 등록하지 않은 주소(예: Vercel 미리보기 주소)에서는 인증이 실패해 자동으로 OpenStreetMap이 나옵니다.
 
 화면은 React 컴포넌트로 나누고, 수업 예제처럼 `React.useState`와 props를 이용해 화면 전환과 사용자 선택을 관리합니다.
 앱 파일 추가 후 VS Code의 Live Server 등 로컬 HTTP 서버에서 `index.html`을 실행합니다. CDN 라이브러리를 불러오려면 인터넷 연결이 필요합니다.

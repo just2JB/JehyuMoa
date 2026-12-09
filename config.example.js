@@ -5,13 +5,15 @@
    3. 값이 비어 있으면 앱은 기본값으로 동작해요.
 
    주의: 이 앱은 빌드 없이 브라우저에서 바로 실행되므로, 여기 넣은 값은
-   사이트를 여는 사람의 브라우저에서 볼 수 있어요. 지도 JavaScript 키처럼
-   '도메인 제한'으로 보호되는 공개용 키만 넣고, 비밀 키(REST·Admin 키 등)는 넣지 마세요.
+   사이트를 여는 사람의 브라우저에서 볼 수 있어요. 지도 Client ID처럼
+   '도메인(Web 서비스 URL) 제한'으로 보호되는 공개용 키만 넣고, 비밀 키(Client Secret 등)는 넣지 마세요.
    ========================================================= */
 window.JEHYUMOA_CONFIG = {
-  // 카카오맵으로 바꿀 때 쓰는 JavaScript 키 (https://developers.kakao.com → 내 애플리케이션 → 앱 키)
-  // 비어 있으면 키가 필요 없는 OpenStreetMap 지도를 써요.
-  KAKAO_MAP_JS_KEY: "",
+  // 네이버 지도 Client ID (네이버 클라우드 콘솔 → Maps → Application → 인증 정보의 Client ID)
+  // 이 키를 쓰는 주소(예: http://127.0.0.1:5500)를 Application의 Web 서비스 URL에 등록해야 지도가 떠요.
+  // 비어 있거나 인증에 실패하면 키가 필요 없는 OpenStreetMap 지도를 써요.
+  // 배포(Vercel)에서는 이 파일 대신 Vercel 환경변수 NAVER_MAP_CLIENT_ID를 써요.
+  NAVER_MAP_CLIENT_ID: "",
 
   // 제휴 데이터 파일 위치 (실제 데이터를 다른 곳에 두면 바꿔요)
   DATA_URL: "data/stores.json",
