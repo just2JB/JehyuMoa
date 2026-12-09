@@ -1,6 +1,6 @@
 /* ---------- 지도보기 (실제 지도) ----------
    목록과 같은 조건의 가게를 Figma '지도 썸네일 핀'으로 보여 줘요. 가까운 핀은 묶어서 숫자로, 핀을 누르면 아래 카드.
-   지도 엔진(카카오맵 · OpenStreetMap)은 src/lib/maps.js의 createMap()이 골라요. */
+   지도 엔진(네이버 지도 · OpenStreetMap)은 src/lib/maps.js의 createMap()이 골라요. */
 const MAP_START_ZOOM = 17;
 const CLUSTER_PX = 44; // 화면에서 이 거리보다 가까운 핀은 하나로 묶어요
 
@@ -41,8 +41,9 @@ function MapScreen(props) {
   const [selected, setSelected] = useState(null); // 묶음 대표 가게 id
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false); // 지도가 만들어진 뒤에 핀을 그려요
+  const [forceOsm, setForceOsm] = useState(false); // 네이버 인증 실패 → OpenStreetMap으로 다시 만들기
 
-  // 지도 만들기 (탭에 들어올 때 한 번 · 카카오 SDK는 처음 한 번만 내려받아요)
+  // 지도 만들기 (탭에 들어올 때 한 번 · 네이버 SDK는 처음 한 번만 내려받아요)
   useEffect(() => {
     let alive = true;
     let map = null;
@@ -50,8 +51,10 @@ function MapScreen(props) {
     createMap(boxRef.current, {
       center: basePoint(base),
       zoom: MAP_START_ZOOM,
+      forceOsm,
       onZoom: (z) => setZoom(z),
       onClick: () => setSelected(null),
+      onFail: () => alive && setForceOsm(true),
     }).then((m) => {
       if (!m) {
         if (alive) setFailed(true);
@@ -73,8 +76,9 @@ function MapScreen(props) {
       clearTimeout(timer);
       if (map) map.destroy();
       mapRef.current = null;
+      setReady(false);
     };
-  }, []);
+  }, [forceOsm]);
 
   const groups = useMemo(() => (mapRef.current ? clusterOnMap(mapRef.current, stores) : []), [stores, zoom, ready]);
   const selGroup = groups.find((g) => g.stores[0].id === selected) || null;

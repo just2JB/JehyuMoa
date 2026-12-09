@@ -5,4 +5,4 @@
 const { useState, useEffect, useMemo, useRef } = React;
 
 /* 로컬 설정 (config.js · 없으면 기본값) */
-const CONFIG = Object.assign({ KAKAO_MAP_JS_KEY: "", DATA_URL: "data/stores.json" }, window.JEHYUMOA_CONFIG || {});
+const CONFIG = Object.assign({ NAVER_MAP_CLIENT_ID: "", DATA_URL: "data/stores.json" }, window.JEHYUMOA_CONFIG || {});
