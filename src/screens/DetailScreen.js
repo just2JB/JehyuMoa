@@ -20,7 +20,8 @@ function DetailScreen({ store, cond, isFav, onToggleFav, onClose, showToast }) {
     }
   };
 
-  const mapUrl = `https://map.kakao.com/link/to/${encodeURIComponent(store.name)},${store.lat},${store.lng}`;
+  // 네이버 지도 길찾기 (도착지만 정하고 출발지는 비워 둬요 · 좌표는 경도,위도 순서 · 학교 앞이라 도보)
+  const mapUrl = `https://map.naver.com/p/directions/-/${store.lng},${store.lat},${encodeURIComponent(store.name)},,/-/walk`;
 
   return (
     <div className="detail" role="dialog" aria-label={`${store.name} 상세`}>
