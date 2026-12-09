@@ -73,7 +73,12 @@ async function createMap(box, opts) {
 
 function createNaverMap(naver, box, { center, zoom, onZoom, onClick, onFail }) {
   const { maps } = naver;
-  const map = new maps.Map(box, {
+  // 네이버 지도는 받은 상자에 position: relative를 덮어써서 .map-box(absolute · inset 0)의 높이가 0이 돼요.
+  // 그래서 상자 안에 꽉 찬 div를 하나 더 만들어 거기에 그려요.
+  const el = document.createElement("div");
+  el.style.cssText = "width:100%;height:100%;";
+  box.appendChild(el);
+  const map = new maps.Map(el, {
     center: new maps.LatLng(center.lat, center.lng),
     zoom,
     minZoom: 7,
@@ -131,7 +136,7 @@ function createNaverMap(naver, box, { center, zoom, onZoom, onClick, onFail }) {
       });
     },
     flyTo: (pt, z) => map.morph(new maps.LatLng(pt.lat, pt.lng), z, { duration: 500 }),
-    relayout: () => map.setSize(new maps.Size(box.clientWidth, box.clientHeight)),
+    relayout: () => map.setSize(new maps.Size(el.clientWidth, el.clientHeight)),
     destroy() {
       naverAuthListeners.delete(authFail);
       clearMarkers();
