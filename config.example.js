@@ -9,8 +9,10 @@
    '도메인 제한'으로 보호되는 공개용 키만 넣고, 비밀 키(REST·Admin 키 등)는 넣지 마세요.
    ========================================================= */
 window.JEHYUMOA_CONFIG = {
-  // 카카오맵으로 바꿀 때 쓰는 JavaScript 키 (https://developers.kakao.com → 내 애플리케이션 → 앱 키)
-  // 비어 있으면 키가 필요 없는 OpenStreetMap 지도를 써요.
+  // 카카오맵 JavaScript 키 (https://developers.kakao.com → 내 애플리케이션 → 앱 키 → JavaScript 키)
+  // 이 키를 쓰는 주소(예: http://127.0.0.1:5500)를 카카오 앱의 JavaScript SDK 도메인에 등록해야 지도가 떠요.
+  // 비어 있거나 SDK를 못 불러오면 키가 필요 없는 OpenStreetMap 지도를 써요.
+  // 배포(Vercel)에서는 이 파일 대신 Vercel 환경변수 KAKAO_MAP_JS_KEY를 써요.
   KAKAO_MAP_JS_KEY: "",
 
   // 제휴 데이터 파일 위치 (실제 데이터를 다른 곳에 두면 바꿔요)

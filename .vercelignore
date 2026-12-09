@@ -1,0 +1,4 @@
+# 로컬 설정은 배포에 올리지 않아요 (배포는 api/config.js가 환경변수로 만들어요)
+/config.js
+.env
+.env.*
