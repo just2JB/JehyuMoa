@@ -14,8 +14,10 @@
    opts.interactive === false 이면 끌기 · 확대를 모두 막아요 (상세의 위치 미리보기처럼 스크롤 안에 있는 작은 지도) */
 
 const OSM_TILES = {
-  url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+  // CARTO 무료 타일은 이제 API 키가 없으면 'API KEY REQUIRED' 그림만 줘요. OSM 기본 타일은 키 없이 쓸 수 있어요
+  // (출처 표기 필수 · 대량 사용 금지: https://operations.osmfoundation.org/policies/tiles/)
+  url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자',
   maxZoom: 19,
 };
 
@@ -170,7 +172,7 @@ function createLeafletMap(box, { center, zoom, onZoom, onClick, interactive = tr
     ? {}
     : { dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false };
   const map = L.map(box, { zoomControl: false, attributionControl: true, ...still }).setView([center.lat, center.lng], zoom);
-  L.tileLayer(OSM_TILES.url, { attribution: OSM_TILES.attribution, maxZoom: OSM_TILES.maxZoom, subdomains: "abcd" }).addTo(map);
+  L.tileLayer(OSM_TILES.url, { attribution: OSM_TILES.attribution, maxZoom: OSM_TILES.maxZoom }).addTo(map);
   map.attributionControl.setPrefix(false);
   const layer = L.layerGroup().addTo(map);
   map.on("zoomend", () => onZoom && onZoom(map.getZoom()));
