@@ -2,7 +2,7 @@
    #/list */
 
 function ListScreen(props) {
-  const { searchQuery, stores, sort, base, onOpenSort, sortBtnRef, rowProps, cond, onResetFilters, category } = props;
+  const { searchQuery, stores, sort, base, onOpenSort, sortBtnRef, rowProps, cond, onResetFilters, updatedAt } = props;
   // 정렬 · 업종 · 조건 · 검색이 바뀌면 줄이 새 자리로 미끄러져 가요 (docs/motion.md M6)
   const listRef = useRef(null);
   useFlip(listRef, stores.map((s) => s.id).join(","));
@@ -18,7 +18,7 @@ function ListScreen(props) {
         </h1>
         <SortButton sort={sort} onClick={onOpenSort} btnRef={sortBtnRef} />
       </div>
-      <SortBasis sort={sort} base={base} />
+      <SortBasis sort={sort} base={base} updatedAt={updatedAt} />
       {stores.length === 0 ? (
         <div className="empty">
           <div className="empty-icon gray">

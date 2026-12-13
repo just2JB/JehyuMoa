@@ -1,7 +1,7 @@
 /* 마이 페이지
    #/my */
 
-function MyScreen({ cond, favCount, recentCount, sort, base, settings, setSettings, onOpenCondition, onOpenSortSetting, onOpenBase, goFavorites, onReport, showToast }) {
+function MyScreen({ cond, favCount, recentCount, sort, base, settings, setSettings, onOpenCondition, onOpenSortSetting, onOpenBase, goFavorites, goRecent, goGuide, updatedAt, onReport, showToast }) {
   const toggle = (key) => setSettings({ ...settings, [key]: !settings[key] });
   return (
     <div className="screen">
@@ -21,7 +21,7 @@ function MyScreen({ cond, favCount, recentCount, sort, base, settings, setSettin
               <small>즐겨찾기</small>
               <b>{favCount}곳</b>
             </button>
-            <button onClick={() => showToast("최근 본 가게 목록은 다음 단계에서 열 수 있어요")}>
+            <button onClick={goRecent}>
               <small>최근 본 가게</small>
               <b>{recentCount}곳</b>
             </button>
@@ -44,6 +44,7 @@ function MyScreen({ cond, favCount, recentCount, sort, base, settings, setSettin
 
         <section className="group">
           <h2>알림</h2>
+          <p className="group-note">알림 보내기는 준비 중이에요. 켜 둔 설정대로 준비되면 알려 드릴게요.</p>
           <button className="set-row" role="switch" aria-checked={settings.newDeal} onClick={() => toggle("newDeal")}>
             <span>새 제휴 알림</span>
             <span className={`toggle ${settings.newDeal ? "is-on" : ""}`} />
@@ -60,15 +61,16 @@ function MyScreen({ cond, favCount, recentCount, sort, base, settings, setSettin
             <span>제휴 정보 제보하기</span>
             <Icon name="chevron-right" size={18} />
           </button>
-          <button className="set-row" onClick={() => showToast("공지 · 이용 안내는 준비 중이에요")}>
+          <button className="set-row" onClick={goGuide}>
             <span>공지 · 이용 안내</span>
             <Icon name="chevron-right" size={18} />
           </button>
-          <button className="set-row" onClick={() => showToast("제휴모아 프로토타입 v1.0.0")}>
+          <div className="set-row is-static">
             <span>앱 정보</span>
-            <span className="val">v1.0.0</span>
-            <Icon name="chevron-right" size={18} />
-          </button>
+            <span className="val">
+              v1.1.0{updatedAt ? ` · 데이터 ${formatDate(updatedAt)}` : ""}
+            </span>
+          </div>
         </section>
       </div>
     </div>

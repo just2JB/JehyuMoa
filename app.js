@@ -12,13 +12,27 @@ function App() {
   if (route.tab) lastTab.current = route.tab;
   const tab = route.tab || lastTab.current;
   const detailId = route.storeId;
-  // 앱 안에서 상세를 열었으면 닫을 때 브라우저 뒤로가기와 같게 동작해요
-  const openedInApp = useRef(false);
+  // 최근 본 가게 · 이용 안내(#/recent · #/guide). 그 위에서 상세를 열어도 아래에 그대로 둬요
+  const lastPage = useRef(null);
+  if (route.page) lastPage.current = route.page;
+  else if (route.tab) lastPage.current = null;
+  const page = route.page || (detailId ? lastPage.current : null);
+  // 앱 안에서 몇 단계 들어왔는지. 닫을 때 그만큼은 브라우저 뒤로가기와 같게 동작해요
+  // (링크로 바로 들어왔으면 뒤로 갈 곳이 없으니 마지막 탭으로)
+  const openedInApp = useRef(0);
   const setTab = (t) => navigate("/" + t);
-  const closeDetail = () => {
-    if (openedInApp.current) window.history.back();
-    else navigate("/" + tab, { replace: true });
-    openedInApp.current = false;
+  const closeLayer = () => {
+    if (openedInApp.current > 0) {
+      openedInApp.current -= 1;
+      window.history.back();
+    } else {
+      navigate("/" + (detailId && page ? page : tab), { replace: true });
+    }
+  };
+  const closeDetail = closeLayer;
+  const openPage = (p) => {
+    openedInApp.current += 1;
+    navigate("/" + p);
   };
   const [cond, setCond] = usePersistentState("cond", DEFAULT_COND);
   const [sort, setSort] = usePersistentState("sort", "distance");
@@ -37,11 +51,15 @@ function App() {
   const [demoLoc, setDemoLocOn] = useState(false); // PC 시연 패널의 가상 내 위치
   // 제휴 데이터 (data/stores.json) · null이면 불러오는 중
   const [stores, setStores] = useState(null);
+  const [updatedAt, setUpdatedAt] = useState(null); // 데이터 기준일
   const [loadError, setLoadError] = useState(null);
   const load = () => {
     setLoadError(null);
     loadStores()
-      .then((d) => setStores(d.stores))
+      .then((d) => {
+        setStores(d.stores);
+        setUpdatedAt(d.updatedAt);
+      })
       .catch((e) => setLoadError(e.message || "데이터를 불러오지 못했어요"));
   };
   useEffect(load, []);
@@ -92,8 +110,8 @@ function App() {
     } else {
       setFavorites([...favorites, store.id]);
       showToast(`${store.name}을(를) 즐겨찾기에 담았어요`, "보기", () => {
-        openedInApp.current = false;
-        navigate("/favorites", { replace: Boolean(detailId) });
+        openedInApp.current = 0;
+        navigate("/favorites", { replace: Boolean(detailId || route.page) });
       });
     }
   };
@@ -105,7 +123,7 @@ function App() {
   };
 
   const openDetail = (id) => {
-    openedInApp.current = true;
+    openedInApp.current += 1;
     navigate("/store/" + encodeURIComponent(id));
     setRecent([id, ...recent.filter((r) => r !== id)].slice(0, 20));
   };
@@ -160,6 +178,7 @@ function App() {
   // 닫을 때도 들어온 방향으로 나가는 모습을 보여 주려고 잠깐 더 그려 둬요 (docs/motion.md M3)
   const detailP = usePresence(detailStore, 200);
   const overlayP = usePresence(overlay, 140);
+  const pageP = usePresence(page, 200);
   const shownOverlay = overlayP.item;
 
   // 지금 탭을 다시 누르면 맨 위로 (움직임 줄이기를 켰으면 바로)
@@ -183,11 +202,11 @@ function App() {
     const onKey = (e) => {
       if (e.key !== "Escape") return;
       if (overlay) setOverlay(null);
-      else if (detailId) closeDetail();
+      else if (detailId || route.page) closeLayer();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [overlay, detailId]);
+  }, [overlay, detailId, route.page]);
 
   const shared = {
     cond,
@@ -231,6 +250,7 @@ function App() {
         <ListScreen
           {...shared}
           stores={listStores}
+          updatedAt={updatedAt}
           searchQuery={searchQuery}
           myPos={myPos}
           query={query}
@@ -278,6 +298,9 @@ function App() {
           }}
           onOpenBase={() => setOverlay("base")}
           goFavorites={() => setTab("favorites")}
+          goRecent={() => openPage("recent")}
+          goGuide={() => openPage("guide")}
+          updatedAt={updatedAt}
           onReport={() => {
             setReportFor(null);
             setOverlay("report");
@@ -291,11 +314,41 @@ function App() {
       <TabBar
         tab={tab}
         setTab={(t) => {
-          openedInApp.current = false;
-          navigate("/" + t, { replace: Boolean(detailId) });
+          openedInApp.current = 0;
+          navigate("/" + t, { replace: Boolean(detailId || route.page) });
         }}
         onReselect={scrollTabTop}
       />
+
+      {pageP.item === "recent" && (
+        <RecentScreen
+          stores={stores}
+          recent={recent}
+          base={base}
+          rowProps={rowProps}
+          leaving={pageP.leaving}
+          onClose={closeLayer}
+          onClear={() => {
+            setRecent([]);
+            showToast("최근 본 가게 기록을 지웠어요");
+          }}
+          goList={() => {
+            openedInApp.current = 0;
+            navigate("/list", { replace: true });
+          }}
+        />
+      )}
+      {pageP.item === "guide" && (
+        <GuideScreen
+          updatedAt={updatedAt}
+          leaving={pageP.leaving}
+          onClose={closeLayer}
+          onReport={() => {
+            setReportFor(null);
+            setOverlay("report");
+          }}
+        />
+      )}
 
       {detailP.item && (
         <>
@@ -395,7 +448,7 @@ function App() {
     {/* PC 시연 패널: 넓은 화면에서만 앱 화면 바깥에 보여요 */}
     <DemoPanel
       stores={stores}
-      tab={detailId ? null : tab}
+      tab={detailId || route.page ? null : tab}
       myPos={myPos}
       demoLoc={demoLoc}
       setDemoLoc={setDemoLoc}
