@@ -187,6 +187,13 @@ img {
   outline: none;
 }
 
+/* 브라우저 기본 지우기(×)는 숨기고 우리 버튼 하나만 */
+.search input::-webkit-search-cancel-button,
+.search input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  display: none;
+}
+
 .search-clear {
   width: 24px;
   height: 24px;
@@ -1517,6 +1524,7 @@ img {
 }
 
 .map-me {
+  position: relative;
   display: block;
   width: 18px;
   height: 18px;
@@ -1618,7 +1626,10 @@ img {
   top: 10px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 6px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 6px 6px 12px;
   border-radius: 99px;
   background: var(--bg-screen);
   box-shadow: 0 2px 8px rgba(11, 15, 26, 0.12);
@@ -1626,11 +1637,210 @@ img {
   font-weight: 500;
   color: var(--text-2);
   white-space: nowrap;
-  pointer-events: none;
+  transition: transform 0.1s;
+}
+
+.map-guide:active {
+  transform: translateX(-50%) scale(0.96);
 }
 
 .map-guide b {
   color: var(--primary);
+}
+
+.map-guide-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 4px;
+  padding: 2px 8px 2px 6px;
+  border-radius: 99px;
+  background: var(--bg-sub);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+/* 묶음 핀: 뒤에 카드가 두 장 더 쌓인 모양 → 숫자를 읽기 전에도 '여러 곳'이 보여요 */
+.pin.is-stack .pin-frame {
+  box-shadow: 3px -3px 0 0 #fff, 3px -3px 0 1px rgba(11, 15, 26, 0.12), 6px -6px 0 0 #fff, 6px -6px 0 1px rgba(11, 15, 26, 0.1);
+}
+
+.pin.is-stack.is-on .pin-frame {
+  box-shadow: 3px -3px 0 0 #93b4f5, 6px -6px 0 0 #c9d9fb;
+}
+
+.pin.is-stack .pin-count {
+  left: 36px;
+  top: -12px;
+}
+
+.pin.is-stack.is-on .pin-count {
+  left: 46px;
+}
+
+/* 검색 결과 바로가기 */
+.map-results {
+  position: absolute;
+  z-index: 700;
+  top: 0;
+  left: 12px;
+  right: 12px;
+  max-height: 60%;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+  border-radius: 0 0 16px 16px;
+  background: var(--bg-screen);
+  box-shadow: 0 10px 28px rgba(11, 15, 26, 0.18);
+  transform-origin: top center;
+  animation: m-popover 0.16s var(--ease-out) both;
+}
+
+.map-results button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 16px;
+  text-align: left;
+  transition: background-color 0.15s;
+}
+
+.map-results button:active {
+  background: var(--bg-sub);
+}
+
+.map-results .thumb {
+  border-radius: 10px;
+}
+
+.map-results .txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.map-results b {
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.map-results small {
+  font-size: 12px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.map-results .more {
+  padding: 8px 16px 4px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.map-empty.is-action {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.map-empty.is-action button {
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* 이 근처 목록 시트 (지도 위) */
+.map-sheet-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 800;
+}
+
+.map-sheet-dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 15, 26, 0.28);
+  animation: m-fade 0.18s ease-out both;
+}
+
+.map-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 78%;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px 20px 0 0;
+  background: var(--bg-screen);
+  box-shadow: 0 -8px 28px rgba(11, 15, 26, 0.16);
+  animation: m-sheet-up 0.28s var(--ease-out) both;
+}
+
+.map-sheet-layer.is-leaving {
+  pointer-events: none;
+}
+
+.map-sheet-layer.is-leaving .map-sheet-dim {
+  animation: m-fade-out 0.18s ease-in forwards;
+}
+
+.map-sheet-layer.is-leaving .map-sheet {
+  animation: m-sheet-down 0.18s ease-in forwards;
+}
+
+.map-sheet-grip {
+  display: grid;
+  place-items: center;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.map-sheet-head {
+  flex-shrink: 0;
+  padding: 0 20px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.map-sheet-head h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.map-sheet-head h2 em {
+  font-style: normal;
+  color: var(--primary);
+}
+
+.map-sheet-head .sort-basis {
+  padding: 0;
+}
+
+.map-sheet .store-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 12px;
+}
+
+/* 내 위치 버튼: 위치를 알면 파랑 테두리 */
+.map-locate.is-known {
+  box-shadow: 0 0 0 2px var(--primary), 0 3px 10px rgba(11, 15, 26, 0.16);
 }
 
 .map-locate {
@@ -2141,6 +2351,17 @@ img {
   animation: m-sheet-down 0.18s ease-in forwards;
 }
 
+/* M14. 내 위치 점: 바깥 고리가 천천히 퍼져요. 가게 핀(멈춰 있음)과 달리 '살아 있는 지금 위치'라는 걸
+   지도 앱의 익숙한 약속으로 보여 줘요. 2초에 한 번, 작고 옅게 */
+.map-me::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid rgba(37, 99, 235, 0.5);
+  animation: m-me-pulse 2s ease-out infinite;
+}
+
 /* M8. 스테퍼 숫자: 눌렀을 때 값이 바뀐 걸 바로 확인 */
 .stepper output.bump {
   animation: m-bump 0.2s var(--ease-out);
@@ -2286,6 +2507,11 @@ img {
   100% { transform: scale(1); }
 }
 
+@keyframes m-me-pulse {
+  0% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
 @keyframes m-sheet-up {
   from { transform: translateY(100%); }
   to { transform: none; }
@@ -2308,6 +2534,7 @@ img {
   *::after {
     animation-duration: 0.01ms !important;
     animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
