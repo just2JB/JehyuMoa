@@ -34,6 +34,7 @@ function App() {
   const [toast, setToast] = useState(null);
   const [splash, setSplash] = useState(true);
   const [myPos, setMyPos] = useState(null);
+  const [demoLoc, setDemoLocOn] = useState(false); // PC 시연 패널의 가상 내 위치
   // 제휴 데이터 (data/stores.json) · null이면 불러오는 중
   const [stores, setStores] = useState(null);
   const [loadError, setLoadError] = useState(null);
@@ -53,6 +54,13 @@ function App() {
   const updateMyPos = (p) => {
     MY_POS = p;
     setMyPos(p);
+  };
+  const setDemoLoc = (on) => {
+    setDemoLocOn(on);
+    if (!on) {
+      updateMyPos(null);
+      if (base === "me") setBase("gate");
+    }
   };
   const requestMyPos = (onOk, onFail) => {
     if (!navigator.geolocation) return onFail("이 브라우저는 위치를 지원하지 않아요");
@@ -214,6 +222,7 @@ function App() {
   }
 
   return (
+    <>
     <div className="app" ref={appRef}>
       {/* 탭끼리는 방향이 없어서 밀지 않고 겹쳐 바꿔요: 페이드 스루 (M10) */}
       <div className="tab-view" key={tab}>
@@ -241,6 +250,8 @@ function App() {
           focusId={focusId}
           onLocate={requestMyPos}
           onMyPos={updateMyPos}
+          watchGps={!demoLoc}
+          followMe={demoLoc}
           showToast={showToast}
           searchQuery={searchQuery}
           myPos={myPos}
@@ -381,6 +392,22 @@ function App() {
 
       {splash && <Splash onDone={() => setSplash(false)} />}
     </div>
+    {/* PC 시연 패널: 넓은 화면에서만 앱 화면 바깥에 보여요 */}
+    <DemoPanel
+      stores={stores}
+      tab={detailId ? null : tab}
+      myPos={myPos}
+      demoLoc={demoLoc}
+      setDemoLoc={setDemoLoc}
+      onMove={updateMyPos}
+      openStore={openDetail}
+      onUseAsBase={() => {
+        setBase("me");
+        setSort("distance");
+        showToast("가상 위치에서 가까운 순으로 보여 드려요");
+      }}
+    />
+    </>
   );
 }
 

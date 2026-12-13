@@ -78,7 +78,7 @@ JehyuMoa/
 │   ├── core.js         # React 훅, 로컬 설정 (가장 먼저)
 │   ├── data/           # constants.js (단과대 · 업종 · 정렬 · 거리 기준)
 │   ├── lib/            # storage · motion(퇴장 · 정렬 모션) · geo(거리) · maps(지도 엔진: 네이버 지도/OSM) · condition(조건) · hours(영업) · search(한글 검색) · sort · router · data(데이터 불러오기·검사) · report(제보 보내기 · 보관)
-│   ├── components/     # common(아이콘·매장 줄·탭 등) · SortMenu · ConditionModal · Splash · ReportSheet
+│   ├── components/     # common(아이콘·매장 줄·탭 등) · SortMenu · ConditionModal · Splash · ReportSheet · DemoPanel(PC 시연)
 │   └── screens/        # ListScreen · MapScreen · FavoritesScreen · MyScreen · DetailScreen
 ├── data/stores.json    # 제휴 가게 · 혜택 데이터 (입력 방법: docs/data-guide.md)
 ├── images/             # 이미지 리소스
@@ -157,6 +157,15 @@ cp config.example.js config.js   # 그다음 config.js에 값 입력
 
 화면은 React 컴포넌트로 나누고, 수업 예제처럼 `React.useState`와 props를 이용해 화면 전환과 사용자 선택을 관리합니다.
 앱 파일 추가 후 VS Code의 Live Server 등 로컬 HTTP 서버에서 `index.html`을 실행합니다. CDN 라이브러리를 불러오려면 인터넷 연결이 필요합니다.
+
+## PC 시연 패널
+
+폭이 980px 이상인 화면(PC)에서는 앱 화면 오른쪽 바깥에 **시연 패널**이 보입니다. 휴대폰에서는 보이지 않습니다.
+
+- **화면**: 목록 · 지도보기 · 즐겨찾기 · 마이 페이지 바로 가기, 가게를 골라 상세 열기 · 지도에서 보기, 뒤로
+- **가상 내 위치**: PC는 GPS가 없거나 학교와 멀어서, 방향 버튼이나 키보드 화살표(Shift = 5배)로 내 위치를 움직입니다. 정문 · 후문 · 가게 앞으로 바로 이동, '이 위치 기준으로 가까운 순'으로 목록 정렬까지 시연할 수 있습니다. 켜 두면 지도가 내 위치를 따라갑니다.
+- **모션 느리게(×4)**: 발표에서 [모션 근거](docs/motion.md)를 설명할 때 씁니다.
+- **시연 데이터 처음 상태로**: 즐겨찾기 · 최근 본 가게 · 조건 · 제보 기록을 지웁니다.
 
 ## 프로젝트 현황
 
