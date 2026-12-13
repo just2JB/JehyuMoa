@@ -74,6 +74,7 @@ async function submitReport({ storeId = null, storeName = "", reason, memo = "" 
     memo: memo.trim().slice(0, REPORT_MEMO_MAX),
     page: window.location.href.split("#")[0],
     at: new Date().toISOString(),
+    id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
   };
   const remember = () => writeList(REPORTED_KEY, [{ storeId, reason, at: report.at, day: todayISO() }, ...readList(REPORTED_KEY)].slice(0, 50));
   try {
@@ -82,7 +83,7 @@ async function submitReport({ storeId = null, storeName = "", reason, memo = "" 
     return "sent";
   } catch (e) {
     if (e.retry === false) return "failed";
-    writeList(OUTBOX_KEY, [...readList(OUTBOX_KEY), report].slice(-20));
+    writeList(OUTBOX_KEY, [...readList(OUTBOX_KEY).filter((r) => r.id !== report.id), report].slice(-20));
     remember();
     return "queued";
   }
