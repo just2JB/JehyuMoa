@@ -202,6 +202,7 @@ function App() {
     <div className="app" ref={appRef}>
       {/* 탭끼리는 방향이 없어서 밀지 않고 겹쳐 바꿔요: 페이드 스루 (M10) */}
       <div className="tab-view" key={tab}>
+      <ScreenBoundary>
       {tab === "list" && (
         <ListScreen
           {...shared}
@@ -250,6 +251,7 @@ function App() {
           showToast={showToast}
         />
       )}
+      </ScreenBoundary>
       </div>
 
       <TabBar

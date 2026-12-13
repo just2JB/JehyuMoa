@@ -139,9 +139,15 @@ function createNaverMap(naver, box, { center, zoom, onZoom, onClick, onFail }) {
     relayout: () => map.setSize(new maps.Size(el.clientWidth, el.clientHeight)),
     destroy() {
       naverAuthListeners.delete(authFail);
-      clearMarkers();
-      maps.Event.removeListener(listeners);
-      map.destroy();
+      // 인증에 실패한 지도는 SDK 내부가 반쯤 비어 있어서 정리하다 오류를 낼 수 있어요.
+      // 그 오류가 React까지 올라가면 앱 전체가 하얗게 멈추므로, 정리 중 오류는 삼키고 상자만 비워요.
+      try {
+        clearMarkers();
+        maps.Event.removeListener(listeners);
+        map.destroy();
+      } catch (err) {
+        console.warn("[제휴모아] 네이버 지도 정리 중 오류 (무시해요):", err.message);
+      }
       box.innerHTML = "";
     },
   };

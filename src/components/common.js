@@ -193,3 +193,34 @@ function TabBar({ tab, setTab, onReselect }) {
     </nav>
   );
 }
+
+/* 화면 하나가 그리다 오류를 내도 앱 전체(탭 · 상세)가 하얗게 멈추지 않게 그 화면만 안내로 바꿔요 */
+class ScreenBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+  componentDidCatch(error) {
+    console.error("[제휴모아] 화면 오류:", error);
+  }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div className="screen">
+        <div className="empty">
+          <div className="empty-icon gray">
+            <Icon name="info" size={28} />
+          </div>
+          <h2>이 화면을 보여 주지 못했어요</h2>
+          <p>잠시 후 다시 시도해 주세요. 계속되면 마이 페이지에서 제보해 주세요.</p>
+          <button className="btn-primary" onClick={() => this.setState({ error: null })}>
+            다시 시도
+          </button>
+        </div>
+      </div>
+    );
+  }
+}
