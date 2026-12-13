@@ -79,7 +79,7 @@ JehyuMoa/
 │   ├── data/           # constants.js (단과대 · 업종 · 정렬 · 거리 기준)
 │   ├── lib/            # storage · motion(퇴장 · 정렬 모션) · geo(거리) · maps(지도 엔진: 네이버 지도/OSM) · condition(조건) · hours(영업) · search(한글 검색) · sort · router · data(데이터 불러오기·검사) · report(제보 보내기 · 보관)
 │   ├── components/     # common(아이콘·매장 줄·탭 등) · SortMenu · ConditionModal · Splash · ReportSheet · DemoPanel(PC 시연)
-│   └── screens/        # ListScreen · MapScreen · FavoritesScreen · MyScreen · DetailScreen
+│   └── screens/        # ListScreen · MapScreen · FavoritesScreen · MyScreen · DetailScreen · SubPages(최근 본 가게 · 이용 안내)
 ├── data/stores.json    # 제휴 가게 · 혜택 데이터 (입력 방법: docs/data-guide.md)
 ├── images/             # 이미지 리소스
 ├── docs/               # 설계 근거 문서
@@ -96,6 +96,8 @@ JehyuMoa/
 | `#/favorites` | 즐겨찾기 |
 | `#/my` | 마이 페이지 |
 | `#/store/:id` | 매장 상세 (예: `#/store/ilmi`) |
+| `#/recent` | 최근 본 가게 (마이 페이지에서) |
+| `#/guide` | 공지 · 이용 안내 (마이 페이지에서) |
 
 라이브러리 없이 주소의 `#` 뒤를 화면으로 써서 Live Server 같은 정적 서버에서도 새로고침 · 뒤로가기 · 링크 공유가 됩니다.
 

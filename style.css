@@ -2180,6 +2180,123 @@ img {
 }
 
 /* =========================================================
+   한 단계 안 화면 (최근 본 가게 · 이용 안내)
+   ========================================================= */
+.subpage {
+  position: absolute;
+  inset: 0;
+  z-index: 18; /* 상세(20) · 상세 뒤 어둡게(19)보다 아래: 이 위에서 상세를 열 수 있어요 */
+  background: var(--bg-screen);
+  overflow-y: auto;
+  animation: m-push 0.26s var(--ease-out) both;
+}
+
+.subpage::-webkit-scrollbar {
+  width: 0;
+}
+
+.subpage.is-leaving {
+  pointer-events: none;
+  animation: m-push-out 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.subpage-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 56px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-screen);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.subpage-bar h1 {
+  flex: 1;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.text-btn {
+  padding: 6px 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.subpage-desc {
+  padding: 14px 20px 6px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.guide {
+  padding: 8px 20px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.guide section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.guide h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.guide p,
+.guide li {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.guide ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.guide b {
+  color: var(--text-1);
+}
+
+.group-note {
+  padding: 0 20px 4px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.set-row.is-static {
+  cursor: default;
+}
+
+.set-row.is-static:active {
+  background-color: transparent;
+}
+
+.quick button.is-off {
+  color: var(--text-3);
+}
+
+.quick button.is-off img {
+  opacity: 0.45;
+}
+
+.data-date {
+  margin-left: auto;
+  color: var(--text-3);
+}
+
+/* =========================================================
    화면 안 애니메이션 (근거: docs/motion.md)
    원칙: 상태가 바뀌었거나 어디서 왔는지 알려 줄 때만, 200ms 안팎으로 짧게
    ========================================================= */

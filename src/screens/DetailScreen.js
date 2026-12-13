@@ -128,10 +128,17 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
         </div>
 
         <div className="quick">
-          <button onClick={() => showToast("전화번호는 실제 데이터 연결 후 보여 드려요")}>
-            <Icon name="phone" size={20} />
-            전화
-          </button>
+          {store.phone ? (
+            <a href={`tel:${store.phone.replace(/[^0-9]/g, "")}`} aria-label={`${store.name}에 전화하기 ${store.phone}`}>
+              <Icon name="phone" size={20} />
+              전화
+            </a>
+          ) : (
+            <button className="is-off" onClick={() => showToast("이 가게 전화번호는 아직 등록되지 않았어요")}>
+              <Icon name="phone" size={20} />
+              전화
+            </button>
+          )}
           <a href={mapUrl} target="_blank" rel="noopener noreferrer">
             <Icon name="map-pin-20" size={20} />
             길찾기
@@ -216,6 +223,12 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
                 매일 {hourText(store.hours.open)} ~ {hourText(store.hours.close)} (예시)
               </dd>
             </div>
+            {store.phone && (
+              <div>
+                <dt>전화</dt>
+                <dd>{store.phone}</dd>
+              </div>
+            )}
             <div>
               <dt>기간</dt>
               <dd>{formatPeriod(store.period)}</dd>
