@@ -1856,12 +1856,62 @@ img {
   place-items: center;
 }
 
-.map-cards {
+.map-cards-wrap {
   position: absolute;
   z-index: 500;
   left: 0;
   right: 0;
   bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none; /* 알약 옆 빈자리로는 지도를 끌 수 있게 */
+  animation: m-sheet 0.24s var(--ease-out) both;
+}
+
+.map-cards-wrap > * {
+  pointer-events: auto;
+}
+
+.map-cards-head {
+  align-self: flex-start;
+  margin-left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: var(--bg-screen);
+  box-shadow: 0 2px 8px rgba(11, 15, 26, 0.12);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.map-cards-head b {
+  color: var(--primary);
+}
+
+.map-cards-dots {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 4px;
+}
+
+.map-cards-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 3px;
+  background: #d5d9e0;
+  transition: width 0.18s var(--ease-out), background-color 0.18s;
+}
+
+.map-cards-dots i.is-on {
+  width: 12px;
+  background: var(--primary);
+}
+
+.map-cards {
+  position: relative;
   display: flex;
   gap: 8px;
   padding: 0 16px;
@@ -2184,9 +2234,7 @@ img {
   animation: m-fade 0.18s ease-out both;
 }
 
-.map-cards {
-  animation: m-sheet 0.24s var(--ease-out) both;
-}
+
 
 .map-locate {
   transition: bottom 0.24s var(--ease-out), transform 0.1s;

@@ -1,13 +1,12 @@
 /* ---------- 지도보기 (실제 지도) ----------
    목록과 같은 조건의 가게를 Figma '지도 썸네일 핀'으로 보여 줘요.
-   - 가까운 핀은 쌓인 카드 모양 + 숫자로 묶어요. 누르면 펼쳐질 만큼 확대, 같은 건물이면 카드 목록
+   - 가까운 핀은 쌓인 카드 모양 + 숫자로 묶어요. 누르면 묶인 가게가 모두 카드로 떠요 (옆으로 넘기면 핀 사진도 바뀜)
    - 검색하면 결과가 다 보이게 지도를 맞추고, 검색창 아래 결과를 누르면 그 가게로
    - 위 '이 근처 제휴 가게 N곳'을 누르면 아래에서 목록 시트
    - 오른쪽 아래 버튼: 내 위치(파란 점)로
    지도 엔진(네이버 지도 · OpenStreetMap)은 src/lib/maps.js의 createMap()이 골라요. */
 const MAP_START_ZOOM = 17;
 const CLUSTER_PX = 44; // 화면에서 이 거리보다 가까운 핀은 하나로 묶어요
-const SPREAD_M = 8; // 묶음 안 가게들이 이보다 멀면 확대해서 펼쳐요 (더 가까우면 같은 건물로 보고 카드 목록)
 const FAR_M = 5000; // 내 위치가 정문에서 이보다 멀면 학교 주변을 보여 줘요
 // 지도를 맞출 때 비워 둘 자리: 위 개수 알약, 아래 카드 · 내 위치 버튼
 const FIT_PAD = { top: 64, right: 48, bottom: 140, left: 48 };
@@ -46,7 +45,15 @@ function MapScreen(props) {
   const boxRef = useRef(null);
   const mapRef = useRef(null);
   const [zoom, setZoom] = useState(MAP_START_ZOOM);
-  const [selected, setSelected] = useState(null); // 고른 가게 id (묶음 안 어느 가게든)
+  // 아래 카드로 띄운 가게들 (핀 하나면 1곳, 묶음이면 묶인 가게 모두) · 지금 보고 있는 카드 번호
+  const [cardIds, setCardIds] = useState([]);
+  const [cardIndex, setCardIndex] = useState(0);
+  const selected = cardIds[cardIndex] || cardIds[0] || null; // 핀 얼굴 · 강조가 되는 가게
+  const showCards = (ids) => {
+    setCardIds(ids);
+    setCardIndex(0);
+  };
+  const setSelected = (id) => showCards(id ? [id] : []);
   const [failed, setFailed] = useState(false);
   // 지도를 새로 만들 때마다 1씩 올라가요. 네이버 인증 실패 → OSM으로 바꿀 때 '준비됨'이 false→true로
   // 한 번에 묶여 바뀌면 React가 변화를 못 보고 새 지도에 핀을 안 그려서, 참/거짓 대신 번호를 써요
@@ -116,9 +123,7 @@ function MapScreen(props) {
   }, [watchGps]);
 
   const groups = useMemo(() => (mapRef.current ? clusterOnMap(mapRef.current, stores) : []), [stores, zoom, mapGen]);
-  const selGroup = groups.find((g) => g.stores.some((s) => s.id === selected)) || null;
-  // 고른 가게를 카드 맨 앞에
-  const cardStores = selGroup ? [...selGroup.stores].sort((a, b) => (b.id === selected) - (a.id === selected)) : [];
+  const cardStores = cardIds.map((id) => stores.find((s) => s.id === id)).filter(Boolean);
 
   const goTo = (pt, z = Math.max(zoom, MAP_START_ZOOM)) => mapRef.current && mapRef.current.flyTo(pt, z);
   const pick = (s) => {
@@ -147,9 +152,10 @@ function MapScreen(props) {
     return () => clearTimeout(t);
   }, [query, mapGen]);
 
+  // 검색 · 업종으로 카드의 가게가 모두 빠지면 카드를 닫아요
   useEffect(() => {
-    if (selected && !selGroup) setSelected(null);
-  }, [groups]);
+    if (cardIds.length && cardStores.length === 0) setSelected(null);
+  }, [stores]);
 
   // ESC로 목록 시트 닫기
   useEffect(() => {
@@ -190,13 +196,11 @@ function MapScreen(props) {
         title: many ? `${s.name} 외 ${g.stores.length - 1}곳` : s.name,
         html: pinHtml(s, g.stores.length, on),
         onClick: () => {
-          // 묶음은 펼쳐질 만큼 확대 (지도 앱의 익숙한 약속). 이미 최대이거나 같은 건물이면 카드 목록으로
-          if (many && zoom < 19 && spreadOf(g.stores) > SPREAD_M) {
-            setSelected(null);
-            map.fitTo(g.stores, FIT_PAD);
-          } else {
-            setSelected(s.id);
-          }
+          if (!many) return setSelected(s.id);
+          // 묶음: 확대하지 않고 묶인 가게를 바로 카드로 모두 띄워요 (숫자만 보고는 무엇이 있는지 모르니까).
+          // 카드에 가려지지 않게 묶음을 화면 가운데로 옮겨요
+          showCards([s.id, ...g.stores.filter((x) => x.id !== s.id).map((x) => x.id)]);
+          goTo(center, zoom);
         },
       });
     });
@@ -256,20 +260,41 @@ function MapScreen(props) {
 
         <button
           className={`map-locate ${myPos ? "is-known" : ""}`}
-          style={{ bottom: selGroup ? 122 : 16 }}
+          style={{ bottom: cardStores.length > 1 ? 150 : cardStores.length ? 122 : 16 }}
           aria-label="내 위치로 이동"
           onClick={locate}
         >
           <Icon name="locate" size={24} />
         </button>
 
-        {selGroup && (
-          <div key={selected} className="map-cards">
-            {cardStores.map((s) => (
-              <div className="map-card" key={s.id}>
-                <StoreRow store={s} base={base} q={searchQuery} {...rowProps(s)} />
+        {cardStores.length > 0 && (
+          <div key={cardIds.join(",")} className="map-cards-wrap">
+            {cardStores.length > 1 && (
+              <div className="map-cards-head">
+                이 자리 <b>{cardStores.length}곳</b> · 옆으로 넘겨 보세요
+                <span className="map-cards-dots" aria-hidden="true">
+                  {cardStores.map((s, i) => (
+                    <i key={s.id} className={i === cardIndex ? "is-on" : ""} />
+                  ))}
+                </span>
               </div>
-            ))}
+            )}
+            <div
+              className="map-cards"
+              onScroll={(e) => {
+                const el = e.currentTarget;
+                const card = el.firstElementChild;
+                if (!card) return;
+                const i = Math.round(el.scrollLeft / (card.offsetWidth + 8));
+                if (i !== cardIndex) setCardIndex(Math.max(0, Math.min(cardStores.length - 1, i)));
+              }}
+            >
+              {cardStores.map((s) => (
+                <div className="map-card" key={s.id}>
+                  <StoreRow store={s} base={base} q={searchQuery} {...rowProps(s)} />
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
@@ -345,11 +370,4 @@ function averagePoint(list) {
     lat: list.reduce((a, s) => a + s.lat, 0) / list.length,
     lng: list.reduce((a, s) => a + s.lng, 0) / list.length,
   };
-}
-
-/** 묶음 안 가게끼리 가장 먼 거리(m) */
-function spreadOf(list) {
-  let max = 0;
-  list.forEach((a, i) => list.slice(i + 1).forEach((b) => (max = Math.max(max, metersBetween(a, b)))));
-  return max;
 }
