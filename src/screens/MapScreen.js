@@ -40,7 +40,10 @@ function MapScreen(props) {
   const [zoom, setZoom] = useState(MAP_START_ZOOM);
   const [selected, setSelected] = useState(null); // 고른 가게 id (묶음 안 어느 가게든)
   const [failed, setFailed] = useState(false);
-  const [ready, setReady] = useState(false); // 지도가 만들어진 뒤에 핀을 그려요
+  // 지도를 새로 만들 때마다 1씩 올라가요. 네이버 인증 실패 → OSM으로 바꿀 때 '준비됨'이 false→true로
+  // 한 번에 묶여 바뀌면 React가 변화를 못 보고 새 지도에 핀을 안 그려서, 참/거짓 대신 번호를 써요
+  const [mapGen, setMapGen] = useState(0);
+  const ready = mapGen > 0 && !!mapRef.current;
   const [forceOsm, setForceOsm] = useState(false); // 네이버 인증 실패 → OpenStreetMap으로 다시 만들기
 
   // 지도 만들기 (탭에 들어올 때 한 번 · 네이버 SDK는 처음 한 번만 내려받아요)
@@ -67,7 +70,7 @@ function MapScreen(props) {
       map = m;
       mapRef.current = m;
       setZoom(m.getZoom());
-      setReady(true);
+      setMapGen((g) => g + 1);
       // 탭 전환 직후 크기가 0일 수 있어 한 번 더 맞춰요
       timer = setTimeout(() => m.relayout(), 0);
     });
@@ -76,11 +79,10 @@ function MapScreen(props) {
       clearTimeout(timer);
       if (map) map.destroy();
       mapRef.current = null;
-      setReady(false);
     };
   }, [forceOsm]);
 
-  const groups = useMemo(() => (mapRef.current ? clusterOnMap(mapRef.current, stores) : []), [stores, zoom, ready]);
+  const groups = useMemo(() => (mapRef.current ? clusterOnMap(mapRef.current, stores) : []), [stores, zoom, mapGen]);
   const selGroup = groups.find((g) => g.stores.some((s) => s.id === selected)) || null;
   // 고른 가게를 카드 맨 앞에
   const cardStores = selGroup ? [...selGroup.stores].sort((a, b) => (b.id === selected) - (a.id === selected)) : [];
@@ -94,7 +96,7 @@ function MapScreen(props) {
     if (!s) return;
     setSelected(s.id);
     map.flyTo(s, Math.max(map.getZoom(), 18));
-  }, [ready, focusId]);
+  }, [mapGen, focusId]);
 
   useEffect(() => {
     if (selected && !selGroup) setSelected(null);

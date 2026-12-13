@@ -61,7 +61,7 @@ HTML에서 CDN으로 라이브러리를 불러오고, `type="text/babel"`로 작
 | Babel Standalone | 브라우저에서 JSX 변환 |
 | CSS | 모바일 화면 레이아웃과 스타일 |
 | 네이버 지도 API v3 | 지도보기 화면의 실제 지도 (`NAVER_MAP_CLIENT_ID`가 있을 때 · 필요할 때만 불러와요) |
-| Leaflet 1.9 | 네이버 키가 없거나 인증에 실패할 때 쓰는 지도 (OpenStreetMap 데이터, CARTO 타일 · API 키 불필요) |
+| Leaflet 1.9 | 네이버 키가 없거나 인증에 실패할 때 쓰는 지도 (OpenStreetMap 데이터 · 기본 타일 · API 키 불필요) |
 
 ### 기본 파일 구성
 
