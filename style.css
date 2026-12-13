@@ -1738,17 +1738,8 @@ img {
   animation: m-toast 0.24s var(--ease-out) both;
 }
 
-/* M6. 목록 재정렬: 정렬·업종·조건을 바꾸면 순서가 새로 정해졌다는 걸 위에서부터 보여 줌 */
-.store-list > * {
-  animation: m-row 0.22s var(--ease-out) both;
-}
-
-.store-list > :nth-child(2) { animation-delay: 0.02s; }
-.store-list > :nth-child(3) { animation-delay: 0.04s; }
-.store-list > :nth-child(4) { animation-delay: 0.06s; }
-.store-list > :nth-child(5) { animation-delay: 0.08s; }
-.store-list > :nth-child(6) { animation-delay: 0.1s; }
-.store-list > :nth-child(n + 7) { animation-delay: 0.12s; }
+/* M6. 목록 재정렬 (FLIP): 줄이 예전 자리에서 새 자리로 미끄러져 가요. 움직임은 src/lib/motion.js의 useFlip이 맡아요.
+   줄 배경 줄무늬는 자리에 따라 정해지므로 움직이는 동안에도 바로 새 자리 색을 써요. */
 
 /* M7. 지도: 고른 핀은 커지며 강조, 카드는 아래에서 올라옴, 정문 버튼은 부드럽게 이동 */
 .pin-frame {
@@ -1768,7 +1759,156 @@ img {
 }
 
 .map-locate {
-  transition: bottom 0.24s var(--ease-out);
+  transition: bottom 0.24s var(--ease-out), transform 0.1s;
+}
+
+/* M3 퇴장 · 깊이: 상세가 들어오는 동안 뒤 화면이 살짝 어두워져 '위에 쌓인 층'임을 보여 주고,
+   닫을 때는 들어온 방향(오른쪽)으로 더 빨리 나가요. 퇴장은 들어올 때의 약 3/4 시간 */
+.detail-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 19;
+  background: rgba(11, 15, 26, 0.16);
+  pointer-events: none;
+  animation: m-fade 0.26s ease-out both;
+}
+
+.detail-scrim.is-leaving {
+  animation: m-fade-out 0.2s ease-in forwards;
+}
+
+.detail.is-leaving {
+  pointer-events: none;
+  animation: m-push-out 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* M1 · M2 퇴장: 모달 · 정렬 메뉴는 고른 뒤 0.14초 안에 사라져 바로 결과가 보여요 */
+.layer {
+  display: contents;
+}
+
+.layer.is-leaving * {
+  pointer-events: none !important;
+}
+
+.layer.is-leaving .dim {
+  animation: m-fade-out 0.14s ease-in forwards;
+}
+
+.layer.is-leaving .modal {
+  animation: m-modal-out 0.14s ease-in forwards;
+}
+
+.layer.is-leaving .popover {
+  animation: m-popover-out 0.12s ease-in forwards;
+}
+
+/* M5 퇴장: 토스트는 내려가며 사라져 '끝났다'를 알려요 (갑자기 없어지면 뭘 놓친 것처럼 보여요) */
+.toast.is-leaving {
+  animation: m-toast-out 0.16s ease-in forwards;
+}
+
+/* M10. 탭 전환: 페이드 스루 — 같은 높이 화면끼리라 방향 없이 겹쳐 바꿔요 (Material 'fade through').
+   탭 막대는 고른 탭으로 옮겨 가 어디서 어디로 왔는지 이어 줘요 */
+.tab-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  animation: m-through 0.2s var(--ease-out) backwards;
+}
+
+.tab-ink {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 25%;
+  height: 3px;
+  pointer-events: none;
+  transition: transform 0.26s var(--ease-out);
+}
+
+.tab-ink::before {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 3px;
+  margin: 0 auto;
+  border-radius: 0 0 3px 3px;
+  background: var(--primary);
+}
+
+.tab.is-on img {
+  animation: m-tab-pop 0.26s var(--ease-pop);
+}
+
+/* M11. 상세 머리 막대: 사진을 지나 내려가면 흰 막대 + 가게 이름이 나타나요.
+   뒤로 버튼이 늘 손 닿는 곳에 있고, 큰 제목이 사라져도 어느 가게인지 알 수 있어요 */
+.detail-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 64px;
+  margin-bottom: -64px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: background-color 0.18s, box-shadow 0.18s;
+}
+
+.detail-bar .float-btn {
+  position: static;
+  flex-shrink: 0;
+  transition: transform 0.1s, box-shadow 0.18s, background-color 0.18s;
+}
+
+.detail-bar.is-solid {
+  background: var(--bg-screen);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.detail-bar.is-solid .float-btn {
+  box-shadow: none;
+  background: transparent;
+}
+
+.detail-bar-title {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.18s, transform 0.18s var(--ease-out);
+}
+
+.detail-bar.is-solid .detail-bar-title {
+  opacity: 1;
+  transform: none;
+}
+
+/* M12. 결과 수: 필터 · 검색으로 '15곳 → 3곳'이 바뀌는 순간 한 번 톡 (같은 자리 숫자는 놓치기 쉬워요) */
+.bump-num {
+  display: inline-block;
+}
+
+.bump-num.is-bump {
+  animation: m-count 0.24s var(--ease-pop);
+}
+
+/* 검색창: 누르면 흰 바탕 + 파란 테두리로 '여기에 입력돼요'를 보여 줘요 */
+.search {
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+
+.search:focus-within {
+  background: var(--bg-screen);
+  box-shadow: inset 0 0 0 1.5px var(--primary);
 }
 
 /* M8. 스테퍼 숫자: 눌렀을 때 값이 바뀐 걸 바로 확인 */
@@ -1796,8 +1936,35 @@ img {
 .tab,
 .quick a,
 .quick button,
-.set-row {
+.set-row,
+.float-btn,
+.icon-btn,
+.back-btn,
+.sort-btn,
+.cond-pill,
+.search-clear,
+.bm-btn {
   transition: transform 0.1s, background-color 0.15s;
+}
+
+/* 작은 동그란 버튼은 배경 변화가 안 보여서 크기로 알려요 */
+.float-btn:active,
+.icon-btn:active,
+.back-btn:active,
+.sort-btn:active,
+.cond-pill:active,
+.search-clear:active,
+.bm-btn:active,
+.map-locate:active {
+  transform: scale(0.92);
+}
+
+.tab:active img {
+  transform: scale(0.88);
+}
+
+.tab img {
+  transition: transform 0.1s;
 }
 
 .store-row:active,
@@ -1846,6 +2013,47 @@ img {
 @keyframes m-row {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
+}
+
+@keyframes m-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes m-modal-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+
+@keyframes m-popover-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: scale(0.95); }
+}
+
+@keyframes m-push-out {
+  from { transform: none; opacity: 1; }
+  to { transform: translateX(32%); opacity: 0; }
+}
+
+@keyframes m-toast-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(10px); }
+}
+
+@keyframes m-through {
+  from { opacity: 0; transform: scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes m-tab-pop {
+  0% { transform: scale(0.8); }
+  100% { transform: scale(1); }
+}
+
+@keyframes m-count {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.18); }
+  100% { transform: scale(1); }
 }
 
 @keyframes m-sheet {

@@ -46,10 +46,11 @@ function BookmarkButton({ on, onToggle, name, size = 24, variant = "list" }) {
   );
 }
 
-function StoreRow({ store, base, isFav, favCount, onToggleFav, onOpen, q = null }) {
+function StoreRow({ store, base, isFav, favCount, onToggleFav, onOpen, q = null, flipKey }) {
   return (
     <div
       className="store-row"
+      data-flip={flipKey}
       role="button"
       tabIndex={0}
       onClick={() => onOpen(store.id)}
@@ -148,30 +149,42 @@ function TopUI({ cond, onOpenCondition, query, setQuery, category, setCategory }
 }
 
 function Toast({ toast, onAction }) {
-  if (!toast) return null;
+  // 시간이 다 되면 바로 없애지 않고 아래로 짧게 사라져요 (M5)
+  const { item, leaving } = usePresence(toast, 160);
+  if (!item) return null;
   return (
-    <div className="toast" role="status" aria-live="polite" key={toast.id}>
-      <span>{toast.message}</span>
-      {toast.action && <button onClick={onAction}>{toast.action}</button>}
+    <div className={`toast ${leaving ? "is-leaving" : ""}`} role="status" aria-live="polite" key={item.id}>
+      <span>{item.message}</span>
+      {item.action && (
+        <button onClick={onAction} disabled={leaving}>
+          {item.action}
+        </button>
+      )}
     </div>
   );
 }
 
-function TabBar({ tab, setTab }) {
-  const tabs = [
-    { key: "list", label: "목록", on: "list-on", off: "list-off" },
-    { key: "map", label: "지도보기", on: "map-on", off: "map-off" },
-    { key: "favorites", label: "즐겨찾기", on: "bookmark-tab-on", off: "bookmark" },
-    { key: "my", label: "마이 페이지", on: "user-on", off: "user-off" },
-  ];
+const TAB_ITEMS = [
+  { key: "list", label: "목록", on: "list-on", off: "list-off" },
+  { key: "map", label: "지도보기", on: "map-on", off: "map-off" },
+  { key: "favorites", label: "즐겨찾기", on: "bookmark-tab-on", off: "bookmark" },
+  { key: "my", label: "마이 페이지", on: "user-on", off: "user-off" },
+];
+
+/* 하단 탭
+   - 위쪽 파란 막대가 고른 탭으로 옮겨 가요: 어느 탭에서 어느 탭으로 왔는지 이어서 보여 줘요 (M10)
+   - 지금 탭을 한 번 더 누르면 맨 위로 (iOS · Android 탭 바와 같은 약속) */
+function TabBar({ tab, setTab, onReselect }) {
+  const index = Math.max(0, TAB_ITEMS.findIndex((t) => t.key === tab));
   return (
     <nav className="tabbar" aria-label="하단 탭">
-      {tabs.map((t) => (
+      <span className="tab-ink" style={{ transform: `translateX(${index * 100}%)` }} aria-hidden="true" />
+      {TAB_ITEMS.map((t) => (
         <button
           key={t.key}
           className={`tab ${tab === t.key ? "is-on" : ""}`}
           aria-current={tab === t.key ? "page" : undefined}
-          onClick={() => setTab(t.key)}
+          onClick={() => (tab === t.key ? onReselect && onReselect(t.key) : setTab(t.key))}
         >
           <Icon name={tab === t.key ? t.on : t.off} size={24} />
           {t.label}

@@ -2,7 +2,9 @@
    #/favorites */
 
 function FavoritesScreen({ stores, sort, base, cond, onOpenSort, sortBtnRef, rowProps, goList }) {
-  const listKey = `${sort}-${base}`;
+  // 정렬을 바꾸거나 북마크를 빼면 남은 줄이 새 자리로 미끄러져 가요 (docs/motion.md M6)
+  const listRef = useRef(null);
+  useFlip(listRef, stores.map((s) => s.id).join(","));
   return (
     <div className="screen">
       <div className="page-head">
@@ -26,9 +28,9 @@ function FavoritesScreen({ stores, sort, base, cond, onOpenSort, sortBtnRef, row
           </button>
         </div>
       ) : (
-        <div className="store-list" key={listKey}>
+        <div className="store-list" ref={listRef}>
           {stores.map((s) => (
-            <StoreRow key={s.id} store={s} base={base} {...rowProps(s)} />
+            <StoreRow key={s.id} flipKey={s.id} store={s} base={base} {...rowProps(s)} />
           ))}
         </div>
       )}

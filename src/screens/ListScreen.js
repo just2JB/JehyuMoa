@@ -3,13 +3,18 @@
 
 function ListScreen(props) {
   const { searchQuery, stores, sort, base, onOpenSort, sortBtnRef, rowProps, cond, onResetFilters, category } = props;
-  const listKey = `${sort}-${base}-${category}-${conditionLabel(cond)}`;
+  // 정렬 · 업종 · 조건 · 검색이 바뀌면 줄이 새 자리로 미끄러져 가요 (docs/motion.md M6)
+  const listRef = useRef(null);
+  useFlip(listRef, stores.map((s) => s.id).join(","));
   return (
     <div className="screen">
       <TopUI {...props} />
       <div className="list-head">
         <h1 className="list-title">
-          제휴 가게 <em>{stores.length}곳</em>
+          제휴 가게{" "}
+          <em>
+            <Bump value={stores.length}>{stores.length}</Bump>곳
+          </em>
         </h1>
         <SortButton sort={sort} onClick={onOpenSort} btnRef={sortBtnRef} />
       </div>
@@ -26,9 +31,9 @@ function ListScreen(props) {
           </button>
         </div>
       ) : (
-        <div className="store-list" key={listKey}>
+        <div className="store-list" ref={listRef}>
           {stores.map((s) => (
-            <StoreRow key={s.id} store={s} base={base} q={searchQuery} {...rowProps(s)} />
+            <StoreRow key={s.id} flipKey={s.id} store={s} base={base} q={searchQuery} {...rowProps(s)} />
           ))}
         </div>
       )}

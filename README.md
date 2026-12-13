@@ -75,7 +75,7 @@ JehyuMoa/
 ├── src/
 │   ├── core.js         # React 훅, 로컬 설정 (가장 먼저)
 │   ├── data/           # constants.js (단과대 · 업종 · 정렬 · 거리 기준)
-│   ├── lib/            # storage · geo(거리) · maps(지도 엔진: 네이버 지도/OSM) · condition(조건) · hours(영업) · search(한글 검색) · sort · router · data(데이터 불러오기·검사)
+│   ├── lib/            # storage · motion(퇴장 · 정렬 모션) · geo(거리) · maps(지도 엔진: 네이버 지도/OSM) · condition(조건) · hours(영업) · search(한글 검색) · sort · router · data(데이터 불러오기·검사)
 │   ├── components/     # common(아이콘·매장 줄·탭 등) · SortMenu · ConditionModal · Splash
 │   └── screens/        # ListScreen · MapScreen · FavoritesScreen · MyScreen · DetailScreen
 ├── data/stores.json    # 제휴 가게 · 혜택 데이터 (입력 방법: docs/data-guide.md)
