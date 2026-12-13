@@ -17,4 +17,8 @@ window.JEHYUMOA_CONFIG = {
 
   // 제휴 데이터 파일 위치 (실제 데이터를 다른 곳에 두면 바꿔요)
   DATA_URL: "data/stores.json",
+
+  // 제보를 받을 주소 (POST JSON). 기본은 Vercel 함수 /api/report (GitHub 이슈로 만들어요 · README 참고)
+  // 로컬 Live Server에는 이 함수가 없어서, 제보는 기기에 보관됐다가 배포 주소에서 앱을 열 때 다시 보내져요.
+  REPORT_URL: "/api/report",
 };

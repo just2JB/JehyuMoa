@@ -28,7 +28,8 @@ function App() {
   const [recent, setRecent] = usePersistentState("recent", []);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("전체");
-  const [overlay, setOverlay] = useState(null); // sort | base | condition
+  const [overlay, setOverlay] = useState(null); // sort | base | condition | report
+  const [reportFor, setReportFor] = useState(null); // 제보할 가게 (null이면 일반 제보)
   const [sortAnchor, setSortAnchor] = useState({ top: 0, right: 16 });
   const [toast, setToast] = useState(null);
   const [splash, setSplash] = useState(true);
@@ -43,6 +44,10 @@ function App() {
       .catch((e) => setLoadError(e.message || "데이터를 불러오지 못했어요"));
   };
   useEffect(load, []);
+  // 전에 못 보낸 제보가 있으면 조용히 다시 보내요
+  useEffect(() => {
+    flushReports().then((n) => n > 0 && showToast(`보관해 둔 제보 ${n}건을 보냈어요`));
+  }, []);
 
   const requestMyPos = (onOk, onFail) => {
     if (!navigator.geolocation) return onFail("이 브라우저는 위치를 지원하지 않아요");
@@ -110,6 +115,12 @@ function App() {
       .sort((a, b) => b.r - a.r || a.i - b.i)
       .map((x) => x.s);
   }, [visible, sort, base, searchQuery, myPos]);
+  // #/map/:id 로 들어온 가게는 검색 · 업종 때문에 빠져 있어도 지도에 보여요
+  const focusId = route.focusId || null;
+  const mapStores = useMemo(() => {
+    const extra = focusId && !listStores.some((s) => s.id === focusId) && (stores || []).find((s) => s.id === focusId);
+    return extra ? [...listStores, extra] : listStores;
+  }, [listStores, focusId, stores]);
   const favStores = useMemo(
     () => sortStores((stores || []).filter((s) => favSet.has(s.id) && isEligible(s, cond)), sort, base),
     [stores, favSet, cond, sort, base, myPos]
@@ -222,7 +233,8 @@ function App() {
       {tab === "map" && (
         <MapScreen
           {...shared}
-          stores={listStores}
+          stores={mapStores}
+          focusId={focusId}
           searchQuery={searchQuery}
           myPos={myPos}
           query={query}
@@ -248,6 +260,10 @@ function App() {
           }}
           onOpenBase={() => setOverlay("base")}
           goFavorites={() => setTab("favorites")}
+          onReport={() => {
+            setReportFor(null);
+            setOverlay("report");
+          }}
           showToast={showToast}
         />
       )}
@@ -271,9 +287,15 @@ function App() {
             store={detailP.item}
             leaving={detailP.leaving}
             cond={cond}
+            base={base}
             isFav={favSet.has(detailP.item.id)}
             onToggleFav={() => toggleFav(detailP.item)}
             onClose={closeDetail}
+            onShowOnMap={() => navigate("/map/" + encodeURIComponent(detailP.item.id))}
+            onReport={() => {
+              setReportFor(detailP.item);
+              setOverlay("report");
+            }}
             showToast={showToast}
           />
         </>
@@ -314,6 +336,18 @@ function App() {
             } else {
               setBase(b);
             }
+          }}
+        />
+      )}
+      {shownOverlay === "report" && (
+        <ReportSheet
+          store={reportFor}
+          onClose={() => setOverlay(null)}
+          onDone={(result) => {
+            setOverlay(null);
+            if (result === "sent") showToast("제보를 보냈어요. 고마워요!");
+            else if (result === "queued") showToast("지금은 보낼 수 없어 기기에 보관했어요. 다음에 앱을 열 때 보내요");
+            else showToast("제보를 보내지 못했어요. 내용을 확인해 주세요");
           }}
         />
       )}

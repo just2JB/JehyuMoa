@@ -30,7 +30,8 @@
 | 검색 | 매장명이나 혜택 키워드로 필요한 정보 탐색 |
 | 소속 설정 | 사용자의 단과대학을 선택해 적용 가능한 제휴 확인 |
 | 동행 조건 설정 | 함께 방문하는 인원과 단과대학 구성을 설정 |
-| 제휴 상세 | 매장별 혜택, 적용 대상, 이용 조건 확인 |
+| 제휴 상세 | 매장별 혜택, 적용 대상, 이용 조건 확인, 위치 미리보기 → 지도에서 보기 |
+| 제보 | 상세에서 잘못된 제휴 정보를, 마이 페이지에서 새 제휴를 운영진에게 제보 (GitHub 이슈로 전달) |
 | 지도보기 | 실제 지도(네이버 지도 · 키가 없으면 OpenStreetMap)에서 제휴 가게 위치 확인, 네이버 지도 길찾기 연결 |
 
 ## 기본 사용 흐름
@@ -71,12 +72,13 @@ JehyuMoa/
 ├── style.css           # 화면 스타일
 ├── config.example.js   # 설정 템플릿 (복사해서 config.js로 · config.js는 깃 제외)
 ├── api/config.js       # Vercel 배포용: 환경변수로 config.js 내용을 만들어 줘요
+├── api/report.js       # Vercel 배포용: 제보를 받아 GitHub 이슈로 만들어요
 ├── vercel.json         # /config.js 요청을 api/config로 보내기
 ├── src/
 │   ├── core.js         # React 훅, 로컬 설정 (가장 먼저)
 │   ├── data/           # constants.js (단과대 · 업종 · 정렬 · 거리 기준)
-│   ├── lib/            # storage · motion(퇴장 · 정렬 모션) · geo(거리) · maps(지도 엔진: 네이버 지도/OSM) · condition(조건) · hours(영업) · search(한글 검색) · sort · router · data(데이터 불러오기·검사)
-│   ├── components/     # common(아이콘·매장 줄·탭 등) · SortMenu · ConditionModal · Splash
+│   ├── lib/            # storage · motion(퇴장 · 정렬 모션) · geo(거리) · maps(지도 엔진: 네이버 지도/OSM) · condition(조건) · hours(영업) · search(한글 검색) · sort · router · data(데이터 불러오기·검사) · report(제보 보내기 · 보관)
+│   ├── components/     # common(아이콘·매장 줄·탭 등) · SortMenu · ConditionModal · Splash · ReportSheet
 │   └── screens/        # ListScreen · MapScreen · FavoritesScreen · MyScreen · DetailScreen
 ├── data/stores.json    # 제휴 가게 · 혜택 데이터 (입력 방법: docs/data-guide.md)
 ├── images/             # 이미지 리소스
@@ -90,6 +92,7 @@ JehyuMoa/
 | --- | --- |
 | `#/list` | 목록 (기본) |
 | `#/map` | 지도보기 |
+| `#/map/:id` | 그 가게 핀을 고른 지도보기 (상세의 '지도에서 보기') |
 | `#/favorites` | 즐겨찾기 |
 | `#/my` | 마이 페이지 |
 | `#/store/:id` | 매장 상세 (예: `#/store/ilmi`) |
@@ -137,6 +140,16 @@ cp config.example.js config.js   # 그다음 config.js에 값 입력
 | --- | --- | --- |
 | `NAVER_MAP_CLIENT_ID` | 네이버 클라우드 Maps Application의 **Client ID** | OpenStreetMap 지도 |
 | `DATA_URL` | 제휴 데이터 JSON 주소 (선택) | `data/stores.json` |
+| `REPORT_URL` | 제보를 보낼 주소 (선택 · POST JSON) | `/api/report` |
+
+**제보 받기 (Vercel 환경변수 · 비밀 값이라 config.js에는 넣지 않아요)**
+
+| 설정 이름 | 넣는 값 |
+| --- | --- |
+| `REPORT_GITHUB_TOKEN` | 이슈를 만들 수 있는 GitHub fine-grained 토큰 (대상 저장소 · Issues: Read and write 권한만) |
+| `REPORT_GITHUB_REPO` | 제보 이슈를 만들 저장소 `owner/name` — 제보 내용이 공개되지 않게 **비공개 저장소**를 권장해요 |
+
+둘 중 하나라도 없거나 로컬 Live Server처럼 `/api/report`가 없으면, 앱은 제보를 기기에 보관했다가 다음에 앱을 열 때 다시 보내요.
 
 **배포(Vercel)** 에는 `config.js`가 없으므로 Vercel 프로젝트 → Settings → Environment Variables에 같은 이름으로 넣습니다. `vercel.json`이 `/config.js` 요청을 `api/config.js`로 보내고, 이 함수가 환경변수로 같은 설정을 만들어 줍니다. 값을 바꾼 뒤에는 다시 배포해야 적용됩니다.
 

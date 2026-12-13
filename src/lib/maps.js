@@ -10,7 +10,8 @@
      setMarkers(list)  [{lat,lng,html,anchor:"point"|"center",size,z,title,onClick}]
      flyTo(pt, zoom)   부드럽게 이동
      relayout()        상자 크기가 바뀐 뒤 다시 맞추기
-     destroy()         */
+     destroy()
+   opts.interactive === false 이면 끌기 · 확대를 모두 막아요 (상세의 위치 미리보기처럼 스크롤 안에 있는 작은 지도) */
 
 const OSM_TILES = {
   url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
@@ -71,7 +72,7 @@ async function createMap(box, opts) {
   return null;
 }
 
-function createNaverMap(naver, box, { center, zoom, onZoom, onClick, onFail }) {
+function createNaverMap(naver, box, { center, zoom, onZoom, onClick, onFail, interactive = true }) {
   const { maps } = naver;
   // 네이버 지도는 받은 상자에 position: relative를 덮어써서 .map-box(absolute · inset 0)의 높이가 0이 돼요.
   // 그래서 상자 안에 꽉 찬 div를 하나 더 만들어 거기에 그려요.
@@ -86,6 +87,17 @@ function createNaverMap(naver, box, { center, zoom, onZoom, onClick, onFail }) {
     scaleControl: false,
     mapDataControl: false,
     zoomControl: false,
+    ...(interactive
+      ? {}
+      : {
+          draggable: false,
+          pinchZoom: false,
+          scrollWheel: false,
+          keyboardShortcuts: false,
+          disableDoubleClickZoom: true,
+          disableDoubleTapZoom: true,
+          disableTwoFingerTapZoom: true,
+        }),
   });
   let markers = [];
   let markerClickedAt = 0; // 핀을 누를 때 지도 클릭(선택 해제)이 같이 일어나지 않게
@@ -153,8 +165,11 @@ function createNaverMap(naver, box, { center, zoom, onZoom, onClick, onFail }) {
   };
 }
 
-function createLeafletMap(box, { center, zoom, onZoom, onClick }) {
-  const map = L.map(box, { zoomControl: false, attributionControl: true }).setView([center.lat, center.lng], zoom);
+function createLeafletMap(box, { center, zoom, onZoom, onClick, interactive = true }) {
+  const still = interactive
+    ? {}
+    : { dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, tap: false };
+  const map = L.map(box, { zoomControl: false, attributionControl: true, ...still }).setView([center.lat, center.lng], zoom);
   L.tileLayer(OSM_TILES.url, { attribution: OSM_TILES.attribution, maxZoom: OSM_TILES.maxZoom, subdomains: "abcd" }).addTo(map);
   map.attributionControl.setPrefix(false);
   const layer = L.layerGroup().addTo(map);
