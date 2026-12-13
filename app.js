@@ -134,6 +134,16 @@ function App() {
   });
 
   const detailStore = detailId && stores ? stores.find((s) => s.id === detailId) : null;
+  // 닫을 때도 들어온 방향으로 나가는 모습을 보여 주려고 잠깐 더 그려 둬요 (docs/motion.md M3)
+  const detailP = usePresence(detailStore, 200);
+  const overlayP = usePresence(overlay, 140);
+  const shownOverlay = overlayP.item;
+
+  // 지금 탭을 다시 누르면 맨 위로 (움직임 줄이기를 켰으면 바로)
+  const scrollTabTop = () => {
+    const el = appRef.current && appRef.current.querySelector(".tab-view > .screen");
+    if (el) el.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  };
 
   // 주소가 비었거나 모르는 화면·가게면 목록으로
   useEffect(() => {
@@ -190,6 +200,8 @@ function App() {
 
   return (
     <div className="app" ref={appRef}>
+      {/* 탭끼리는 방향이 없어서 밀지 않고 겹쳐 바꿔요: 페이드 스루 (M10) */}
+      <div className="tab-view" key={tab}>
       {tab === "list" && (
         <ListScreen
           {...shared}
@@ -238,6 +250,7 @@ function App() {
           showToast={showToast}
         />
       )}
+      </div>
 
       <TabBar
         tab={tab}
@@ -245,20 +258,27 @@ function App() {
           openedInApp.current = false;
           navigate("/" + t, { replace: Boolean(detailId) });
         }}
+        onReselect={scrollTabTop}
       />
 
-      {detailStore && (
-        <DetailScreen
-          store={detailStore}
-          cond={cond}
-          isFav={favSet.has(detailStore.id)}
-          onToggleFav={() => toggleFav(detailStore)}
-          onClose={closeDetail}
-          showToast={showToast}
-        />
+      {detailP.item && (
+        <>
+          <div className={`detail-scrim ${detailP.leaving ? "is-leaving" : ""}`} aria-hidden="true" />
+          <DetailScreen
+            key={detailP.item.id}
+            store={detailP.item}
+            leaving={detailP.leaving}
+            cond={cond}
+            isFav={favSet.has(detailP.item.id)}
+            onToggleFav={() => toggleFav(detailP.item)}
+            onClose={closeDetail}
+            showToast={showToast}
+          />
+        </>
       )}
 
-      {overlay === "sort" && (
+      <div className={`layer ${overlayP.leaving ? "is-leaving" : ""}`}>
+      {shownOverlay === "sort" && (
         <SortMenu
           sort={sort}
           base={base}
@@ -271,7 +291,7 @@ function App() {
           onClose={() => setOverlay(null)}
         />
       )}
-      {overlay === "base" && (
+      {shownOverlay === "base" && (
         <BaseModal
           base={base}
           onClose={() => setOverlay(null)}
@@ -295,7 +315,7 @@ function App() {
           }}
         />
       )}
-      {overlay === "condition" && (
+      {shownOverlay === "condition" && (
         <ConditionModal
           cond={cond}
           onClose={() => setOverlay(null)}
@@ -306,6 +326,7 @@ function App() {
           }}
         />
       )}
+      </div>
 
       <Toast
         toast={toast}

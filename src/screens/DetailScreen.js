@@ -1,8 +1,16 @@
 /* 매장 상세
    #/store/:id */
 
-function DetailScreen({ store, cond, isFav, onToggleFav, onClose, showToast }) {
+const HERO_H = 300;
+
+function DetailScreen({ store, cond, isFav, onToggleFav, onClose, showToast, leaving = false }) {
   const state = openState(store.hours);
+  // 사진을 지나 내려가면 머리 막대가 흰색이 되고 가게 이름이 나타나요 (M11)
+  const [solid, setSolid] = useState(false);
+  const onScroll = (e) => {
+    const next = e.currentTarget.scrollTop > HERO_H - 72;
+    if (next !== solid) setSolid(next);
+  };
   const people = cond.people;
   const providerCollege = store.providerCollege;
 
@@ -24,7 +32,18 @@ function DetailScreen({ store, cond, isFav, onToggleFav, onClose, showToast }) {
   const mapUrl = `https://map.naver.com/p/directions/-/${store.lng},${store.lat},${encodeURIComponent(store.name)},,/-/walk`;
 
   return (
-    <div className="detail" role="dialog" aria-label={`${store.name} 상세`}>
+    <div className={`detail ${leaving ? "is-leaving" : ""}`} role="dialog" aria-label={`${store.name} 상세`} onScroll={onScroll}>
+      <div className={`detail-bar ${solid ? "is-solid" : ""}`}>
+        <button className="float-btn" onClick={onClose} aria-label="뒤로">
+          <Icon name="chevron-left" size={20} />
+        </button>
+        <b className="detail-bar-title" aria-hidden={!solid}>
+          {store.name}
+        </b>
+        <button className="float-btn" onClick={share} aria-label="공유">
+          <Icon name="share" size={20} />
+        </button>
+      </div>
       <div className="hero">
         {store.hero || store.photo ? (
           <img src={store.hero || store.photo} alt={`${store.name} 대표 사진`} />
@@ -33,12 +52,6 @@ function DetailScreen({ store, cond, isFav, onToggleFav, onClose, showToast }) {
             <Icon name={store.category === "술집" ? "beer" : "utensils"} size={96} />
           </div>
         )}
-        <button className="float-btn" style={{ left: 16 }} onClick={onClose} aria-label="뒤로">
-          <Icon name="chevron-left" size={20} />
-        </button>
-        <button className="float-btn" style={{ right: 16 }} onClick={share} aria-label="공유">
-          <Icon name="share" size={20} />
-        </button>
       </div>
 
       <div className="detail-body">
