@@ -1,7 +1,7 @@
 /* 마이 페이지
    #/my */
 
-function MyScreen({ cond, favCount, recentCount, sort, base, settings, setSettings, onOpenCondition, onOpenSortSetting, onOpenBase, goFavorites, showToast }) {
+function MyScreen({ cond, favCount, recentCount, sort, base, settings, setSettings, onOpenCondition, onOpenSortSetting, onOpenBase, goFavorites, onReport, showToast }) {
   const toggle = (key) => setSettings({ ...settings, [key]: !settings[key] });
   return (
     <div className="screen">
@@ -56,7 +56,7 @@ function MyScreen({ cond, favCount, recentCount, sort, base, settings, setSettin
 
         <section className="group">
           <h2>도움</h2>
-          <button className="set-row" onClick={() => showToast("제보 양식은 준비 중이에요")}>
+          <button className="set-row" onClick={onReport}>
             <span>제휴 정보 제보하기</span>
             <Icon name="chevron-right" size={18} />
           </button>

@@ -6,6 +6,7 @@ module.exports = (req, res) => {
   const config = {};
   if (process.env.NAVER_MAP_CLIENT_ID) config.NAVER_MAP_CLIENT_ID = process.env.NAVER_MAP_CLIENT_ID.trim();
   if (process.env.DATA_URL) config.DATA_URL = process.env.DATA_URL.trim();
+  if (process.env.REPORT_URL) config.REPORT_URL = process.env.REPORT_URL.trim();
 
   res.setHeader("Content-Type", "application/javascript; charset=utf-8");
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=300");

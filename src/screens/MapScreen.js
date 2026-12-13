@@ -34,11 +34,11 @@ function clusterOnMap(map, stores) {
 }
 
 function MapScreen(props) {
-  const { stores, base, rowProps, searchQuery, myPos } = props;
+  const { stores, base, rowProps, searchQuery, myPos, focusId } = props;
   const boxRef = useRef(null);
   const mapRef = useRef(null);
   const [zoom, setZoom] = useState(MAP_START_ZOOM);
-  const [selected, setSelected] = useState(null); // 묶음 대표 가게 id
+  const [selected, setSelected] = useState(null); // 고른 가게 id (묶음 안 어느 가게든)
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false); // 지도가 만들어진 뒤에 핀을 그려요
   const [forceOsm, setForceOsm] = useState(false); // 네이버 인증 실패 → OpenStreetMap으로 다시 만들기
@@ -81,7 +81,20 @@ function MapScreen(props) {
   }, [forceOsm]);
 
   const groups = useMemo(() => (mapRef.current ? clusterOnMap(mapRef.current, stores) : []), [stores, zoom, ready]);
-  const selGroup = groups.find((g) => g.stores[0].id === selected) || null;
+  const selGroup = groups.find((g) => g.stores.some((s) => s.id === selected)) || null;
+  // 고른 가게를 카드 맨 앞에
+  const cardStores = selGroup ? [...selGroup.stores].sort((a, b) => (b.id === selected) - (a.id === selected)) : [];
+
+  // #/map/:id (상세의 '지도에서 보기'): 지도가 준비되면 그 가게로 부드럽게 날아가 핀을 골라요.
+  // 순간이동하지 않고 기준점에서 날아가므로 학교와 어느 쪽 · 얼마나 떨어졌는지 보여요 (M7)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !focusId) return;
+    const s = stores.find((x) => x.id === focusId);
+    if (!s) return;
+    setSelected(s.id);
+    map.flyTo(s, Math.max(map.getZoom(), 18));
+  }, [ready, focusId]);
 
   useEffect(() => {
     if (selected && !selGroup) setSelected(null);
@@ -105,7 +118,8 @@ function MapScreen(props) {
       markers.push({ lat: myPos.lat, lng: myPos.lng, anchor: "center", size: [18, 18], z: 1, html: `<span class="map-me" aria-label="내 위치"></span>` });
     }
     groups.forEach((g) => {
-      const s = g.stores[0];
+      // 고른 가게가 묶음 안에 있으면 그 가게 사진이 핀 얼굴이 돼요
+      const s = g.stores.find((x) => x.id === selected) || g.stores[0];
       const on = selected === s.id;
       const center = g.stores.length > 1 ? averagePoint(g.stores) : s;
       markers.push({
@@ -147,7 +161,7 @@ function MapScreen(props) {
 
         {selGroup && (
           <div key={selected} className="map-cards">
-            {selGroup.stores.map((s) => (
+            {cardStores.map((s) => (
               <div className="map-card" key={s.id}>
                 <StoreRow store={s} base={base} q={searchQuery} {...rowProps(s)} />
               </div>

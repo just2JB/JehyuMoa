@@ -3,7 +3,63 @@
 
 const HERO_H = 300;
 
-function DetailScreen({ store, cond, isFav, onToggleFav, onClose, showToast, leaving = false }) {
+/* 위치 미리보기: 끌거나 확대할 수 없는 작은 지도. 누르면 지도 탭에서 이 가게 핀이 골라진 채 열려요.
+   스크롤 안에 있는 지도가 손가락을 가로채면 페이지가 안 내려가서, 미리보기는 움직이지 않게 해요 */
+function MiniMap({ store, onOpen }) {
+  const boxRef = useRef(null);
+  const [forceOsm, setForceOsm] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    let map = null;
+    createMap(boxRef.current, {
+      center: store,
+      zoom: 17,
+      interactive: false,
+      forceOsm,
+      onFail: () => alive && setForceOsm(true),
+    }).then((m) => {
+      if (!m) {
+        if (alive) setFailed(true);
+        return;
+      }
+      if (!alive) {
+        m.destroy();
+        return;
+      }
+      map = m;
+      const gate = BASES.gate;
+      m.setMarkers([
+        {
+          lat: gate.lat,
+          lng: gate.lng,
+          anchor: "point",
+          html: `<span class="map-gate"><img src="images/map/dot.svg" width="8" height="8" alt="" />ERICA 정문</span>`,
+        },
+        { lat: store.lat, lng: store.lng, anchor: "point", z: 10, html: pinHtml(store, 1, true) },
+      ]);
+      setTimeout(() => m.relayout(), 0);
+    });
+    return () => {
+      alive = false;
+      if (map) map.destroy();
+    };
+  }, [forceOsm]);
+  return (
+    <div className="mini-map">
+      <div className="mini-map-box" ref={boxRef} />
+      {failed && <div className="map-empty">지도를 불러오지 못했어요</div>}
+      <button className="mini-map-hit" onClick={onOpen} aria-label={`${store.name} 위치를 지도에서 보기`}>
+        <span className="mini-map-cta">
+          지도에서 보기
+          <Icon name="chevron-right" size={16} />
+        </span>
+      </button>
+    </div>
+  );
+}
+
+function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOnMap, onReport, showToast, leaving = false }) {
   const state = openState(store.hours);
   // 사진을 지나 내려가면 머리 막대가 흰색이 되고 가게 이름이 나타나요 (M11)
   const [solid, setSolid] = useState(false);
@@ -16,12 +72,14 @@ function DetailScreen({ store, cond, isFav, onToggleFav, onClose, showToast, lea
 
   const share = async () => {
     const text = `${store.name} · ${store.benefits.map((b) => b.title).join(", ")}`;
+    // 받은 사람이 바로 이 가게 상세로 들어오게 링크를 같이 보내요
+    const url = `${window.location.origin}${window.location.pathname}#/store/${encodeURIComponent(store.id)}`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: "제휴모아", text });
+        await navigator.share({ title: "제휴모아", text, url });
       } else {
-        await navigator.clipboard.writeText(text);
-        showToast("제휴 정보를 복사했어요");
+        await navigator.clipboard.writeText(`${text}\n${url}`);
+        showToast("제휴 정보와 링크를 복사했어요");
       }
     } catch (e) {
       /* 공유를 취소한 경우 */
@@ -78,6 +136,10 @@ function DetailScreen({ store, cond, isFav, onToggleFav, onClose, showToast, lea
             <Icon name="map-pin-20" size={20} />
             길찾기
           </a>
+          <button onClick={onReport}>
+            <Icon name="info" size={20} />
+            제보
+          </button>
         </div>
 
         <section className="benefits">
@@ -133,6 +195,18 @@ function DetailScreen({ store, cond, isFav, onToggleFav, onClose, showToast, lea
 
         <section>
           <h2 className="section-title" style={{ marginBottom: 12 }}>
+            위치
+          </h2>
+          <MiniMap store={store} onOpen={onShowOnMap} />
+          <p className="loc-line">
+            <Icon name="map-pin" size={14} />
+            {BASES[base === "me" && !MY_POS ? "gate" : base].label}에서 직선 {formatDistance(distanceOf(store, base))}
+            {!store.coordVerified && <span> · 대략적인 위치 (확인 전)</span>}
+          </p>
+        </section>
+
+        <section>
+          <h2 className="section-title" style={{ marginBottom: 12 }}>
             가게 · 제휴 정보
           </h2>
           <dl className="info-table">
@@ -164,18 +238,32 @@ function DetailScreen({ store, cond, isFav, onToggleFav, onClose, showToast, lea
               </dd>
             </div>
             <div>
-              <dt>위치</dt>
-              <dd>
-                {store.coordVerified ? "확인된 위치" : <span style={{ color: "var(--text-3)" }}>대략적인 위치 (확인 전)</span>}
-              </dd>
-            </div>
-            <div>
               <dt>확인</dt>
               <dd>{formatDate(store.checkedAt)}</dd>
             </div>
           </dl>
         </section>
+
+        <ReportCard store={store} onReport={onReport} />
       </div>
+    </div>
+  );
+}
+
+/* 상세 맨 아래 제보 카드: 정보를 다 읽고 "실제와 다른데?" 하는 순간 바로 보이는 자리 */
+function ReportCard({ store, onReport }) {
+  const last = lastReportOf(store.id);
+  return (
+    <div className="report-card">
+      <div>
+        <b>혜택을 못 받았거나 정보가 달랐나요?</b>
+        <small>
+          {last
+            ? `${formatDate(last.day || last.at.slice(0, 10))}에 제보했어요. 운영진이 확인하고 고칠게요.`
+            : "알려 주시면 운영진이 확인하고 고쳐요. 다른 학생이 헛걸음하지 않게 도와주세요."}
+        </small>
+      </div>
+      <button onClick={onReport}>{last ? "또 제보하기" : "제보하기"}</button>
     </div>
   );
 }
