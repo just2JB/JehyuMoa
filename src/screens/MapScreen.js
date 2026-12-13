@@ -1,8 +1,16 @@
 /* ---------- 지도보기 (실제 지도) ----------
-   목록과 같은 조건의 가게를 Figma '지도 썸네일 핀'으로 보여 줘요. 가까운 핀은 묶어서 숫자로, 핀을 누르면 아래 카드.
+   목록과 같은 조건의 가게를 Figma '지도 썸네일 핀'으로 보여 줘요.
+   - 가까운 핀은 쌓인 카드 모양 + 숫자로 묶어요. 누르면 펼쳐질 만큼 확대, 같은 건물이면 카드 목록
+   - 검색하면 결과가 다 보이게 지도를 맞추고, 검색창 아래 결과를 누르면 그 가게로
+   - 위 '이 근처 제휴 가게 N곳'을 누르면 아래에서 목록 시트
+   - 오른쪽 아래 버튼: 내 위치(파란 점)로
    지도 엔진(네이버 지도 · OpenStreetMap)은 src/lib/maps.js의 createMap()이 골라요. */
 const MAP_START_ZOOM = 17;
 const CLUSTER_PX = 44; // 화면에서 이 거리보다 가까운 핀은 하나로 묶어요
+const SPREAD_M = 8; // 묶음 안 가게들이 이보다 멀면 확대해서 펼쳐요 (더 가까우면 같은 건물로 보고 카드 목록)
+const FAR_M = 5000; // 내 위치가 정문에서 이보다 멀면 학교 주변을 보여 줘요
+// 지도를 맞출 때 비워 둘 자리: 위 개수 알약, 아래 카드 · 내 위치 버튼
+const FIT_PAD = { top: 64, right: 48, bottom: 140, left: 48 };
 
 function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -13,7 +21,7 @@ function pinHtml(store, count, on) {
   const inner = store.photo
     ? `<img class="photo" src="${store.photo}" alt="" />`
     : `<img src="images/icons/${store.category === "술집" ? "beer" : "utensils"}.svg" width="${Math.round(size * 0.44)}" height="${Math.round(size * 0.44)}" alt="" />`;
-  return `<div class="pin ${on ? "is-on" : ""}">
+  return `<div class="pin ${on ? "is-on" : ""} ${count > 1 ? "is-stack" : ""}">
     <span class="pin-frame"><span class="thumb ${store.photo ? "" : "cat-" + store.category}" style="width:${size}px;height:${size}px">${inner}</span></span>
     <img class="pin-tail" src="images/map/${on ? "tail-selected" : "tail"}.svg" width="12" height="7" alt="" />
     ${count > 1 ? `<span class="pin-count">${count}</span>` : ""}
@@ -34,7 +42,7 @@ function clusterOnMap(map, stores) {
 }
 
 function MapScreen(props) {
-  const { stores, base, rowProps, searchQuery, myPos, focusId } = props;
+  const { stores, base, rowProps, searchQuery, myPos, focusId, query, setQuery, onLocate, onMyPos, watchGps = true, showToast } = props;
   const boxRef = useRef(null);
   const mapRef = useRef(null);
   const [zoom, setZoom] = useState(MAP_START_ZOOM);
@@ -45,6 +53,9 @@ function MapScreen(props) {
   const [mapGen, setMapGen] = useState(0);
   const ready = mapGen > 0 && !!mapRef.current;
   const [forceOsm, setForceOsm] = useState(false); // 네이버 인증 실패 → OpenStreetMap으로 다시 만들기
+  const [searching, setSearching] = useState(false); // 검색창에 입력 중
+  const [listOpen, setListOpen] = useState(false);
+  const sheet = usePresence(listOpen ? "open" : null, 180);
 
   // 지도 만들기 (탭에 들어올 때 한 번 · 네이버 SDK는 처음 한 번만 내려받아요)
   useEffect(() => {
@@ -82,27 +93,73 @@ function MapScreen(props) {
     };
   }, [forceOsm]);
 
+  // 위치 권한을 이미 줬으면 지도를 여는 동안 내 위치를 따라가요 (권한을 새로 묻지는 않아요 · 묻는 건 버튼을 누를 때만)
+  useEffect(() => {
+    if (!watchGps || !navigator.geolocation || !navigator.permissions) return;
+    let watchId = null;
+    let alive = true;
+    navigator.permissions
+      .query({ name: "geolocation" })
+      .then((st) => {
+        if (!alive || st.state !== "granted") return;
+        watchId = navigator.geolocation.watchPosition(
+          (p) => onMyPos({ lat: p.coords.latitude, lng: p.coords.longitude }),
+          () => {},
+          { enableHighAccuracy: true, maximumAge: 10000 }
+        );
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+      if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    };
+  }, [watchGps]);
+
   const groups = useMemo(() => (mapRef.current ? clusterOnMap(mapRef.current, stores) : []), [stores, zoom, mapGen]);
   const selGroup = groups.find((g) => g.stores.some((s) => s.id === selected)) || null;
   // 고른 가게를 카드 맨 앞에
   const cardStores = selGroup ? [...selGroup.stores].sort((a, b) => (b.id === selected) - (a.id === selected)) : [];
 
+  const goTo = (pt, z = Math.max(zoom, MAP_START_ZOOM)) => mapRef.current && mapRef.current.flyTo(pt, z);
+  const pick = (s) => {
+    setSelected(s.id);
+    goTo(s, Math.max(zoom, 18));
+  };
+
   // #/map/:id (상세의 '지도에서 보기'): 지도가 준비되면 그 가게로 부드럽게 날아가 핀을 골라요.
   // 순간이동하지 않고 기준점에서 날아가므로 학교와 어느 쪽 · 얼마나 떨어졌는지 보여요 (M7)
   useEffect(() => {
-    const map = mapRef.current;
-    if (!ready || !map || !focusId) return;
+    if (!ready || !focusId) return;
     const s = stores.find((x) => x.id === focusId);
-    if (!s) return;
-    setSelected(s.id);
-    map.flyTo(s, Math.max(map.getZoom(), 18));
+    if (s) pick(s);
   }, [mapGen, focusId]);
+
+  // 검색어를 멈추면(0.45초) 결과가 모두 보이게 지도를 맞춰요. 결과가 화면 밖에 있으면 '없다'고 오해해요 (M7)
+  useEffect(() => {
+    if (!ready || !searchQuery || stores.length === 0) return;
+    const t = setTimeout(() => {
+      if (stores.length === 1) pick(stores[0]);
+      else {
+        setSelected(null);
+        mapRef.current.fitTo(stores, FIT_PAD);
+      }
+    }, 450);
+    return () => clearTimeout(t);
+  }, [query, mapGen]);
 
   useEffect(() => {
     if (selected && !selGroup) setSelected(null);
   }, [groups]);
 
-  // 핀 · 기준점 그리기
+  // ESC로 목록 시트 닫기
+  useEffect(() => {
+    if (!listOpen) return;
+    const onKey = (e) => e.key === "Escape" && (e.stopPropagation(), setListOpen(false));
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [listOpen]);
+
+  // 핀 · 기준점 · 내 위치 그리기
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -117,46 +174,91 @@ function MapScreen(props) {
       },
     ];
     if (myPos) {
-      markers.push({ lat: myPos.lat, lng: myPos.lng, anchor: "center", size: [18, 18], z: 1, html: `<span class="map-me" aria-label="내 위치"></span>` });
+      markers.push({ lat: myPos.lat, lng: myPos.lng, anchor: "center", size: [18, 18], z: 1, html: `<span class="map-me" role="img" aria-label="내 위치"></span>` });
     }
     groups.forEach((g) => {
       // 고른 가게가 묶음 안에 있으면 그 가게 사진이 핀 얼굴이 돼요
       const s = g.stores.find((x) => x.id === selected) || g.stores[0];
       const on = selected === s.id;
-      const center = g.stores.length > 1 ? averagePoint(g.stores) : s;
+      const many = g.stores.length > 1;
+      const center = many ? averagePoint(g.stores) : s;
       markers.push({
         lat: center.lat,
         lng: center.lng,
         anchor: "point",
         z: on ? 1000 : 2,
-        title: g.stores.length > 1 ? `${s.name} 외 ${g.stores.length - 1}곳` : s.name,
+        title: many ? `${s.name} 외 ${g.stores.length - 1}곳` : s.name,
         html: pinHtml(s, g.stores.length, on),
-        onClick: () => setSelected(s.id),
+        onClick: () => {
+          // 묶음은 펼쳐질 만큼 확대 (지도 앱의 익숙한 약속). 이미 최대이거나 같은 건물이면 카드 목록으로
+          if (many && zoom < 19 && spreadOf(g.stores) > SPREAD_M) {
+            setSelected(null);
+            map.fitTo(g.stores, FIT_PAD);
+          } else {
+            setSelected(s.id);
+          }
+        },
       });
     });
     map.setMarkers(markers);
   }, [groups, selected, myPos]);
 
-  const goTo = (pt) => mapRef.current && mapRef.current.flyTo(pt, Math.max(zoom, MAP_START_ZOOM));
-  const home = basePoint(base);
+  // 내 위치: 아직 모르면 이때 처음 권한을 물어요. 학교에서 멀면(PC 시연 등) 점은 두고 정문 주변을 보여 줘요
+  const showMe = (p) => {
+    if (metersBetween(p, BASES.gate) > FAR_M) {
+      showToast("학교에서 멀리 있어서 정문 주변을 보여 드려요");
+      goTo(BASES.gate, MAP_START_ZOOM);
+    } else {
+      goTo(p, Math.max(zoom, MAP_START_ZOOM));
+    }
+  };
+  const locate = () => {
+    if (myPos) return showMe(myPos);
+    onLocate(showMe, (msg) => {
+      showToast(msg);
+      goTo(BASES.gate, MAP_START_ZOOM);
+    });
+  };
+
+  const resultsOpen = searching && searchQuery && stores.length > 0;
+  const pickResult = (s) => {
+    if (document.activeElement) document.activeElement.blur();
+    setSearching(false);
+    pick(s);
+  };
 
   return (
     <div className="screen map-screen">
-      <TopUI {...props} />
+      <div
+        onFocus={(e) => e.target.tagName === "INPUT" && setSearching(true)}
+        onBlur={(e) => e.target.tagName === "INPUT" && setSearching(false)}
+        onKeyDown={(e) => e.key === "Enter" && e.target.tagName === "INPUT" && e.target.blur()}
+      >
+        <TopUI {...props} />
+      </div>
       <div className="map-view">
         <div className="map-box" ref={boxRef} />
 
         {failed && <div className="map-empty">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>}
 
-        <div className="map-guide">
-          이 근처 제휴 가게 <b>{stores.length}곳</b>
-        </div>
+        {stores.length > 0 && (
+          <button className="map-guide" onClick={() => setListOpen(true)} aria-haspopup="dialog">
+            {searchQuery ? "검색 결과" : "이 근처 제휴 가게"}{" "}
+            <b>
+              <Bump value={stores.length}>{stores.length}</Bump>곳
+            </b>
+            <span className="map-guide-more">
+              <Icon name="list-off" size={14} />
+              목록
+            </span>
+          </button>
+        )}
 
         <button
-          className="map-locate"
+          className={`map-locate ${myPos ? "is-known" : ""}`}
           style={{ bottom: selGroup ? 122 : 16 }}
-          aria-label={`${base === "me" && myPos ? "내 위치" : BASES[base === "me" ? "gate" : base].label}로 이동`}
-          onClick={() => goTo(home)}
+          aria-label="내 위치로 이동"
+          onClick={locate}
         >
           <Icon name="locate" size={24} />
         </button>
@@ -171,7 +273,68 @@ function MapScreen(props) {
           </div>
         )}
 
-        {stores.length === 0 && <div className="map-empty">조건에 맞는 제휴 가게가 없어요</div>}
+        {stores.length === 0 && (
+          <div className="map-empty is-action">
+            <span>{searchQuery ? `'${query.trim()}'에 맞는 제휴 가게가 없어요` : "조건에 맞는 제휴 가게가 없어요"}</span>
+            {searchQuery && <button onClick={() => setQuery("")}>검색어 지우기</button>}
+          </div>
+        )}
+
+        {/* 검색 결과 바로가기: 입력하는 동안 검색창 바로 아래에 (검색창에서 이어져 나온 것처럼) */}
+        {resultsOpen && (
+          <ul className="map-results" role="listbox" aria-label="검색 결과" onPointerDown={(e) => e.preventDefault()}>
+            {stores.slice(0, 6).map((s) => (
+              <li key={s.id}>
+                <button role="option" aria-selected={false} onClick={() => pickResult(s)}>
+                  <Thumb store={s} size={40} />
+                  <span className="txt">
+                    <b>
+                      <Hl text={s.name} q={searchQuery} />
+                    </b>
+                    <small>
+                      <Hl text={s.benefits[0].title} q={searchQuery} />
+                    </small>
+                  </span>
+                  <span className="meta">{formatDistance(distanceOf(s, base))}</span>
+                </button>
+              </li>
+            ))}
+            {stores.length > 6 && <li className="more">외 {stores.length - 6}곳은 지도에서 볼 수 있어요</li>}
+          </ul>
+        )}
+
+        {/* 이 근처 목록 시트 (M13): 줄을 누르면 시트가 내려가고 그 가게 핀으로 이동해요 */}
+        {sheet.item && (
+          <div className={`map-sheet-layer ${sheet.leaving ? "is-leaving" : ""}`}>
+            <div className="map-sheet-dim" onClick={() => setListOpen(false)} />
+            <div className="map-sheet" role="dialog" aria-label="제휴 가게 목록">
+              <button className="map-sheet-grip" onClick={() => setListOpen(false)} aria-label="목록 닫기">
+                <span className="sheet-grip" />
+              </button>
+              <div className="map-sheet-head">
+                <h2>
+                  {searchQuery ? "검색 결과" : "이 근처 제휴 가게"} <em>{stores.length}곳</em>
+                </h2>
+                <SortBasis sort={props.sort} base={base} />
+              </div>
+              <div className="store-list">
+                {stores.map((s) => (
+                  <StoreRow
+                    key={s.id}
+                    store={s}
+                    base={base}
+                    q={searchQuery}
+                    {...rowProps(s)}
+                    onOpen={() => {
+                      setListOpen(false);
+                      pick(s);
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -182,4 +345,11 @@ function averagePoint(list) {
     lat: list.reduce((a, s) => a + s.lat, 0) / list.length,
     lng: list.reduce((a, s) => a + s.lng, 0) / list.length,
   };
+}
+
+/** 묶음 안 가게끼리 가장 먼 거리(m) */
+function spreadOf(list) {
+  let max = 0;
+  list.forEach((a, i) => list.slice(i + 1).forEach((b) => (max = Math.max(max, metersBetween(a, b)))));
+  return max;
 }

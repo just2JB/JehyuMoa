@@ -9,6 +9,7 @@
      project(pt)       {lat,lng} → 화면 좌표 {x,y} (가까운 핀 묶기에 써요)
      setMarkers(list)  [{lat,lng,html,anchor:"point"|"center",size,z,title,onClick}]
      flyTo(pt, zoom)   부드럽게 이동
+     fitTo(points, pad) 점들이 모두 보이게 부드럽게 맞추기 (pad: {top,right,bottom,left} px · 위 검색창 · 아래 카드 자리)
      relayout()        상자 크기가 바뀐 뒤 다시 맞추기
      destroy()
    opts.interactive === false 이면 끌기 · 확대를 모두 막아요 (상세의 위치 미리보기처럼 스크롤 안에 있는 작은 지도) */
@@ -150,6 +151,21 @@ function createNaverMap(naver, box, { center, zoom, onZoom, onClick, onFail, int
       });
     },
     flyTo: (pt, z) => map.morph(new maps.LatLng(pt.lat, pt.lng), z, { duration: 500 }),
+    fitTo(points, pad) {
+      const lats = points.map((p) => p.lat);
+      const lngs = points.map((p) => p.lng);
+      const bounds = new maps.LatLngBounds(
+        new maps.LatLng(Math.min(...lats), Math.min(...lngs)),
+        new maps.LatLng(Math.max(...lats), Math.max(...lngs))
+      );
+      try {
+        map.panToBounds(bounds, { duration: 500 }, pad);
+      } catch (err) {
+        map.fitBounds(bounds, pad);
+      }
+      // 아주 가까운 점들만 있으면 너무 크게 확대되지 않게
+      if (map.getZoom() > 19) map.setZoom(19, true);
+    },
     relayout: () => map.setSize(new maps.Size(el.clientWidth, el.clientHeight)),
     destroy() {
       naverAuthListeners.delete(authFail);
@@ -205,6 +221,15 @@ function createLeafletMap(box, { center, zoom, onZoom, onClick, interactive = tr
       });
     },
     flyTo: (pt, z) => map.flyTo([pt.lat, pt.lng], z, { duration: 0.5 }),
+    fitTo(points, pad) {
+      const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lng]));
+      map.flyToBounds(bounds, {
+        paddingTopLeft: [pad.left, pad.top],
+        paddingBottomRight: [pad.right, pad.bottom],
+        maxZoom: 19,
+        duration: 0.5,
+      });
+    },
     relayout: () => map.invalidateSize(),
     destroy: () => map.remove(),
   };

@@ -49,13 +49,17 @@ function App() {
     flushReports().then((n) => n > 0 && showToast(`보관해 둔 제보 ${n}건을 보냈어요`));
   }, []);
 
+  // 내 위치는 거리 계산(MY_POS)과 지도 파란 점(myPos)에 같이 써요
+  const updateMyPos = (p) => {
+    MY_POS = p;
+    setMyPos(p);
+  };
   const requestMyPos = (onOk, onFail) => {
     if (!navigator.geolocation) return onFail("이 브라우저는 위치를 지원하지 않아요");
     navigator.geolocation.getCurrentPosition(
       (p) => {
-        MY_POS = { lat: p.coords.latitude, lng: p.coords.longitude };
-        setMyPos(MY_POS);
-        onOk();
+        updateMyPos({ lat: p.coords.latitude, lng: p.coords.longitude });
+        onOk(MY_POS);
       },
       (err) => onFail(err.code === 1 ? "위치 권한이 없어 정문 기준으로 보여 드려요" : "위치를 찾지 못해 정문 기준으로 보여 드려요"),
       { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
@@ -235,6 +239,9 @@ function App() {
           {...shared}
           stores={mapStores}
           focusId={focusId}
+          onLocate={requestMyPos}
+          onMyPos={updateMyPos}
+          showToast={showToast}
           searchQuery={searchQuery}
           myPos={myPos}
           query={query}
