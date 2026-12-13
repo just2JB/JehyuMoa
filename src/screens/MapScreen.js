@@ -41,7 +41,7 @@ function clusterOnMap(map, stores) {
 }
 
 function MapScreen(props) {
-  const { stores, base, rowProps, searchQuery, myPos, focusId, query, setQuery, onLocate, onMyPos, watchGps = true, showToast } = props;
+  const { stores, base, rowProps, searchQuery, myPos, focusId, query, setQuery, onLocate, onMyPos, watchGps = true, followMe = false, showToast } = props;
   const boxRef = useRef(null);
   const mapRef = useRef(null);
   const [zoom, setZoom] = useState(MAP_START_ZOOM);
@@ -130,6 +130,11 @@ function MapScreen(props) {
     setSelected(s.id);
     goTo(s, Math.max(zoom, 18));
   };
+
+  // 시연 패널로 가상 위치를 움직이면 지도가 내 위치를 따라가요
+  useEffect(() => {
+    if (followMe && ready && myPos) mapRef.current.flyTo(myPos, Math.max(zoom, MAP_START_ZOOM));
+  }, [myPos, followMe, mapGen]);
 
   // #/map/:id (상세의 '지도에서 보기'): 지도가 준비되면 그 가게로 부드럽게 날아가 핀을 골라요.
   // 순간이동하지 않고 기준점에서 날아가므로 학교와 어느 쪽 · 얼마나 떨어졌는지 보여요 (M7)
