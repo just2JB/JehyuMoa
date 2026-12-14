@@ -1924,6 +1924,23 @@ img {
   height: 0;
 }
 
+/* PC 마우스: 여러 장이면 잡아서 끌 수 있다는 손 모양, 끄는 동안은 스냅 끄고 글자 선택 막기 */
+@media (hover: hover) and (pointer: fine) {
+  .map-cards:has(.map-card + .map-card) {
+    cursor: grab;
+  }
+}
+
+.map-cards.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+.map-cards.is-dragging .store-row {
+  pointer-events: none;
+}
+
 .map-card {
   flex: 0 0 100%;
   scroll-snap-align: center;
