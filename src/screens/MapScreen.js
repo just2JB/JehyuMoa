@@ -40,6 +40,90 @@ function clusterOnMap(map, stores) {
   return groups;
 }
 
+/* 카드 넘기기를 PC 마우스로도: 손가락 스와이프는 브라우저 기본 스크롤(스냅)이 맡고,
+   마우스는 끌기 · 휠로 같은 동작을 해요. 놓으면 끈 방향의 다음 카드로 붙어요(스냅과 같은 결과).
+   조금이라도 끌었으면 놓을 때 카드가 눌린 걸로 치지 않아요 (상세가 잘못 열리지 않게) */
+const DRAG_CLICK_PX = 6; // 이보다 덜 움직이면 클릭
+const DRAG_NEXT_PX = 40; // 이만큼 끌면 다음 카드로
+
+function useMouseSwipe(ref) {
+  const drag = useRef(null);
+  const moved = useRef(false);
+
+  const cards = () => Array.from(ref.current ? ref.current.children : []);
+  const centerOf = (el) => el.offsetLeft + el.offsetWidth / 2 - ref.current.clientWidth / 2;
+  const nearest = () => {
+    const list = cards();
+    let best = 0;
+    list.forEach((c, i) => {
+      if (Math.abs(centerOf(c) - ref.current.scrollLeft) < Math.abs(centerOf(list[best]) - ref.current.scrollLeft)) best = i;
+    });
+    return best;
+  };
+  const goTo = (i) => {
+    const list = cards();
+    const el = ref.current;
+    if (!el || !list.length) return;
+    const idx = Math.max(0, Math.min(list.length - 1, i));
+    el.scrollTo({ left: centerOf(list[idx]), behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  };
+
+  const onPointerDown = (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || cards().length < 2) return;
+    const el = ref.current;
+    drag.current = { x: e.clientX, left: el.scrollLeft, from: nearest(), id: e.pointerId };
+    moved.current = false;
+  };
+  const onPointerMove = (e) => {
+    const d = drag.current;
+    if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x;
+    if (!moved.current && Math.abs(dx) > DRAG_CLICK_PX) {
+      moved.current = true;
+      ref.current.setPointerCapture(d.id);
+      ref.current.classList.add("is-dragging"); // 끄는 동안은 스냅을 꺼야 손을 그대로 따라와요
+    }
+    if (moved.current) ref.current.scrollLeft = d.left - dx;
+  };
+  const end = (e) => {
+    const d = drag.current;
+    if (!d || e.pointerId !== d.id) return;
+    drag.current = null;
+    const el = ref.current;
+    if (!moved.current) return;
+    const dx = e.clientX - d.x;
+    goTo(dx <= -DRAG_NEXT_PX ? d.from + 1 : dx >= DRAG_NEXT_PX ? d.from - 1 : d.from);
+    // 부드럽게 붙는 동안 스냅이 다시 켜지면 가까운 카드로 툭 튀어서, 다 붙은 뒤에 켜요
+    setTimeout(() => el.classList.remove("is-dragging"), 450);
+  };
+  // 끌고 난 뒤 따라오는 클릭은 버려요
+  const onClickCapture = (e) => {
+    if (moved.current) {
+      e.stopPropagation();
+      e.preventDefault();
+      moved.current = false;
+    }
+  };
+  // 마우스 휠(세로)로도 한 장씩
+  const wheelLock = useRef(0);
+  const onWheel = (e) => {
+    if (cards().length < 2 || Math.abs(e.deltaY) < Math.abs(e.deltaX) || Math.abs(e.deltaY) < 4) return;
+    const now = Date.now();
+    if (now - wheelLock.current < 350) return;
+    wheelLock.current = now;
+    goTo(nearest() + (e.deltaY > 0 ? 1 : -1));
+  };
+  return {
+    onPointerDown,
+    onPointerMove,
+    onPointerUp: end,
+    onPointerCancel: end,
+    onClickCapture,
+    onWheel,
+    onDragStart: (e) => e.preventDefault(), // 사진이 끌려 나오지 않게
+  };
+}
+
 function MapScreen(props) {
   const { stores, base, rowProps, searchQuery, myPos, focusId, query, setQuery, onLocate, onMyPos, watchGps = true, followMe = false, showToast } = props;
   const boxRef = useRef(null);
@@ -48,6 +132,8 @@ function MapScreen(props) {
   // 아래 카드로 띄운 가게들 (핀 하나면 1곳, 묶음이면 묶인 가게 모두) · 지금 보고 있는 카드 번호
   const [cardIds, setCardIds] = useState([]);
   const [cardIndex, setCardIndex] = useState(0);
+  const cardsRef = useRef(null);
+  const mouseSwipe = useMouseSwipe(cardsRef);
   const selected = cardIds[cardIndex] || cardIds[0] || null; // 핀 얼굴 · 강조가 되는 가게
   const showCards = (ids) => {
     setCardIds(ids);
@@ -286,6 +372,8 @@ function MapScreen(props) {
             )}
             <div
               className="map-cards"
+              ref={cardsRef}
+              {...mouseSwipe}
               onScroll={(e) => {
                 const el = e.currentTarget;
                 const card = el.firstElementChild;
