@@ -1120,6 +1120,15 @@ img {
   color: var(--text-3);
 }
 
+.time-note {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.time-note.is-ok {
+  color: var(--secondary-strong);
+}
+
 .or {
   display: flex;
   align-items: center;
