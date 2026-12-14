@@ -6,6 +6,11 @@
     <meta name="theme-color" content="#2563eb" />
     <title>제휴모아 · JehyuMoa</title>
     <link rel="icon" href="images/logo.svg" type="image/svg+xml" />
+    <!-- 홈 화면에 추가 (F10): 앱 이름 · 아이콘 · 단독 화면 -->
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="images/app/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="제휴모아" />
 
     <!-- 글꼴: Figma와 같은 Noto Sans KR -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -67,5 +72,12 @@
     <script type="text/babel" src="src/screens/SubPages.js"></script>
     <!-- 5) 앱 조립 · 라우팅 (마지막) -->
     <script type="text/babel" src="app.js"></script>
+
+    <!-- 오프라인: 마지막으로 받은 앱 · 데이터를 보관해요 (sw.js). https나 localhost에서만 동작 -->
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+      }
+    </script>
   </body>
 </html>
