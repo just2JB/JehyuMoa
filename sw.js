@@ -13,6 +13,8 @@ const SHELL = [
   "app.js",
   "manifest.webmanifest",
   "data/stores.json",
+  "images/app/icon-192.png",
+  "images/app/icon-512.png",
   "src/core.js",
   "src/data/constants.js",
   "src/lib/storage.js",
