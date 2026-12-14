@@ -1559,6 +1559,18 @@ img {
   pointer-events: none;
 }
 
+/* 역: 정문보다 한 단계 약하게 (흰 바탕) */
+.map-gate.is-station {
+  background: #fff;
+  color: var(--text-1);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 3px rgba(11, 15, 26, 0.12);
+}
+
+.map-gate.is-station img {
+  filter: invert(1); /* 흰 점 → 검은 점 */
+}
+
 /* 핀: left/top이 꼬리 끝(가게 위치) */
 .pin {
   position: absolute;

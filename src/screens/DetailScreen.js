@@ -28,14 +28,8 @@ function MiniMap({ store, onOpen }) {
         return;
       }
       map = m;
-      const gate = BASES.gate;
       m.setMarkers([
-        {
-          lat: gate.lat,
-          lng: gate.lng,
-          anchor: "point",
-          html: `<span class="map-gate"><img src="images/map/dot.svg" width="8" height="8" alt="" />ERICA 정문</span>`,
-        },
+        ...landmarkMarkers(),
         { lat: store.lat, lng: store.lng, anchor: "point", z: 10, html: pinHtml(store, 1, true) },
       ]);
       setTimeout(() => m.relayout(), 0);
