@@ -1,52 +1,109 @@
 /* ---------------------------------------------------------
-   6. 스플래시 · 로고 그리기 (흰 배경, 파랑 단색)
-   티켓 윤곽선이 한 붓으로 그려지고 → 파랑으로 채워지고 →
-   흰 면 · H · Y가 드러나며 제휴모아 로고로 완성돼요. 약 1.3초, 누르면 바로 넘어가요.
-   (images/logo.svg와 같은 로고를 조각별로 움직이려고 경로를 나눠 둔 것)
+   6. 스플래시 퇴장
+   스플래시(로고 그리기)는 index.html에 HTML + 작은 CSS로 들어 있어서 React · Babel을 받기 전, 첫 그림부터 그려져요.
+   React는 스플래시를 새로 그리지 않고, 여기서 '언제 · 어떻게 나갈지'만 정해요. (docs/motion.md M0)
+
+   - 언제: 제휴 데이터가 준비되고(ready) + 로고 그리기가 끝났을 때.
+           스플래시를 누르면 남은 그리기를 건너뛰어요 (데이터가 준비됐으면 바로 나가요).
+   - 어떻게: 앱 머리에 로고가 보이면(목록 · 지도 탭) 스플래시 로고가 그 자리로 날아가 겹치며 붙어요 (FLIP).
+             스플래시와 앱이 같은 로고로 이어져서 '이 앱이 열렸다'가 끊기지 않아요.
+             로고가 없는 화면(즐겨찾기 · 마이 페이지 · 상세로 바로 들어옴)이면 짧게 사라지기만 해요.
+   - 실패: 데이터를 못 불러왔으면(failed) 바로 사라져 '다시 시도' 화면(app.js load-state)을 보여 줘요.
+   - 움직임 줄이기를 켰으면 날지 않고 바로 사라져요.
+   나가는 동안에도 앱을 바로 누를 수 있게 스플래시는 손가락을 통과시켜요.
    --------------------------------------------------------- */
-const SPLASH_MS = 1300;
-const SPLASH_EXIT_MS = 240;
+const SPLASH_FLY_MS = 460;
+const SPLASH_FADE_MS = 200;
 
-const LOGO_PARTS = {
-  ticket:
-    "M45 0H82C82 4.7739 83.8964 9.35227 87.2721 12.7279C90.6477 16.1036 95.2261 18 100 18C104.774 18 109.352 16.1036 112.728 12.7279C116.104 9.35227 118 4.7739 118 0H155C166.935 0 178.381 4.74106 186.82 13.1802C195.259 21.6193 200 33.0653 200 45V155C200 166.935 195.259 178.381 186.82 186.82C178.381 195.259 166.935 200 155 200H118C118 195.226 116.104 190.648 112.728 187.272C109.352 183.896 104.774 182 100 182C95.2261 182 90.6477 183.896 87.2721 187.272C83.8964 190.648 82 195.226 82 200H45C33.0653 200 21.6193 195.259 13.1802 186.82C4.74106 178.381 0 166.935 0 155L0 45C0 33.0653 4.74106 21.6193 13.1802 13.1802C21.6193 4.74106 33.0653 0 45 0Z",
-  face:
-    "M100 28C105.669 27.9999 111.204 26.2791 115.874 23.065C120.544 19.851 124.128 15.2951 126.153 10H155C164.283 10 173.185 13.6875 179.749 20.2513C186.313 26.815 190 35.7174 190 45V155C190 164.283 186.313 173.185 179.749 179.749C173.185 186.312 164.283 190 155 190H126.153C124.128 184.705 120.544 180.149 115.874 176.935C111.204 173.721 105.669 172 100 172V28Z",
-  h: "M37.75 66V93.75H62.25V66H74.75V134H62.25V106.25H37.75V134H25.25V66H37.75Z",
-  y: "M169.456 69.0488L151.25 101.628V134H138.75V101.628L120.544 69.0488L131.456 62.9512L145 87.1875L158.544 62.9512L169.456 69.0488Z",
-};
+/** 스플래시의 그리기 애니메이션(CSS)이 모두 끝나면 풀리는 Promise. 2.5초 '불러오는 중' 안내는 기다리지 않아요 */
+function splashDrawn(el) {
+  if (!el.getAnimations) return Promise.resolve();
+  const anims = el.getAnimations({ subtree: true }).filter((a) => a.animationName !== "splash-wait");
+  return Promise.all(anims.map((a) => a.finished.catch(() => null)));
+}
 
-function Splash({ onDone }) {
-  const [leaving, setLeaving] = useState(false);
-  const reduce = useMemo(() => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+/** 지금 화면에 실제로 보이는 앱 머리 로고 (상세 · 한 단계 안 화면에 가려졌으면 null) */
+function visibleHeaderLogo() {
+  const img = document.querySelector(".app .top-ui .logo");
+  if (!img) return null;
+  const r = img.getBoundingClientRect();
+  if (!r.width || !r.height) return null;
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return hit === img ? img : null;
+}
 
+/** 스플래시 내보내기. fly: 앱 머리 로고 자리로 날아갈지 (실패 화면으로 갈 때는 false) */
+function leaveSplash(fly) {
+  const el = document.getElementById("splash");
+  if (!el || el.dataset.leaving) return;
+  el.dataset.leaving = "1";
+  el.style.pointerEvents = "none"; // 나가는 동안에도 앱을 누를 수 있게 · 아래 로고 찾기에서도 스플래시를 건너뛰어요
+  const remove = () => el.remove();
+  if (prefersReducedMotion() || !el.animate) return remove();
+
+  const k = motionScale();
+  // 앱이 처음 그려질 때의 탭 전환 모션(M10)이 아직 돌고 있으면 끝 위치에서 재야 로고가 정확히 겹쳐요 (스플래시 뒤라 보이지 않아요)
+  document.querySelectorAll(".tab-view").forEach((v) => v.getAnimations().forEach((a) => a.finish()));
+  const logo = el.querySelector(".splash-logo");
+  const target = fly && logo ? visibleHeaderLogo() : null;
+
+  if (!target) {
+    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SPLASH_FADE_MS * k, easing: "ease-in", fill: "forwards" }).finished.then(remove, remove);
+    return;
+  }
+
+  // FLIP: 지금 자리(88px 로고) → 앱 머리 로고 자리(32px)로. 두 로고는 같은 200×200 그림이라 상자끼리 맞추면 돼요
+  const from = logo.getBoundingClientRect();
+  const to = target.getBoundingClientRect();
+  const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+  const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+  const scale = to.width / from.width;
+  target.style.visibility = "hidden"; // 날아오는 로고가 닿을 때까지 같은 로고가 두 개 보이지 않게
+  const done = () => {
+    target.style.visibility = "";
+    remove();
+  };
+  // 글자는 먼저 비켜 주고, 흰 바탕은 로고가 떠나는 동안 걷혀서 뒤의 앱이 드러나요
+  el.querySelectorAll(".splash-name, .splash-line, .splash-wait").forEach((t) =>
+    t.animate([{ opacity: getComputedStyle(t).opacity }, { opacity: 0 }], { duration: 140 * k, easing: "ease-in", fill: "forwards" })
+  );
+  el.querySelector(".splash-bg").animate([{ opacity: 1 }, { opacity: 0 }], {
+    duration: 300 * k,
+    delay: 90 * k,
+    easing: "ease-out",
+    fill: "forwards",
+  });
+  logo
+    .animate([{ transform: "none" }, { transform: `translate(${dx}px, ${dy}px) scale(${scale})` }], {
+      duration: SPLASH_FLY_MS * k,
+      easing: "cubic-bezier(0.5, 0, 0.15, 1)", // 천천히 떠나 빠르게 가로지르고, 제자리에 부드럽게 내려앉아요
+      fill: "forwards",
+    })
+    .finished.then(done, done);
+}
+
+/** App에서 한 번 불러요: useSplashExit(데이터 준비됨, 불러오기 실패)
+    (훅이라 App이 '불러오는 중' 화면 ↔ 앱 화면으로 바뀌어도 다시 시작하지 않아요) */
+function useSplashExit(ready, failed) {
+  const [drawn, setDrawn] = useState(false);
   useEffect(() => {
-    const total = reduce ? 500 : SPLASH_MS;
-    const t1 = setTimeout(() => setLeaving(true), total);
-    const t2 = setTimeout(onDone, total + SPLASH_EXIT_MS);
+    if (window.JEHYU_BOOT) window.JEHYU_BOOT.mounted = true; // src/boot.js의 '열지 못했어요' 안내를 끄기
+    const el = document.getElementById("splash");
+    if (!el) return;
+    let alive = true;
+    splashDrawn(el).then(() => alive && setDrawn(true));
+    // 누르면 남은 그리기를 끝 장면으로 건너뛰어요 → 위 Promise가 풀려 준비됐으면 바로 나가요
+    const skip = () => {
+      if (el.getAnimations) el.getAnimations({ subtree: true }).forEach((a) => a.animationName !== "splash-wait" && a.finish());
+    };
+    el.addEventListener("click", skip);
     return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
+      alive = false;
+      el.removeEventListener("click", skip);
     };
   }, []);
-
-  const skip = () => {
-    if (leaving) return;
-    setLeaving(true);
-    setTimeout(onDone, SPLASH_EXIT_MS);
-  };
-
-  return (
-    <div className={`splash ${leaving ? "is-leaving" : ""} ${reduce ? "is-reduced" : ""}`} onClick={skip} role="presentation">
-      <svg className="splash-logo" width="88" height="88" viewBox="-4 -4 208 208" aria-hidden="true">
-        <path className="fill" d={LOGO_PARTS.ticket} fill="#2563EB" />
-        <path className="outline" d={LOGO_PARTS.ticket} pathLength="1" fill="none" stroke="#2563EB" strokeWidth="5" strokeLinejoin="round" />
-        <path className="face" d={LOGO_PARTS.face} fill="#fff" />
-        <path className="h" d={LOGO_PARTS.h} fill="#fff" />
-        <path className="y" d={LOGO_PARTS.y} fill="#2563EB" />
-      </svg>
-      <h1 className="splash-name">제휴모아</h1>
-      <span className="sr-only">제휴모아를 불러오는 중</span>
-    </div>
-  );
+  useEffect(() => {
+    if (failed) leaveSplash(false);
+    else if (ready && drawn) leaveSplash(true);
+  }, [ready, failed, drawn]);
 }

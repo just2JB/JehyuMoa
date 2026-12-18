@@ -2,7 +2,7 @@
    #/list */
 
 function ListScreen(props) {
-  const { searchQuery, stores, sort, base, onOpenSort, sortBtnRef, rowProps, cond, onResetFilters, updatedAt } = props;
+  const { searchQuery, query, category, stores, sort, base, onOpenSort, onOpenCondition, sortBtnRef, rowProps, cond, onResetFilters, updatedAt } = props;
   // 정렬 · 업종 · 조건 · 검색이 바뀌면 줄이 새 자리로 미끄러져 가요 (docs/motion.md M6)
   const listRef = useRef(null);
   useFlip(listRef, stores.map((s) => s.id).join(","));
@@ -20,16 +20,7 @@ function ListScreen(props) {
       </div>
       <SortBasis sort={sort} base={base} updatedAt={updatedAt} />
       {stores.length === 0 ? (
-        <div className="empty">
-          <div className="empty-icon gray">
-            <Icon name="search" size={28} />
-          </div>
-          <h2>조건에 맞는 제휴 가게가 없어요</h2>
-          <p>{conditionLabel(cond)} 조건에서 검색어나 업종을 바꿔 보세요</p>
-          <button className="btn-primary" onClick={onResetFilters}>
-            전체 가게 보기
-          </button>
-        </div>
+        <ListEmpty query={searchQuery ? query.trim() : ""} category={category} cond={cond} onReset={onResetFilters} onOpenCondition={onOpenCondition} />
       ) : (
         <div className="store-list" ref={listRef}>
           {stores.map((s) => (
@@ -37,6 +28,44 @@ function ListScreen(props) {
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+/* 결과가 0곳일 때: 무엇 때문에 비었는지에 맞춰 다음에 할 일을 하나만 권해요 */
+function ListEmpty({ query, category, cond, onReset, onOpenCondition }) {
+  let title = "지금 조건에 맞는 제휴 가게가 없어요";
+  let desc = `${conditionLabel(cond)} 조건에서는 받을 수 있는 제휴가 없어요. 인원이나 소속을 바꿔 보세요.`;
+  let action = (
+    <button className="btn-primary" onClick={onOpenCondition}>
+      조건 바꾸기
+    </button>
+  );
+  if (query) {
+    title = `'${query}'에 맞는 제휴 가게가 없어요`;
+    desc = "가게 이름 · 메뉴 · 혜택으로 찾아요. 초성(ㅇㅅㅌ)으로도 찾을 수 있어요.";
+    action = (
+      <button className="btn-primary" onClick={onReset}>
+        검색어 지우기
+      </button>
+    );
+  } else if (category !== "전체") {
+    title = `지금 조건에 맞는 ${category} 제휴가 없어요`;
+    desc = "다른 업종을 보거나, 위의 조건 알약을 눌러 인원 · 소속을 바꿔 보세요.";
+    action = (
+      <button className="btn-primary" onClick={onReset}>
+        모든 업종 보기
+      </button>
+    );
+  }
+  return (
+    <div className="empty">
+      <div className="empty-icon gray">
+        <Icon name="search" size={28} />
+      </div>
+      <h2>{title}</h2>
+      <p>{desc}</p>
+      {action}
     </div>
   );
 }

@@ -76,11 +76,64 @@ function formatPeriod(period) {
   return `${formatDate(period.start)} ~ ${sy === ey ? `${em}.${ed}` : formatDate(period.end)}`;
 }
 
-/** 데이터 불러오기 → 검사 → 기간 지난 가게 숨기기 */
+/* 마지막으로 받은 제휴 데이터 저장본 (브라우저 캐시 저장소 · sw.js가 버전을 올려도 지우지 않아요)
+   서비스 워커는 같은 사이트의 data/stores.json만 맡아서, config.js의 DATA_URL을 다른 주소로 바꾸면
+   오프라인에서 데이터를 줄 수 없어요. 그래서 페이지가 직접 담아 두고, 인터넷이 안 되거나 서버 오류면 이걸 써요.
+   캐시 저장소는 https · localhost에서만 있어요 (없으면 건너뛰어요) */
+const DATA_CACHE_NAME = "jehyumoa-data";
+const DATA_FORMAT_ERROR = "제휴 데이터 파일 형식이 맞지 않아요 (docs/data-guide.md 참고)";
+
+async function savedStoresResponse(url) {
+  try {
+    if (!("caches" in window)) return null;
+    return (await (await caches.open(DATA_CACHE_NAME)).match(url)) || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveStoresResponse(url, res) {
+  try {
+    if ("caches" in window) caches.open(DATA_CACHE_NAME).then((c) => c.put(url, res)).catch(() => {});
+  } catch (e) {
+    /* 캐시 저장소를 못 쓰는 브라우저 */
+  }
+}
+
+/** 데이터 불러오기 → 검사 → 기간 지난 가게 숨기기
+    - index.html이 같은 주소를 <link rel="preload">로 일찍 받기 시작해요. fetch 옵션을 기본값으로 둬야
+      그 응답을 그대로 써요 (cache: "no-cache"를 주면 미리 받은 걸 버리고 한 번 더 받아요).
+    - 그래도 늘 최신이에요: 서비스 워커(sw.js)가 이 파일은 매번 서버에 먼저 물어보고(network-first),
+      배포(Vercel) · Live Server도 다시 확인하라는 헤더를 보내요. 인터넷이 없으면 서비스 워커가 마지막으로 받은 데이터를 줘요.
+    - DATA_URL이 다른 사이트면 위 저장본(DATA_CACHE_NAME)으로 오프라인에서도 열려요 */
 async function loadStores(url = CONFIG.DATA_URL) {
-  const res = await fetch(url, { cache: "no-cache" });
-  if (!res.ok) throw new Error(`데이터를 불러오지 못했어요 (${res.status})`);
-  const json = await res.json();
+  let res = null;
+  try {
+    res = await fetch(url);
+  } catch (e) {
+    res = null;
+  }
+  let fromSaved = false;
+  if (!res || res.status >= 500) {
+    const saved = await savedStoresResponse(url);
+    if (saved) {
+      res = saved;
+      fromSaved = true;
+    } else if (!res) {
+      throw new Error("인터넷에 연결되지 않아 제휴 정보를 받지 못했어요");
+    }
+  }
+  if (!res.ok) throw new Error(`제휴 정보를 불러오지 못했어요 (${res.status})`);
+  const copy = fromSaved ? null : res.clone();
+  let json;
+  try {
+    json = await res.json();
+  } catch (e) {
+    throw new Error(DATA_FORMAT_ERROR);
+  }
+  // JSON이어도 { "stores": [...] } 모양이 아니면(null · 숫자 · 배열만 있음) 가게 0곳으로 보이지 않게 알려요
+  if (!json || typeof json !== "object" || !Array.isArray(json.stores)) throw new Error(DATA_FORMAT_ERROR);
+  if (copy) saveStoresResponse(url, copy);
   const { stores, problems } = validateStores(json.stores);
   if (problems.length) {
     console.warn(`[제휴모아] 형식이 맞지 않아 뺀 가게 ${problems.length}곳 — docs/data-guide.md 참고`);
