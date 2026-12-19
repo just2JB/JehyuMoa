@@ -290,7 +290,7 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
                     <img src="images/icons/external-link.svg" width="14" height="14" alt="" />
                   </a>
                 ) : (
-                  <span style={{ color: "var(--text-3)" }}>목 데이터 · 출처 없음</span>
+                  <span style={{ color: "var(--text-3)" }}>출처 없음</span>
                 )}
               </dd>
             </div>

@@ -152,7 +152,7 @@ function useMouseSwipe(ref) {
 }
 
 function MapScreen(props) {
-  const { stores, base, rowProps, searchQuery, myPos, focusId, query, setQuery, onLocate, onMyPos, watchGps = true, followMe = false, showToast } = props;
+  const { stores, noData, base, rowProps, searchQuery, myPos, focusId, query, setQuery, onLocate, onMyPos, watchGps = true, followMe = false, showToast } = props;
   const viewRef = useRef(null);
   const boxRef = useRef(null);
   const headRef = useRef(null);
@@ -545,7 +545,7 @@ function MapScreen(props) {
 
         {!failed && stores.length === 0 && (
           <div className="map-empty is-action">
-            <span>{searchQuery ? `'${query.trim()}'에 맞는 제휴 가게가 없어요` : "조건에 맞는 제휴 가게가 없어요"}</span>
+            <span>{noData ? "지금 진행 중인 제휴가 없어요" : searchQuery ? `'${query.trim()}'에 맞는 제휴 가게가 없어요` : "조건에 맞는 제휴 가게가 없어요"}</span>
             {searchQuery && <button onClick={() => setQuery("")}>검색어 지우기</button>}
           </div>
         )}

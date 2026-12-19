@@ -17,7 +17,7 @@ const COLLEGES = [
 const CATEGORIES = ["전체", "식당", "술집", "카페", "기타"];
 
 
-const INITIAL_FAVORITES = ["isaac", "ilmi", "rock", "manchwi"];
+const INITIAL_FAVORITES = []; // 처음 열었을 때 즐겨찾기 (실제 데이터라 비워 둬요)
 
 const SORTS = {
   distance: { label: "거리순", desc: (base) => `${BASES[base].label}에서 가까운 순` },

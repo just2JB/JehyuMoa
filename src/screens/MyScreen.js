@@ -399,8 +399,8 @@ function ClearDataModal({ onConfirm, onClose }) {
             <h2 id="clear-title">이 기기 데이터를 모두 지울까요?</h2>
           </div>
           <p className="modal-desc" id="clear-desc">
-            즐겨찾기 · 최근 본 가게 · 조건 · 정렬 · 알림 설정 · 제보 기록과 아직 못 보낸 제보까지 지우고, 처음 열었을 때 상태(예시 즐겨찾기
-            포함)로 돌아가요. 이미 보낸 제보는 운영팀에게 남아 있어요.
+            즐겨찾기 · 최근 본 가게 · 조건 · 정렬 · 알림 설정 · 제보 기록과 아직 못 보낸 제보까지 지우고, 처음 열었을 때 상태로
+            돌아가요. 이미 보낸 제보는 운영팀에게 남아 있어요.
           </p>
           <div className="btn-pair">
             <button className="btn-line" onClick={onClose}>
