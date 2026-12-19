@@ -435,7 +435,6 @@ function App() {
         <ListScreen
           {...shared}
           stores={listStores}
-          updatedAt={updatedAt}
           searchQuery={searchQuery}
           myPos={myPos}
           query={query}

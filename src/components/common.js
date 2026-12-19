@@ -126,13 +126,11 @@ function SortButton({ sort, onClick, btnRef }) {
   );
 }
 
-function SortBasis({ sort, base, updatedAt }) {
+function SortBasis({ sort, base }) {
   return (
     <div className="sort-basis">
       <Icon name="map-pin" size={14} />
       {sort === "distance" ? `${BASES[base].label} 기준 · 가까운 순` : SORTS[sort].desc(base)}
-      {/* 학생회 제휴는 학기마다 바뀌어서, 언제 정보인지 늘 보이게 (feature-review F3) */}
-      {updatedAt && <span className="data-date">{formatDate(updatedAt).slice(5)} 기준 정보</span>}
     </div>
   );
 }
