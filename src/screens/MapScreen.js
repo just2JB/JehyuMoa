@@ -10,6 +10,7 @@
    지도 엔진(네이버 지도 · OpenStreetMap)은 src/lib/maps.js의 createMap()이 골라요. */
 const MAP_START_ZOOM = 17;
 const MAP_FIT_MAX_ZOOM = 18; // 가게가 한두 곳뿐일 때 너무 크게 확대되지 않게
+const MAP_FIT_RADIUS = 1000; // 학교 주변 전체 보기: 정문에서 이만큼(m) 안의 가게만 맞춰요. 멀리 있는 가게 한 곳 때문에 지도가 너무 작아지지 않게
 const CLUSTER_PX = 44; // 화면에서 이 거리보다 가까운 핀은 하나로 묶어요
 const FAR_M = 5000; // 내 위치가 정문에서 이보다 멀면 학교 주변을 보여 줘요
 /* 핀은 좌표(꼬리 끝)에서 위로 솟아 있어요(고른 핀 54px 틀 + 꼬리 7px). 지도를 맞추거나 핀이 가렸는지 볼 때
@@ -29,7 +30,7 @@ function pinHtml(store, count, on) {
   const size = on ? 48 : 38;
   const inner = store.photo
     ? `<img class="photo" src="${store.photo}" alt="" />`
-    : `<img src="images/icons/${store.category === "술집" ? "beer" : "utensils"}.svg" width="${Math.round(size * 0.44)}" height="${Math.round(size * 0.44)}" alt="" />`;
+    : `<img src="images/icons/${categoryIcon(store.category)}.svg" width="${Math.round(size * 0.44)}" height="${Math.round(size * 0.44)}" alt="" />`;
   return `<div class="pin ${on ? "is-on" : ""} ${count > 1 ? "is-stack" : ""}">
     <span class="pin-frame"><span class="thumb ${store.photo ? "" : "cat-" + store.category}" style="width:${size}px;height:${size}px">${inner}</span></span>
     <img class="pin-tail" src="images/map/${on ? "tail-selected" : "tail"}.svg" width="12" height="7" alt="" />
@@ -225,7 +226,9 @@ function MapScreen(props) {
   const fitAll = (animate) => {
     const m = mapRef.current;
     if (!m || !viewRef.current || !viewRef.current.clientHeight) return;
-    m.fitTo([...storesRef.current, BASES.gate], fitPad(), { animate, maxZoom: MAP_FIT_MAX_ZOOM });
+    const near = storesRef.current.filter((s) => metersBetween(s, BASES.gate) <= MAP_FIT_RADIUS);
+    // 주변에 한 곳도 없으면(검색 결과가 먼 가게뿐일 때) 그 가게들에 맞춰요
+    m.fitTo([...(near.length ? near : storesRef.current), BASES.gate], fitPad(), { animate, maxZoom: MAP_FIT_MAX_ZOOM });
   };
 
   // 지도 만들기 (탭에 들어올 때 한 번 · 지도 파일은 처음 한 번만 내려받아요)

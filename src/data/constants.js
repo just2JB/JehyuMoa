@@ -15,6 +15,9 @@ const COLLEGES = [
 ];
 
 const CATEGORIES = ["전체", "식당", "술집", "카페", "기타"];
+// 사진이 없을 때 업종 아이콘 (images/icons/*.svg)
+const CATEGORY_ICON = { 식당: "utensils", 술집: "beer", 카페: "coffee", 기타: "store" };
+const categoryIcon = (category) => CATEGORY_ICON[category] || "utensils";
 
 
 const INITIAL_FAVORITES = []; // 처음 열었을 때 즐겨찾기 (실제 데이터라 비워 둬요)
@@ -33,7 +36,7 @@ const BASES = {
   me: { label: "지금 내 위치", desc: "위치 권한을 허용하면 쓸 수 있어요" },
 };
 
-const DEFAULT_COND = { myCollege: "공학대학", people: 2, sameCollege: true, mix: { 공학대학: 2 } };
+const DEFAULT_COND = { myCollege: "소프트웨어융합대학", people: 2, sameCollege: true, mix: { 소프트웨어융합대학: 2 } };
 
 /* 지도에 늘 보이는 주요 위치 (#51). 역 좌표는 위키백과 역 정보(한대앞역 · 중앙역)의 좌표예요. */
 const LANDMARKS = [

@@ -39,7 +39,9 @@
   --cat-bar: #7c4deb;
   --cat-bar-bg: #f1ecff;
   --cat-cafe: #9a6233;
+  --cat-cafe-bg: #f7efe7;
   --cat-etc: #5b6b80;
+  --cat-etc-bg: #eef1f5;
 
   /* 지도의 정문 · 역 이름표 */
   --landmark-bg: #14171f;
@@ -86,7 +88,9 @@
   --cat-bar: #9d78f2;
   --cat-bar-bg: #2a2140;
   --cat-cafe: #c08a5a;
+  --cat-cafe-bg: #33261a;
   --cat-etc: #8b9ab0;
+  --cat-etc-bg: #232831;
 
   --landmark-bg: #ffffff;
   --landmark-text: #14171f;
@@ -106,7 +110,9 @@
   --cat-bar: #7c4deb;
   --cat-bar-bg: #f1ecff;
   --cat-cafe: #9a6233;
+  --cat-cafe-bg: #f7efe7;
   --cat-etc: #5b6b80;
+  --cat-etc-bg: #eef1f5;
 }
 
 * {
@@ -576,6 +582,14 @@ img {
 
 .thumb.cat-술집 {
   background: var(--cat-bar-bg);
+}
+
+.thumb.cat-카페 {
+  background: var(--cat-cafe-bg);
+}
+
+.thumb.cat-기타 {
+  background: var(--cat-etc-bg);
 }
 
 /* ---------- 비어 있음 ---------- */

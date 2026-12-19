@@ -162,7 +162,7 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
           <img src={store.hero || store.photo} fetchpriority="high" decoding="async" alt={`${store.name} 대표 사진`} />
         ) : (
           <div className={`thumb cat-${store.category}`} style={{ width: "100%", height: "100%", borderRadius: 0 }}>
-            <Icon name={store.category === "술집" ? "beer" : "utensils"} size={96} />
+            <Icon name={categoryIcon(store.category)} size={96} />
           </div>
         )}
       </div>
@@ -176,10 +176,12 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
             <h1>{store.name}</h1>
             <BookmarkButton on={isFav} onToggle={onToggleFav} name={store.name} variant="detail" />
           </div>
-          <p className={`open-state ${state.isOpen ? "" : "closed"}`}>
-            <Icon name="clock" size={16} />
-            <b>{state.label}</b>· {state.text}
-          </p>
+          {state && (
+            <p className={`open-state ${state.isOpen ? "" : "closed"}`}>
+              <Icon name="clock" size={16} />
+              <b>{state.label}</b>· {state.text}
+            </p>
+          )}
         </div>
 
         <div className="quick">
@@ -211,7 +213,13 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
             <p className={`college-cond ${collegeOk ? "is-met" : "is-miss"}`}>
               <CouponGlyph name={collegeOk ? "check" : "miss"} size={16} />
               <span>
-                {collegeOk ? `같이 간 사람이 모두 ${providerCollege} 학생이라 받을 수 있어요` : `같이 간 사람이 모두 ${providerCollege} 학생이어야 받을 수 있어요`}
+                {store.collegeRule === "any"
+                  ? collegeOk
+                    ? `같이 간 사람 중 ${providerCollege} 학생이 있어 받을 수 있어요`
+                    : `같이 간 사람 중 한 명 이상이 ${providerCollege} 학생이어야 받을 수 있어요`
+                  : collegeOk
+                  ? `같이 간 사람이 모두 ${providerCollege} 학생이라 받을 수 있어요`
+                  : `같이 간 사람이 모두 ${providerCollege} 학생이어야 받을 수 있어요`}
                 {!collegeOk && <small> · 지금 {conditionLabel(cond)}</small>}
               </span>
             </p>
@@ -262,7 +270,7 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
                 {hoursLines(store.hours).map((line, i, all) => (
                   <React.Fragment key={line}>
                     {line}
-                    {i === all.length - 1 ? " (예시)" : <br />}
+                    {i < all.length - 1 && <br />}
                   </React.Fragment>
                 ))}
               </dd>
@@ -286,7 +294,8 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
               <dd>
                 {store.source ? (
                   <a href={store.source} target="_blank" rel="noopener noreferrer">
-                    인스타그램 공지 보기
+                    {/* 출처는 인스타그램 공지 · 학생회 Notion 제휴 안내 등이라 주소를 보고 이름을 붙여요 */}
+                    {/notion\.(so|site|com)/.test(store.source) ? "학생회 제휴 안내 보기" : /instagram\.com/.test(store.source) ? "인스타그램 공지 보기" : "공지 원문 보기"}
                     <img src="images/icons/external-link.svg" width="14" height="14" alt="" />
                   </a>
                 ) : (
@@ -360,7 +369,9 @@ function BenefitCoupon({ benefit, store, cond, collegeOk }) {
   const status = ok
     ? "지금 조건으로 받을 수 있어요"
     : !collegeOk
-    ? `${store.providerCollege} 학생끼리 가야 받을 수 있어요`
+    ? store.collegeRule === "any"
+      ? `${store.providerCollege} 학생이 같이 가야 받을 수 있어요`
+      : `${store.providerCollege} 학생끼리 가야 받을 수 있어요`
     : short
     ? `${short}명 더 있어야 받을 수 있어요`
     : time.text;

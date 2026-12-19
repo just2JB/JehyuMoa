@@ -19,7 +19,7 @@
    - 건드리지 않음: 지도 타일(OpenStreetMap) · 네이버 지도 · 길찾기 · /api/(제보) · GET이 아닌 요청
 
    이 파일의 동작을 바꾸면 VERSION을 올려 주세요. 새 서비스 워커가 바로 자리를 넘겨받고 옛 저장소를 지워요. */
-const VERSION = "v1.4.0";
+const VERSION = "v1.5.0";
 const APP_CACHE = `jehyumoa-app-${VERSION}`; // 앱 파일 (network-first)
 const ASSET_CACHE = `jehyumoa-assets-${VERSION}`; // 사진 · 아이콘 · CDN · 글꼴
 // 페이지(src/lib/data.js)가 직접 담는 제휴 데이터 저장본: DATA_URL이 다른 주소(다른 출처)여도 오프라인에서 열리게.
@@ -39,8 +39,8 @@ const APP_FILE = /\.(?:html|js|css|json|webmanifest)$/;
    images/icons/에 새 아이콘을 넣으면 여기에도 이름을 더해 주세요 (빠뜨려도 앱은 그대로고, 오프라인일 때 그 아이콘만 비어 보여요) */
 const ICONS = (
   "arrow-up-down beer bookmark-detail bookmark-empty bookmark-on bookmark-tab-on bookmark check-14 check-blue-16 " +
-  "check-green check chevron-down-blue chevron-down chevron-left chevron-right clock external-link info list-off " +
-  "list-on locate map-off map-on map-pin-20 map-pin minus phone plus radio-off radio-on search share ticket " +
+  "check-green check chevron-down-blue chevron-down chevron-left chevron-right clock coffee external-link info list-off " +
+  "list-on locate map-off map-on map-pin-20 map-pin minus phone plus radio-off radio-on search share store ticket " +
   "toggle-on user-off user-on users utensils x"
 )
   .split(" ")

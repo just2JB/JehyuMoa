@@ -39,6 +39,7 @@ function spanOf(h) {
 }
 
 function openState(hours, now = new Date()) {
+  if (!hours) return null; // 영업시간을 아직 모르는 가게
   const day = now.getDay();
   const cur = now.getHours() * 60 + now.getMinutes();
   const today = dayHours(hours, day);
@@ -68,6 +69,7 @@ function openState(hours, now = new Date()) {
 
 /** 상세 '영업' 줄: 같은 시간인 요일끼리 묶어요. 예) ["월~금 오전 11시 ~ 오후 10시", "토 오후 12시 ~ 오후 8시", "일 휴무"] */
 function hoursLines(hours) {
+  if (!hours) return ["정보 없음 (가게에 확인해 주세요)"];
   const textOf = (h) => (h ? `${hourText(h.open)} ~ ${hourText(h.close)}` : "휴무");
   const groups = [];
   WEEK_ORDER.forEach((d) => {

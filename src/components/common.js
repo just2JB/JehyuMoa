@@ -18,7 +18,7 @@ function Thumb({ store, size = 64 }) {
       </div>
     );
   }
-  const icon = store.category === "술집" ? "beer" : "utensils";
+  const icon = categoryIcon(store.category);
   return (
     <div className={`thumb cat-${store.category}`} style={{ width: size, height: size }}>
       <Icon name={icon} size={Math.round(size * 0.4375)} />

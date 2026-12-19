@@ -25,6 +25,21 @@ function withObjectJosa(name) {
   return name + (code % 28 ? "을" : "를");
 }
 
+/* 실제 제휴(소프트웨어융합대학 학생회 LINK)를 넣으면서 기본 조건을 공학대학 → 소프트웨어융합대학으로 바꿨어요.
+   예전 기본값(공학대학 · 2명 · 모두 같은 단과대)이 그대로 저장된 기기만 새 기본값으로 바꿔요. 직접 고른 조건은 그대로 둬요 */
+(function migrateDefaultCond() {
+  try {
+    if (localStorage.getItem("jehyumoa:cond-v2")) return; // 한 번만 (나중에 공학대학 · 2명을 직접 고르면 그대로 둬요)
+    localStorage.setItem("jehyumoa:cond-v2", "1");
+    const saved = JSON.parse(localStorage.getItem("jehyumoa:cond") || "null");
+    if (saved && saved.myCollege === "공학대학" && saved.people === 2 && saved.sameCollege === true) {
+      localStorage.setItem("jehyumoa:cond", JSON.stringify(DEFAULT_COND));
+    }
+  } catch (e) {
+    /* 저장 공간을 못 쓰면 그냥 넘어가요 */
+  }
+})();
+
 function App() {
   const route = useRoute();
   // 상세(#/store/:id)를 열어도 뒤에는 마지막 탭 화면을 그대로 둬요
