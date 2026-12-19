@@ -159,7 +159,11 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
       <div className="hero">
         {store.hero || store.photo ? (
           // 상세에서 가장 먼저 보이는 큰 사진이라 먼저 받아요 (원본 크기 WebP · 자리는 .hero 높이가 잡아요 · docs/data-guide.md 사진)
-          <img src={store.hero || store.photo} fetchpriority="high" decoding="async" alt={`${store.name} 대표 사진`} />
+          <>
+            <img src={store.hero || store.photo} fetchpriority="high" decoding="async" alt={`${store.name} 대표 사진`} />
+            {/* 직접 찍지 않은 사진은 어디서 왔는지 밝혀요 (예: 네이버 지도 업체 대표 사진) */}
+            {store.photoCredit && <small className="hero-credit">사진: {store.photoCredit}</small>}
+          </>
         ) : (
           <div className={`thumb cat-${store.category}`} style={{ width: "100%", height: "100%", borderRadius: 0 }}>
             <Icon name={categoryIcon(store.category)} size={96} />
