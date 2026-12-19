@@ -31,7 +31,7 @@ function MiniMap({ store, onOpen }) {
       }
       map = m;
       m.setMarkers([
-        { key: "gate", lat: BASES.gate.lat, lng: BASES.gate.lng, anchor: "point", html: GATE_HTML },
+        ...landmarkMarkers(),
         { key: store.id, lat: store.lat, lng: store.lng, anchor: "point", z: 10, html: pinHtml(store, 1, true) },
       ]);
       timer = setTimeout(() => m.relayout(), 0);
@@ -176,7 +176,7 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
           </div>
           <p className={`open-state ${state.isOpen ? "" : "closed"}`}>
             <Icon name="clock" size={16} />
-            <b>{state.isOpen ? "영업 중" : "영업 전"}</b>· {state.text}
+            <b>{state.label}</b>· {state.text}
           </p>
         </div>
 
@@ -261,7 +261,12 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
             <div>
               <dt>영업</dt>
               <dd>
-                매일 {hourText(store.hours.open)} ~ {hourText(store.hours.close)} (예시)
+                {hoursLines(store.hours).map((line, i, all) => (
+                  <React.Fragment key={line}>
+                    {line}
+                    {i === all.length - 1 ? " (예시)" : <br />}
+                  </React.Fragment>
+                ))}
               </dd>
             </div>
             {store.phone && (
@@ -340,13 +345,27 @@ function CouponGlyph({ name, size = 14 }) {
 
 function BenefitCoupon({ benefit, store, cond, collegeOk }) {
   const short = peopleShort(benefit, cond);
-  const ok = collegeOk && short === 0;
+  // 시간 조건 혜택 (timeFrom · timeTo): 지금 시간에 받을 수 있는지. 조건이 없으면 null
+  const time = benefitTimeState(benefit, store.hours);
+  const timeOk = !time || time.ok;
+  const ok = collegeOk && short === 0 && timeOk;
   // 인원 조건 줄: 세부 조건 중 '2명 이상 방문'처럼 필요 인원이 적힌 줄. 없으면 하나 만들어요
   const peopleRe = benefit.minPeople ? new RegExp(`(^|[^0-9])${benefit.minPeople}\\s*명`) : null;
-  const rows = benefit.details.map((d) => ({ text: d, kind: peopleRe && peopleRe.test(d) ? (short ? "miss" : "met") : "info" }));
-  if (benefit.minPeople && !rows.some((r) => r.kind !== "info")) rows.unshift({ text: `${benefit.minPeople}명 이상 방문`, kind: short ? "miss" : "met" });
-  const stamp = ok ? ["받을 수", "있어요"] : !collegeOk ? ["조건이", "달라요"] : [`${short}명`, "더 필요"];
-  const status = ok ? "지금 조건으로 받을 수 있어요" : !collegeOk ? `${store.providerCollege} 학생끼리 가야 받을 수 있어요` : `${short}명 더 있어야 받을 수 있어요`;
+  const rows = benefit.details.map((d) => {
+    const people = !!(peopleRe && peopleRe.test(d));
+    return { text: d, kind: people ? (short ? "miss" : "met") : "info", people };
+  });
+  if (benefit.minPeople && !rows.some((r) => r.people)) rows.unshift({ text: `${benefit.minPeople}명 이상 방문`, kind: short ? "miss" : "met", people: true });
+  // 시간 줄은 맨 위에: '지금 받을 수 있어요 · 오후 9시까지' 또는 '오후 6시부터 오후 9시까지 받을 수 있어요'
+  if (time) rows.unshift({ text: time.text, kind: time.ok ? "met" : "miss", people: false });
+  const stamp = ok ? ["받을 수", "있어요"] : !collegeOk ? ["조건이", "달라요"] : short ? [`${short}명`, "더 필요"] : ["지금은", "시간 밖"];
+  const status = ok
+    ? "지금 조건으로 받을 수 있어요"
+    : !collegeOk
+    ? `${store.providerCollege} 학생끼리 가야 받을 수 있어요`
+    : short
+    ? `${short}명 더 있어야 받을 수 있어요`
+    : time.text;
   return (
     <article className={`coupon ${ok ? "is-ok" : "is-off"}`} aria-label={`${benefit.fullTitle || benefit.title}. ${status}`}>
       <div className="coupon-stub" aria-hidden="true">
@@ -365,7 +384,7 @@ function BenefitCoupon({ benefit, store, cond, collegeOk }) {
               <CouponGlyph name={r.kind === "met" ? "check" : r.kind} />
               <span>
                 {r.text}
-                {r.kind === "miss" && <small> · 지금 {cond.people}명</small>}
+                {r.kind === "miss" && r.people && <small> · 지금 {cond.people}명</small>}
               </span>
             </li>
           ))}

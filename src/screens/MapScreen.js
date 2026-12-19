@@ -19,7 +19,6 @@ const PIN_SIDE = 28; // 핀 폭의 절반
 const PIN_LIFT = 18; // 가게로 날아갈 때 좌표를 이만큼 아래에 둬야 핀 모양(위로 솟음) + 이름표(아래)가 가운데에 와요
 const MAP_EDGE = 12; // 화면 끝 · 뜬 머리 · 카드와 핀 사이 여유
 
-const GATE_HTML = `<span class="map-gate"><img src="images/map/dot.svg" width="8" height="8" alt="" />ERICA 정문</span>`;
 const ME_HTML = `<span class="map-me" role="img" aria-label="내 위치"></span>`;
 
 function escapeHtml(text) {
@@ -396,10 +395,10 @@ function MapScreen(props) {
     };
   }, [listOpen]);
 
-  // 정문 표시 (지도를 새로 만들 때 한 번)
+  // 주요 위치: 정문 · 한대앞역 · 중앙역 (#51 · 지도를 새로 만들 때 한 번)
   useEffect(() => {
     if (!ready) return;
-    mapRef.current.setMarkers([{ key: "gate", lat: BASES.gate.lat, lng: BASES.gate.lng, anchor: "point", html: GATE_HTML }], "base");
+    mapRef.current.setMarkers(landmarkMarkers(), "base");
   }, [mapGen]);
 
   // 내 위치 점: GPS로 자주 바뀌어서 가게 핀과 따로 갱신해요 (점 하나만 옮겨요)
