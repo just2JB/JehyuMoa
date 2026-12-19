@@ -1,9 +1,8 @@
 /* PC 시연 패널
    넓은 화면(PC)에서 앱 화면 바깥 오른쪽에만 보여요. 휴대폰 폭에서는 CSS로 숨겨요.
-   앱 안에서 할 수 있는 일(화면 이동 · 가게 열기 · 데이터 지우기)은 앱으로 시연하고, 여기에는 PC에 없는 것만 둬요.
-   - 가상 내 위치: PC는 GPS가 없거나 학교와 멀어서 방향 버튼 · 키보드 화살표로 내 위치를 움직여요
-     (화살표는 앱 안의 아무것도 고르지 않았거나 이 패널을 누른 뒤에만: 정렬 메뉴 · 상세 스크롤 · 지도 핀의 화살표를 빼앗지 않게)
-   - 모션 느리게(×4): 발표에서 모션 근거(docs/motion.md)를 설명할 때 */
+   앱 안에서 할 수 있는 일(화면 이동 · 가게 열기 · 데이터 지우기)은 앱으로 시연하고, 여기에는 PC에 없는 가상 내 위치만 둬요.
+   PC는 GPS가 없거나 학교와 멀어서 방향 버튼 · 키보드 화살표로 내 위치를 움직여요
+   (화살표는 앱 안의 아무것도 고르지 않았거나 이 패널을 누른 뒤에만: 정렬 메뉴 · 상세 스크롤 · 지도 핀의 화살표를 빼앗지 않게) */
 
 const DEMO_STEP = 10; // 한 번에 10m, Shift를 누르면 5배
 
@@ -17,7 +16,6 @@ function movePoint(p, dx, dy) {
 
 function DemoPanel({ myPos, demoLoc, setDemoLoc, onMove, onUseAsBase }) {
   const [open, setOpen] = useState(true);
-  const [slow, setSlow] = useState(false);
   const pos = myPos || BASES.gate;
   // 화살표를 빨리 여러 번 눌러도(키 누르고 있기) 앞 이동이 반영된 위치에서 이어 가게
   const posRef = useRef(pos);
@@ -54,25 +52,6 @@ function DemoPanel({ myPos, demoLoc, setDemoLoc, onMove, onUseAsBase }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [demoLoc]);
-
-  // 모션 느리게: CSS 애니메이션 · 전환이 시작될 때 재생 속도를 1/4로, JS 모션은 motionScale()로
-  useEffect(() => {
-    window.JEHYU_MOTION_SCALE = slow ? 4 : 1;
-    if (!slow) return;
-    const slowDown = (e) => {
-      if (!e.target.getAnimations) return;
-      e.target.getAnimations().forEach((a) => {
-        if (a.playbackRate === 1) a.playbackRate = 0.25;
-      });
-    };
-    document.addEventListener("animationstart", slowDown, true);
-    document.addEventListener("transitionrun", slowDown, true);
-    return () => {
-      window.JEHYU_MOTION_SCALE = 1;
-      document.removeEventListener("animationstart", slowDown, true);
-      document.removeEventListener("transitionrun", slowDown, true);
-    };
-  }, [slow]);
 
   if (!open) {
     return (
@@ -137,16 +116,6 @@ function DemoPanel({ myPos, demoLoc, setDemoLoc, onMove, onUseAsBase }) {
         <button className="demo-wide" disabled={!demoLoc} onClick={onUseAsBase}>
           이 위치 기준 가까운 순
         </button>
-      </section>
-
-      <section>
-        <h3>
-          모션 느리게 (×4)
-          <button role="switch" aria-checked={slow} className={`demo-switch ${slow ? "is-on" : ""}`} onClick={() => setSlow(!slow)}>
-            {slow ? "켜짐" : "꺼짐"}
-          </button>
-        </h3>
-        <p className="demo-note">발표에서 모션 근거(docs/motion.md)를 설명할 때 써요</p>
       </section>
     </aside>
   );

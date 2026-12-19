@@ -164,8 +164,8 @@ function directionsUrl(store) {
   return `https://map.naver.com/p/directions/-/${store.lng},${store.lat},${encodeURIComponent(store.name)},,/-/walk`;
 }
 
-/** 움직임 길이: 시연 패널의 '모션 느리게'면 4배, 움직임 줄이기면 0 (바로 이동) */
-const mapMotionSec = (sec) => (prefersReducedMotion() ? 0 : sec * motionScale());
+/** 움직임 길이: 움직임 줄이기면 0 (바로 이동) */
+const mapMotionSec = (sec) => (prefersReducedMotion() ? 0 : sec);
 
 /* setMarkers 공통: key로 예전 마커와 짝을 지어 새로 생긴 것만 만들고, 바뀐 것만 고치고, 없어진 것만 지워요.
    GPS로 내 위치가 자주 바뀌어도 가게 핀 수십 개를 매번 새로 만들지 않아요.

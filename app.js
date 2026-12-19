@@ -620,7 +620,7 @@ function App() {
       {/* 제보 시트 위에서 연 화면 (개인정보 처리방침): 시트보다 위 */}
       {sheetPageP.item && renderPage(sheetPageP.item, sheetPageP.leaving, true)}
     </div>
-    {/* PC 시연 패널: 넓은 화면에서만 앱 화면 바깥에 보여요. PC에 없는 가상 내 위치와 모션 느리게만 있어요 */}
+    {/* PC 시연 패널: 넓은 화면에서만 앱 화면 바깥에 보여요. PC에 없는 가상 내 위치만 있어요 */}
     <DemoPanel
       myPos={myPos}
       demoLoc={demoLoc}

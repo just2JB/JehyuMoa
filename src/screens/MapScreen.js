@@ -453,7 +453,7 @@ function MapScreen(props) {
     const prev = barTop.current;
     barTop.current = top;
     if (prev === null || Math.abs(prev - top) < 1 || prefersReducedMotion() || !bar.animate) return;
-    bar.animate([{ transform: `translateY(${prev - top}px)` }, { transform: "none" }], { duration: 240 * motionScale(), easing: EASE_OUT });
+    bar.animate([{ transform: `translateY(${prev - top}px)` }, { transform: "none" }], { duration: 240, easing: EASE_OUT });
   }, [cardsKey]);
 
   // 내 위치: 아직 모르면 이때 처음 권한을 물어요. 학교에서 멀면(PC 시연 등) 점은 두고 정문 주변을 보여 줘요

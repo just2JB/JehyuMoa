@@ -41,14 +41,13 @@ function leaveSplash(fly) {
   const remove = () => el.remove();
   if (prefersReducedMotion() || !el.animate) return remove();
 
-  const k = motionScale();
   // 앱이 처음 그려질 때의 탭 전환 모션(M10)이 아직 돌고 있으면 끝 위치에서 재야 로고가 정확히 겹쳐요 (스플래시 뒤라 보이지 않아요)
   document.querySelectorAll(".tab-view").forEach((v) => v.getAnimations().forEach((a) => a.finish()));
   const logo = el.querySelector(".splash-logo");
   const target = fly && logo ? visibleHeaderLogo() : null;
 
   if (!target) {
-    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SPLASH_FADE_MS * k, easing: "ease-in", fill: "forwards" }).finished.then(remove, remove);
+    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SPLASH_FADE_MS, easing: "ease-in", fill: "forwards" }).finished.then(remove, remove);
     return;
   }
 
@@ -65,17 +64,17 @@ function leaveSplash(fly) {
   };
   // 글자는 먼저 비켜 주고, 흰 바탕은 로고가 떠나는 동안 걷혀서 뒤의 앱이 드러나요
   el.querySelectorAll(".splash-name, .splash-line, .splash-wait").forEach((t) =>
-    t.animate([{ opacity: getComputedStyle(t).opacity }, { opacity: 0 }], { duration: 140 * k, easing: "ease-in", fill: "forwards" })
+    t.animate([{ opacity: getComputedStyle(t).opacity }, { opacity: 0 }], { duration: 140, easing: "ease-in", fill: "forwards" })
   );
   el.querySelector(".splash-bg").animate([{ opacity: 1 }, { opacity: 0 }], {
-    duration: 300 * k,
-    delay: 90 * k,
+    duration: 300,
+    delay: 90,
     easing: "ease-out",
     fill: "forwards",
   });
   logo
     .animate([{ transform: "none" }, { transform: `translate(${dx}px, ${dy}px) scale(${scale})` }], {
-      duration: SPLASH_FLY_MS * k,
+      duration: SPLASH_FLY_MS,
       easing: "cubic-bezier(0.5, 0, 0.15, 1)", // 천천히 떠나 빠르게 가로지르고, 제자리에 부드럽게 내려앉아요
       fill: "forwards",
     })

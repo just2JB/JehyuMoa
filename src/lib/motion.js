@@ -6,11 +6,6 @@
 
 const EASE_OUT = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 
-/** 시연 패널의 '모션 느리게'가 켜지면 4 (퇴장 · FLIP 시간도 같이 늘려요) */
-function motionScale() {
-  return window.JEHYU_MOTION_SCALE || 1;
-}
-
 function prefersReducedMotion() {
   return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
@@ -35,7 +30,7 @@ function usePresence(value, ms) {
     const t = setTimeout(() => {
       setShown(null);
       setLeaving(false);
-    }, ms * motionScale());
+    }, ms);
     return () => clearTimeout(t);
   }, [value]);
   return { item: value || shown, leaving: !value && leaving };
@@ -77,7 +72,7 @@ function useFlip(boxRef, order) {
             { opacity: 0, transform: "translateY(8px)" },
             { opacity: 1, transform: "none" },
           ],
-          { duration: 220 * motionScale(), delay: Math.min(entering++, 6) * 20 * motionScale(), easing: EASE_OUT, fill: "backwards" }
+          { duration: 220, delay: Math.min(entering++, 6) * 20, easing: EASE_OUT, fill: "backwards" }
         );
         return;
       }
@@ -85,7 +80,7 @@ function useFlip(boxRef, order) {
       if (Math.abs(dy) < 1) return;
       const visible = (y) => y > viewTop && y < viewBottom;
       if (!visible(from) && !visible(to)) return;
-      el.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 320 * motionScale(), easing: EASE_OUT });
+      el.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 320, easing: EASE_OUT });
     });
   }, [order]);
 }
@@ -180,7 +175,7 @@ function useSheetDrag({ onClose, closeAt = SHEET_CLOSE_PX } = {}) {
       // 시트를 이 자리에 둔 채 닫아요: 나가기 애니메이션이 여기서 이어져요
       if (closeRef.current) closeRef.current();
     } else {
-      moveTo(0, prefersReducedMotion() ? 0 : 200 * motionScale());
+      moveTo(0, prefersReducedMotion() ? 0 : 200);
     }
   };
   const onClickCapture = (e) => {
