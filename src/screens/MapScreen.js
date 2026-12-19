@@ -110,7 +110,7 @@ function useMouseSwipe(ref) {
       ref.current.setPointerCapture(d.id);
       ref.current.classList.add("is-dragging"); // 끄는 동안은 스냅을 꺼야 손을 그대로 따라와요
     }
-    if (moved.current) ref.current.scrollLeft = d.left - dx;
+    if (moved.current) ref.current.scrollLeft = d.left - dx / appZoom(); // PC에서 줄였을 때도 마우스를 그대로 따라오게
   };
   const end = (e) => {
     const d = drag.current;

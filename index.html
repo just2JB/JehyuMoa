@@ -20,6 +20,22 @@
         document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
         if (dark) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#15171c");
       })();
+
+      /* PC 시연: 노트북 브라우저는 세로가 650~750px뿐이라 앱이 430×650처럼 뚱뚱한 상자가 되고 확대돼 보였어요.
+         PC(넓은 화면 + 마우스)에서는 앱을 휴대폰 화면(390×844) 그대로 그린 뒤 브라우저 높이에 맞게 통째로 줄여요 (CSS zoom).
+         --app-zoom이 줄인 비율이에요 (0.7~1). 휴대폰 · 태블릿은 1이라 그대로예요.
+         줄이면 화면 좌표(clientY · getBoundingClientRect)와 앱 안 좌표가 달라져서, 그런 계산은 appZoom()으로 나눠요 (src/core.js) */
+      (function () {
+        var PHONE_H = 844;
+        var pc = window.matchMedia && window.matchMedia("(min-width: 980px) and (hover: hover) and (pointer: fine)");
+        function fit() {
+          var z = pc && pc.matches ? Math.max(0.7, Math.min(1, window.innerHeight / PHONE_H)) : 1;
+          window.JEHYU_ZOOM = z;
+          document.documentElement.style.setProperty("--app-zoom", String(z));
+        }
+        fit();
+        window.addEventListener("resize", fit);
+      })();
     </script>
 
     <!-- 홈 화면 앱(PWA): 이름 · 아이콘 · 시작 주소는 manifest.webmanifest, 오프라인은 sw.js (src/boot.js가 등록) -->
