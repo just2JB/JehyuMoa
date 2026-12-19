@@ -2029,15 +2029,16 @@ img {
   transform: translate(-50%, -50%);
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  height: 26px;
-  padding: 0 10px 0 7px;
+  gap: 3px;
+  height: 22px;
+  padding: 0 8px 0 6px;
   border-radius: 99px;
   background: var(--landmark-bg);
   color: var(--landmark-text);
-  box-shadow: 0 0 0 2px var(--landmark-ring), 0 2px 8px rgba(11, 15, 26, 0.35);
-  font-size: 12px;
-  font-weight: 700;
+  /* 테두리 띠는 1px만: 두꺼우면 이름표가 무거워 보여요. 지도 글자와는 진한 바탕 + 옅은 그림자로 갈라요 */
+  box-shadow: 0 0 0 1px var(--landmark-ring), 0 1px 4px rgba(11, 15, 26, 0.22);
+  font-size: 11px;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   pointer-events: none;
@@ -2056,7 +2057,7 @@ img {
 .map-gate.is-tap::after {
   content: "";
   position: absolute;
-  inset: -10px -4px;
+  inset: -11px -4px; /* 22px 이름표 + 위아래 11px = 누르는 자리 44px */
 }
 
 .map-gate.is-tap:active {
