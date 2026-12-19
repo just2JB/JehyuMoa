@@ -28,14 +28,8 @@ function MiniMap({ store, onOpen }) {
         return;
       }
       map = m;
-      const gate = BASES.gate;
       m.setMarkers([
-        {
-          lat: gate.lat,
-          lng: gate.lng,
-          anchor: "point",
-          html: `<span class="map-gate"><img src="images/map/dot.svg" width="8" height="8" alt="" />ERICA 정문</span>`,
-        },
+        ...landmarkMarkers(),
         { lat: store.lat, lng: store.lng, anchor: "point", z: 10, html: pinHtml(store, 1, true) },
       ]);
       setTimeout(() => m.relayout(), 0);
@@ -123,7 +117,7 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
           </div>
           <p className={`open-state ${state.isOpen ? "" : "closed"}`}>
             <Icon name="clock" size={16} />
-            <b>{state.isOpen ? "영업 중" : "영업 전"}</b>· {state.text}
+            <b>{state.label}</b>· {state.text}
           </p>
         </div>
 
@@ -156,7 +150,8 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
             {store.pickOne && <small>{store.benefits.length === 2 ? "둘 중 하나만" : "하나만 골라요"}</small>}
           </h2>
           {store.benefits.map((b, i) => {
-            const locked = b.minPeople && people < b.minPeople;
+            const time = benefitTimeState(b, store.hours);
+            const locked = (b.minPeople && people < b.minPeople) || (time && !time.ok);
             return (
               <React.Fragment key={b.title}>
                 {i > 0 && store.pickOne && <div className="or">또는</div>}
@@ -174,11 +169,12 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
                         </li>
                       ))}
                     </ul>
-                    {locked && (
+                    {b.minPeople && people < b.minPeople && (
                       <p className="lock-note">
                         지금 조건({people}명)에서는 받을 수 없어요 · {b.minPeople}명부터
                       </p>
                     )}
+                    {time && <p className={time.ok ? "time-note is-ok" : "lock-note"}>{time.text}</p>}
                   </div>
                 </article>
               </React.Fragment>
@@ -220,7 +216,12 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
             <div>
               <dt>영업</dt>
               <dd>
-                매일 {hourText(store.hours.open)} ~ {hourText(store.hours.close)} (예시)
+                {hoursLines(store.hours).map((line, i, all) => (
+                  <React.Fragment key={line}>
+                    {line}
+                    {i === all.length - 1 ? " (예시)" : <br />}
+                  </React.Fragment>
+                ))}
               </dd>
             </div>
             {store.phone && (

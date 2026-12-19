@@ -22,6 +22,11 @@ function storeProblems(s) {
   need(typeof s.provider === "string" && s.provider.trim(), "provider(제휴를 맺은 학생회)가 없어요");
   need(!s.providerCollege || COLLEGES.includes(s.providerCollege), `providerCollege는 ${COLLEGES.join(", ")} 중 하나`);
   need(s.hours && TIME_RE.test(s.hours.open) && TIME_RE.test(s.hours.close), "hours는 { open: \"11:00\", close: \"22:00\" } 형식");
+  need(!s.hours || !s.hours.closed || (Array.isArray(s.hours.closed) && s.hours.closed.every((d) => DAY_NAMES.includes(d))), "hours.closed는 쉬는 요일 배열 (예: [\"일\"])");
+  need(
+    !s.hours || !s.hours.days || Object.entries(s.hours.days).every(([d, h]) => DAY_NAMES.includes(d) && h && TIME_RE.test(h.open) && TIME_RE.test(h.close)),
+    "hours.days는 { \"토\": { open: \"12:00\", close: \"20:00\" } } 형식"
+  );
   need(s.period && DATE_RE.test(s.period.start) && DATE_RE.test(s.period.end) && s.period.start <= s.period.end, "period는 { start: \"2026-09-01\", end: \"2026-12-31\" } 형식");
   need(!s.checkedAt || DATE_RE.test(s.checkedAt), "checkedAt은 \"2026-10-18\" 형식");
   need(!s.source || /^https:\/\//.test(s.source), "source(출처)는 https:// 로 시작하는 주소");
@@ -31,6 +36,7 @@ function storeProblems(s) {
   (s.benefits || []).forEach((b, i) => {
     need(b && typeof b.title === "string" && b.title.trim(), `benefits[${i}].title이 없어요`);
     need(b && Array.isArray(b.details), `benefits[${i}].details는 배열 (예: ["2명 이상 방문"])`);
+    need(!b || ((!b.timeFrom || TIME_RE.test(b.timeFrom)) && (!b.timeTo || TIME_RE.test(b.timeTo))), `benefits[${i}].timeFrom · timeTo는 "18:00" 형식`);
     need(!b || b.minPeople === undefined || (Number.isInteger(b.minPeople) && b.minPeople >= 1), `benefits[${i}].minPeople은 1 이상 정수`);
   });
   return p;

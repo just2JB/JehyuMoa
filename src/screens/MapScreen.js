@@ -261,15 +261,8 @@ function MapScreen(props) {
     const map = mapRef.current;
     if (!map) return;
 
-    const gate = BASES.gate;
-    const markers = [
-      {
-        lat: gate.lat,
-        lng: gate.lng,
-        anchor: "point",
-        html: `<span class="map-gate"><img src="images/map/dot.svg" width="8" height="8" alt="" />ERICA 정문</span>`,
-      },
-    ];
+    // 정문 · 한대앞역 · 중앙역 (#51)
+    const markers = landmarkMarkers();
     if (myPos) {
       markers.push({ lat: myPos.lat, lng: myPos.lng, anchor: "center", size: [18, 18], z: 1, html: `<span class="map-me" role="img" aria-label="내 위치"></span>` });
     }
