@@ -25,9 +25,10 @@ const SORTS = {
   name: { label: "가나다순", desc: () => "가게 이름 ㄱ → ㅎ 순" },
 };
 
-/* 정문 · 후문 좌표는 OSM 캠퍼스 경계를 보고 잡은 근사값이에요. 실제 데이터 준비(#7)에서 현장 좌표로 바꿔요. */
+/* 정문: 한대정문사거리 쪽 ERICA 정문. 구글 지도 장소 '한양대학교 ERICA 캠퍼스 정문'(플러스 코드 8Q988R2Q+23M)의 좌표예요.
+   후문은 아직 OSM 캠퍼스 경계를 보고 잡은 근사값이에요. 실제 데이터 준비(#7)에서 현장 좌표로 바꿔요. */
 const BASES = {
-  gate: { label: "ERICA 정문", desc: "학교 정문에서 잰 거리 · 기본", lat: 37.2999, lng: 126.8438 },
+  gate: { label: "ERICA 정문", desc: "학교 정문에서 잰 거리 · 기본", lat: 37.30009, lng: 126.83767 },
   back: { label: "ERICA 후문", desc: "후문 쪽 가게가 먼저 보여요", lat: 37.2935, lng: 126.8285 },
   me: { label: "지금 내 위치", desc: "위치 권한을 허용하면 쓸 수 있어요" },
 };
@@ -41,13 +42,36 @@ const LANDMARKS = [
   { id: "jungang", label: "중앙역", lat: 37.315958, lng: 126.838642, kind: "station" },
 ];
 
-/** 주요 위치를 지도 표시(setMarkers) 형식으로 */
-function landmarkMarkers() {
+/* 주요 위치 아이콘 (Lucide 'school' · 'tram-front' 모양 · 글자색을 따라가요). 학교는 정문, 지하철은 역이에요 */
+const LANDMARK_GLYPHS = {
+  gate: [
+    "M14 22v-4a2 2 0 1 0-4 0v4",
+    "m18 10 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7.382a1 1 0 0 1 .553-.894L6 10",
+    "M18 5v17",
+    "m4 6 7.106-3.553a2 2 0 0 1 1.788 0L20 6",
+    "M6 5v17",
+    "M12 7a2 2 0 1 0 0 4 2 2 0 1 0 0-4",
+  ],
+  station: ["M6 3h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z", "M4 11h16", "M12 3v8", "m8 19-2 3", "m18 22-2-3", "M8 15h.01", "M16 15h.01"],
+};
+
+function landmarkIcon(kind) {
+  const paths = LANDMARK_GLYPHS[kind].map((d) => `<path d="${d}"/>`).join("");
+  return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+}
+
+/** 주요 위치를 지도 표시(setMarkers) 형식으로.
+    onPick을 주면 이름표를 누를 수 있고, 누르면 onPick(그 위치)를 불러요 (지도보기: 그 자리로 이동).
+    상세의 작은 위치 미리보기처럼 지도 자체를 누르는 곳에서는 주지 않아요 */
+function landmarkMarkers(onPick) {
   return LANDMARKS.map((p) => ({
+    key: p.id,
     lat: p.lat,
     lng: p.lng,
     anchor: "point",
-    title: p.label,
-    html: `<span class="map-gate${p.kind === "station" ? " is-station" : ""}"><img src="images/map/dot.svg" width="8" height="8" alt="" />${p.label}</span>`,
+    z: 1,
+    title: onPick ? `${p.label}으로 이동` : p.label, // 정문 · 한대앞역 · 중앙역 모두 받침이 있어 "으로"
+    html: `<span class="map-gate${onPick ? " is-tap" : ""}">${landmarkIcon(p.kind)}${p.label}</span>`,
+    onClick: onPick ? () => onPick(p) : undefined,
   }));
 }

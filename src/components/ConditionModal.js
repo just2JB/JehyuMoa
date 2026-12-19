@@ -6,6 +6,9 @@ function ConditionModal({ cond, onApply, onClose }) {
   const [draft, setDraft] = useState(cond);
   const [page, setPage] = useState("main"); // main | college | add
   const [pickCollege, setPickCollege] = useState(cond.myCollege);
+  // 열리면 포커스를 모달 안으로, '내 소속' 고르기로 넘어가면 다시 맞추고, 닫히면 조건 알약으로 돌려줘요
+  const boxRef = useRef(null);
+  useDialogFocus(boxRef, page);
 
   const MAX_PEOPLE = 30;
   const together = draft.people > 1 || draft.together === true;
@@ -39,7 +42,7 @@ function ConditionModal({ cond, onApply, onClose }) {
       <>
         <div className="dim" onClick={onClose} />
         <div className="modal-wrap">
-          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="college-title" style={{ gap: 16 }}>
+          <div className="modal" role="dialog" aria-modal="true" aria-labelledby="college-title" tabIndex={-1} ref={boxRef} style={{ gap: 16 }}>
             <div className="modal-head">
               <h2 id="college-title">
                 <button className="back-btn" onClick={() => setPage("main")} aria-label="뒤로">
@@ -100,7 +103,7 @@ function ConditionModal({ cond, onApply, onClose }) {
     <>
       <div className="dim" onClick={onClose} />
       <div className="modal-wrap">
-        <div className="modal" role="dialog" aria-modal="true" aria-labelledby="cond-title">
+        <div className="modal" role="dialog" aria-modal="true" aria-labelledby="cond-title" tabIndex={-1} ref={boxRef}>
           <div className="modal-head">
             <h2 id="cond-title">누구랑 가요?</h2>
             <button className="icon-btn" onClick={onClose} aria-label="닫기">

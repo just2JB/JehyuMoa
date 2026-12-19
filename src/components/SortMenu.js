@@ -2,10 +2,21 @@
    정렬 버튼에서 펼쳐지는 메뉴와 거리 기준 고르기 */
 
 function SortMenu({ sort, base, anchor, onPick, onOpenBase, onClose }) {
+  // 열리면 지금 고른 정렬에 포커스, 위 · 아래 화살표로 옮겨 다녀요. 닫히면 정렬 버튼으로 돌아가요
+  const boxRef = useRef(null);
+  useDialogFocus(boxRef, null, '[aria-checked="true"]');
+  const onKeyDown = (e) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const items = Array.from(boxRef.current.querySelectorAll("button"));
+    const i = items.indexOf(document.activeElement);
+    const next = e.key === "ArrowDown" ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
+    items[next].focus();
+  };
   return (
     <>
       <div className="dim" onClick={onClose} />
-      <div className="popover" role="menu" style={{ top: anchor.top, right: anchor.right }}>
+      <div className="popover" role="menu" aria-label="정렬" tabIndex={-1} ref={boxRef} onKeyDown={onKeyDown} style={{ top: anchor.top, right: anchor.right }}>
         {Object.keys(SORTS).map((key) => (
           <button
             key={key}
@@ -22,7 +33,7 @@ function SortMenu({ sort, base, anchor, onPick, onOpenBase, onClose }) {
           </button>
         ))}
         <hr />
-        <button className="basis" onClick={onOpenBase}>
+        <button className="basis" role="menuitem" onClick={onOpenBase}>
           <span>거리 기준</span>
           <span>{BASES[base].label}</span>
           <Icon name="chevron-right" size={18} />
@@ -34,11 +45,13 @@ function SortMenu({ sort, base, anchor, onPick, onOpenBase, onClose }) {
 
 function BaseModal({ base, onApply, onClose }) {
   const [pick, setPick] = useState(base);
+  const boxRef = useRef(null);
+  useDialogFocus(boxRef);
   return (
     <>
       <div className="dim" onClick={onClose} />
       <div className="modal-wrap">
-        <div className="modal compact" role="dialog" aria-modal="true" aria-labelledby="base-title">
+        <div className="modal compact" role="dialog" aria-modal="true" aria-labelledby="base-title" tabIndex={-1} ref={boxRef}>
           <div className="modal-head">
             <h2 id="base-title">거리 기준</h2>
             <button className="icon-btn" onClick={onClose} aria-label="닫기">
@@ -58,7 +71,11 @@ function BaseModal({ base, onApply, onClose }) {
                 <Icon name={pick === key ? "radio-on" : "radio-off"} size={20} />
                 <span>
                   <b>{BASES[key].label}</b>
-                  <small>{BASES[key].desc}</small>
+                  <small>
+                    {BASES[key].desc}
+                    {/* 위치를 묻기 전에 어디에 쓰는지 먼저 알려요 (개인정보 처리방침 2번) */}
+                    {key === "me" && ". 위치는 이 기기 안에서만 써요"}
+                  </small>
                 </span>
               </button>
             ))}

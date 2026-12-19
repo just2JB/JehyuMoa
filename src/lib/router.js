@@ -1,10 +1,11 @@
 /* 해시 라우팅
    라이브러리 없이 주소 # 뒤를 화면으로 써요. Live Server 같은 정적 서버에서도 새로고침 · 뒤로가기 · 링크 공유가 돼요.
    #/list · #/map · #/map/:id(그 가게 핀을 고른 지도) · #/favorites · #/my · #/store/:id
-   #/recent(최근 본 가게) · #/guide(이용 안내): 탭 위에 한 단계 들어가는 화면 */
+   탭 위에 한 단계 들어가는 화면(마이 페이지에서): #/recent 최근 본 가게 · #/guide 이용 안내 · #/reports 내 제보 내역
+   · #/privacy 개인정보 처리방침 · #/licenses 오픈소스 라이선스 */
 
 const TABS = ["list", "map", "favorites", "my"];
-const PAGES = ["recent", "guide"];
+const PAGES = ["recent", "guide", "reports", "privacy", "licenses"];
 
 function parseRoute(hash) {
   const parts = hash.replace(/^#\/?/, "").split("/").filter(Boolean);

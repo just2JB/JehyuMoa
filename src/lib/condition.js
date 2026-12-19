@@ -12,10 +12,18 @@ function groupColleges(cond) {
   return Object.keys(cond.mix).filter((c) => cond.mix[c] > 0);
 }
 
+/* 조건 알약 · 마이 페이지 · 토스트에 쓰는 짧은 이름.
+   단과대가 섞이면 '공학대학 +2 · 4명'처럼 적어요. '곳'은 앱 전체에서 가게 수에만 써서
+   '외 2곳'이라고 하면 가게 2곳처럼 읽혀요 (docs/ui-proposal U8) */
 function conditionLabel(cond) {
   const colleges = groupColleges(cond);
-  const who = colleges.length > 1 ? `${cond.myCollege} 외 ${colleges.length - 1}곳` : cond.myCollege;
+  const who = colleges.length > 1 ? `${cond.myCollege} +${colleges.length - 1}` : cond.myCollege;
   return `${who} · ${cond.people === 1 ? "혼자" : cond.people + "명"}`;
+}
+
+/** 이 혜택을 받으려면 몇 명이 더 있어야 하는지 (0이면 지금 인원으로 충분해요) */
+function peopleShort(benefit, cond) {
+  return benefit.minPeople ? Math.max(0, benefit.minPeople - cond.people) : 0;
 }
 
 function cleanMix(mix, myCollege) {
@@ -26,4 +34,3 @@ function cleanMix(mix, myCollege) {
   });
   return out;
 }
-

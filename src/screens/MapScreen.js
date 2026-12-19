@@ -1,15 +1,25 @@
 /* ---------- 지도보기 (실제 지도) ----------
    목록과 같은 조건의 가게를 Figma '지도 썸네일 핀'으로 보여 줘요.
+   - 지도가 화면 전체를 써요. 위에는 지도 위에 뜬 얇은 머리(로고 · 검색 · 조건 · 업종),
+     아래에는 엄지가 닿는 줄(목록 · 학교 주변 전체 보기 · 내 위치)
+   - 처음 열면 조건에 맞는 가게 전부와 정문이 한 화면에 보이게 맞춰요 (#/map/:id면 그 가게로 날아가요)
    - 가까운 핀은 쌓인 카드 모양 + 숫자로 묶어요. 누르면 묶인 가게가 모두 카드로 떠요 (옆으로 넘기면 핀 사진도 바뀜)
-   - 검색하면 결과가 다 보이게 지도를 맞추고, 검색창 아래 결과를 누르면 그 가게로
-   - 위 '이 근처 제휴 가게 N곳'을 누르면 아래에서 목록 시트
-   - 오른쪽 아래 버튼: 내 위치(파란 점)로
+   - 카드에서 바로 '길찾기'(네이버 지도 도보) · '상세 보기'
+   - 검색 · 업종 · 조건이 바뀌면 결과가 다 보이게 지도를 다시 맞추고, 검색창 아래 결과를 누르면 그 가게로
+   - 왼쪽 아래 '제휴 가게 N곳'을 누르면 아래에서 목록 시트 (손잡이를 끌어 내려 닫을 수 있어요)
    지도 엔진(네이버 지도 · OpenStreetMap)은 src/lib/maps.js의 createMap()이 골라요. */
 const MAP_START_ZOOM = 17;
+const MAP_FIT_MAX_ZOOM = 18; // 가게가 한두 곳뿐일 때 너무 크게 확대되지 않게
 const CLUSTER_PX = 44; // 화면에서 이 거리보다 가까운 핀은 하나로 묶어요
 const FAR_M = 5000; // 내 위치가 정문에서 이보다 멀면 학교 주변을 보여 줘요
-// 지도를 맞출 때 비워 둘 자리: 위 개수 알약, 아래 카드 · 내 위치 버튼
-const FIT_PAD = { top: 64, right: 48, bottom: 140, left: 48 };
+/* 핀은 좌표(꼬리 끝)에서 위로 솟아 있어요(고른 핀 54px 틀 + 꼬리 7px). 지도를 맞추거나 핀이 가렸는지 볼 때
+   이만큼 더 비워야 뜬 머리 · 화면 끝에 잘리지 않아요 */
+const PIN_UP = 62;
+const PIN_SIDE = 28; // 핀 폭의 절반
+const PIN_LIFT = 18; // 가게로 날아갈 때 좌표를 이만큼 아래에 둬야 핀 모양(위로 솟음) + 이름표(아래)가 가운데에 와요
+const MAP_EDGE = 12; // 화면 끝 · 뜬 머리 · 카드와 핀 사이 여유
+
+const ME_HTML = `<span class="map-me" role="img" aria-label="내 위치"></span>`;
 
 function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -38,6 +48,23 @@ function clusterOnMap(map, stores) {
     else groups.push({ pt, stores: [s] });
   });
   return groups;
+}
+
+/* 지도 조작 버튼 아이콘 (Lucide 모양 · 글자색을 따라가요) */
+const MAP_GLYPHS = {
+  plus: ["M5 12h14", "M12 5v14"],
+  minus: ["M5 12h14"],
+  school: LANDMARK_GLYPHS.gate, // Lucide 'school': 학교 주변으로 돌아가기 (지도의 정문 이름표와 같은 모양)
+};
+
+function MapGlyph({ name, size = 22 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {MAP_GLYPHS[name].map((d) => (
+        <path key={d} d={d} />
+      ))}
+    </svg>
+  );
 }
 
 /* 카드 넘기기를 PC 마우스로도: 손가락 스와이프는 브라우저 기본 스크롤(스냅)이 맡고,
@@ -126,8 +153,16 @@ function useMouseSwipe(ref) {
 
 function MapScreen(props) {
   const { stores, base, rowProps, searchQuery, myPos, focusId, query, setQuery, onLocate, onMyPos, watchGps = true, followMe = false, showToast } = props;
+  const viewRef = useRef(null);
   const boxRef = useRef(null);
+  const headRef = useRef(null);
+  const bottomRef = useRef(null);
+  const barRef = useRef(null);
+  const listBtnRef = useRef(null);
+  const gripRef = useRef(null);
   const mapRef = useRef(null);
+  const storesRef = useRef(stores);
+  storesRef.current = stores;
   const [zoom, setZoom] = useState(MAP_START_ZOOM);
   // 아래 카드로 띄운 가게들 (핀 하나면 1곳, 묶음이면 묶인 가게 모두) · 지금 보고 있는 카드 번호
   const [cardIds, setCardIds] = useState([]);
@@ -141,20 +176,61 @@ function MapScreen(props) {
   };
   const setSelected = (id) => showCards(id ? [id] : []);
   const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0); // '다시 시도'를 누를 때마다 지도를 새로 만들어요
   // 지도를 새로 만들 때마다 1씩 올라가요. 네이버 인증 실패 → OSM으로 바꿀 때 '준비됨'이 false→true로
   // 한 번에 묶여 바뀌면 React가 변화를 못 보고 새 지도에 핀을 안 그려서, 참/거짓 대신 번호를 써요
   const [mapGen, setMapGen] = useState(0);
+  const [engine, setEngine] = useState(null); // "naver"면 아래 줄을 조금 더 올려 네이버 로고를 가리지 않아요
   const ready = mapGen > 0 && !!mapRef.current;
   const [forceOsm, setForceOsm] = useState(false); // 네이버 인증 실패 → OpenStreetMap으로 다시 만들기
+  // 지도 바탕(타일)을 못 받는 중인지. 지도 타일은 저장해 두지 않아서 오프라인이면 핀만 회색 바탕에 떠요.
+  // 아무 말이 없으면 지도가 고장 난 줄 알아서, 아래 버튼 줄 위에 짧게 알려 줘요 (가게 위치 · 목록은 그대로 써요)
+  const [offline, setOffline] = useState(typeof navigator.onLine === "boolean" ? !navigator.onLine : false);
+  const [tilesFailed, setTilesFailed] = useState(false);
   const [searching, setSearching] = useState(false); // 검색창에 입력 중
   const [listOpen, setListOpen] = useState(false);
   const sheet = usePresence(listOpen ? "open" : null, 180);
+  const sheetDrag = useSheetDrag({ onClose: () => setListOpen(false) });
+  // 지도 이동 요청. 카드가 뜨고 난 뒤(다음 그리기)에 가려진 자리를 재서 움직여야 핀이 카드 · 머리에 안 가려요
+  const [flight, setFlight] = useState(null);
 
-  // 지도 만들기 (탭에 들어올 때 한 번 · 네이버 SDK는 처음 한 번만 내려받아요)
+  /* 지도 위를 덮은 자리: 위 뜬 머리, 아래 버튼 줄 + 카드 (px). 이 사이가 핀이 온전히 보이는 곳이에요 */
+  const insets = () => {
+    const view = viewRef.current;
+    const h = view ? view.clientHeight : 0;
+    const w = view ? view.clientWidth : 0;
+    const top = headRef.current ? headRef.current.offsetHeight : 0;
+    const bottom = bottomRef.current ? h - bottomRef.current.offsetTop : 0;
+    return { top, bottom, h, w };
+  };
+  // 가게를 모두 맞출 때 비워 둘 자리 (가로로 눕힌 폰처럼 아주 낮은 화면에서는 가게 볼 자리를 120px은 남겨요)
+  const fitPad = () => {
+    const { top, bottom, h } = insets();
+    let t = top + PIN_UP + MAP_EDGE;
+    let b = bottom + MAP_EDGE;
+    const room = Math.max(0, h - 120);
+    if (t + b > room && t + b > 0) {
+      const k = room / (t + b);
+      t *= k;
+      b *= k;
+    }
+    // 마우스(PC)에서는 오른쪽 아래에 확대 · 축소 버튼이 더 있어서 그만큼 오른쪽을 더 비워요
+    const zoomBox = viewRef.current && viewRef.current.querySelector(".map-zoom");
+    const zoomW = zoomBox && zoomBox.offsetParent ? zoomBox.offsetWidth + 16 : 0;
+    return { top: t, bottom: b, left: PIN_SIDE + MAP_EDGE, right: PIN_SIDE + Math.max(MAP_EDGE, zoomW) };
+  };
+  const fitAll = (animate) => {
+    const m = mapRef.current;
+    if (!m || !viewRef.current || !viewRef.current.clientHeight) return;
+    m.fitTo([...storesRef.current, BASES.gate], fitPad(), { animate, maxZoom: MAP_FIT_MAX_ZOOM });
+  };
+
+  // 지도 만들기 (탭에 들어올 때 한 번 · 지도 파일은 처음 한 번만 내려받아요)
   useEffect(() => {
     let alive = true;
     let map = null;
     let timer = null;
+    setFailed(false);
     createMap(boxRef.current, {
       center: basePoint(base),
       zoom: MAP_START_ZOOM,
@@ -162,6 +238,7 @@ function MapScreen(props) {
       onZoom: (z) => setZoom(z),
       onClick: () => setSelected(null),
       onFail: () => alive && setForceOsm(true),
+      onTiles: (ok) => alive && setTilesFailed(!ok),
     }).then((m) => {
       if (!m) {
         if (alive) setFailed(true);
@@ -173,6 +250,9 @@ function MapScreen(props) {
       }
       map = m;
       mapRef.current = m;
+      // 처음 화면: 고정 확대 대신 조건에 맞는 가게 전부 + 정문이 한눈에 보이게 (움직이지 않고 바로)
+      fitAll(false);
+      setEngine(m.engine);
       setZoom(m.getZoom());
       setMapGen((g) => g + 1);
       // 탭 전환 직후 크기가 0일 수 있어 한 번 더 맞춰요
@@ -184,7 +264,23 @@ function MapScreen(props) {
       if (map) map.destroy();
       mapRef.current = null;
     };
-  }, [forceOsm]);
+  }, [forceOsm, retry]);
+
+  // 인터넷이 끊기면 알리고, 돌아오면 못 받은 지도 바탕을 다시 받아요
+  useEffect(() => {
+    const goOff = () => setOffline(true);
+    const goOn = () => {
+      setOffline(false);
+      setTilesFailed(false);
+      if (mapRef.current) mapRef.current.reloadTiles();
+    };
+    window.addEventListener("offline", goOff);
+    window.addEventListener("online", goOn);
+    return () => {
+      window.removeEventListener("offline", goOff);
+      window.removeEventListener("online", goOn);
+    };
+  }, []);
 
   // 위치 권한을 이미 줬으면 지도를 여는 동안 내 위치를 따라가요 (권한을 새로 묻지는 않아요 · 묻는 건 버튼을 누를 때만)
   useEffect(() => {
@@ -210,102 +306,174 @@ function MapScreen(props) {
 
   const groups = useMemo(() => (mapRef.current ? clusterOnMap(mapRef.current, stores) : []), [stores, zoom, mapGen]);
   const cardStores = cardIds.map((id) => stores.find((s) => s.id === id)).filter(Boolean);
+  const cardsKey = cardStores.map((s) => s.id).join(",");
 
-  const goTo = (pt, z = Math.max(zoom, MAP_START_ZOOM)) => mapRef.current && mapRef.current.flyTo(pt, z);
+  const goTo = (pt, z, kind = "pin") => setFlight({ pt, z, kind });
   const pick = (s) => {
     setSelected(s.id);
-    goTo(s, Math.max(zoom, 18));
+    goTo(s, Math.max(zoom, MAP_FIT_MAX_ZOOM));
   };
+
+  // 이동 요청 처리: 카드가 뜬 뒤라 가려진 자리를 정확히 알아요
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!flight || !map) return;
+    if (flight.kind === "fit") {
+      fitAll(true);
+      return;
+    }
+    const { top, bottom, h, w } = insets();
+    const mid = (top - bottom) / 2; // 보이는 곳의 가운데가 지도 상자 가운데보다 얼마나 아래인지
+    if (flight.kind === "reveal") {
+      // 누른 핀이 카드 · 머리 · 화면 끝에 가렸을 때만 옮겨요 (보이는 핀을 눌렀는데 지도가 움직이면 어지러워요)
+      const p = map.screenPoint(flight.pt);
+      const hidden =
+        p.y - PIN_UP < top + MAP_EDGE || p.y > h - bottom - MAP_EDGE || p.x < PIN_SIDE || p.x > w - PIN_SIDE;
+      if (hidden) map.flyTo(flight.pt, map.getZoom(), mid + PIN_LIFT);
+      return;
+    }
+    map.flyTo(flight.pt, flight.z, flight.kind === "pin" ? mid + PIN_LIFT : mid);
+  }, [flight]);
 
   // 시연 패널로 가상 위치를 움직이면 지도가 내 위치를 따라가요
   useEffect(() => {
-    if (followMe && ready && myPos) mapRef.current.flyTo(myPos, Math.max(zoom, MAP_START_ZOOM));
+    if (followMe && ready && myPos) goTo(myPos, Math.max(zoom, MAP_START_ZOOM), "me");
   }, [myPos, followMe, mapGen]);
 
   // #/map/:id (상세의 '지도에서 보기'): 지도가 준비되면 그 가게로 부드럽게 날아가 핀을 골라요.
-  // 순간이동하지 않고 기준점에서 날아가므로 학교와 어느 쪽 · 얼마나 떨어졌는지 보여요 (M7)
+  // 가게 전체가 보이는 처음 화면에서 날아가므로 학교와 어느 쪽 · 얼마나 떨어졌는지 보여요 (M7)
   useEffect(() => {
     if (!ready || !focusId) return;
     const s = stores.find((x) => x.id === focusId);
     if (s) pick(s);
   }, [mapGen, focusId]);
 
-  // 검색어를 멈추면(0.45초) 결과가 모두 보이게 지도를 맞춰요. 결과가 화면 밖에 있으면 '없다'고 오해해요 (M7)
+  // 검색 · 업종 · 조건으로 가게 목록이 바뀌면 결과가 모두 보이게 다시 맞춰요.
+  // 결과가 화면 밖에 있으면 '없다'고 오해해요 (M7). 검색은 입력을 멈춘 뒤(0.45초)에 맞춰요
+  const idsKey = useMemo(() => stores.map((s) => s.id).sort().join(","), [stores]);
+  const fitState = useRef({ key: null, focus: focusId });
   useEffect(() => {
-    if (!ready || !searchQuery || stores.length === 0) return;
+    if (!ready) return;
+    const last = fitState.current;
+    fitState.current = { key: idsKey, focus: focusId };
+    // 처음(만들 때 이미 맞춤) · 같은 목록 · '지도에서 보기'로 가게가 더해진 경우는 그대로 둬요
+    if (last.key === null || last.key === idsKey || last.focus !== focusId || stores.length === 0) return;
     const t = setTimeout(() => {
-      if (stores.length === 1) pick(stores[0]);
+      if (searchQuery && stores.length === 1) pick(stores[0]);
       else {
         setSelected(null);
-        mapRef.current.fitTo(stores, FIT_PAD);
+        setFlight({ kind: "fit" });
       }
-    }, 450);
+    }, searchQuery ? 450 : 120);
     return () => clearTimeout(t);
-  }, [query, mapGen]);
+  }, [idsKey, ready]);
 
   // 검색 · 업종으로 카드의 가게가 모두 빠지면 카드를 닫아요
   useEffect(() => {
     if (cardIds.length && cardStores.length === 0) setSelected(null);
   }, [stores]);
 
-  // ESC로 목록 시트 닫기
+  // 목록 시트: 열면 손잡이(닫기 버튼)로 포커스를 옮기고, 닫으면 연 버튼으로 돌려줘요. ESC로 닫기
   useEffect(() => {
     if (!listOpen) return;
+    if (gripRef.current) gripRef.current.focus({ preventScroll: true });
     const onKey = (e) => e.key === "Escape" && (e.stopPropagation(), setListOpen(false));
     window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      if (listBtnRef.current && document.activeElement && document.activeElement.closest(".map-sheet")) {
+        listBtnRef.current.focus({ preventScroll: true });
+      }
+    };
   }, [listOpen]);
 
-  // 핀 · 기준점 · 내 위치 그리기
+  // 주요 위치: 정문 · 한대앞역 · 중앙역 (#51 · 지도를 새로 만들 때 한 번).
+  // 이름표를 누르면 그 자리를 가운데로 가져와요 (멀리 보고 있었으면 가게가 보일 만큼 확대). 떠 있던 카드는 닫아요
+  useEffect(() => {
+    if (!ready) return;
+    mapRef.current.setMarkers(
+      landmarkMarkers((p) => {
+        setSelected(null);
+        setFlight({ pt: p, z: Math.max(mapRef.current ? mapRef.current.getZoom() : MAP_START_ZOOM, MAP_START_ZOOM), kind: "place" });
+      }),
+      "base"
+    );
+  }, [mapGen]);
+
+  // 내 위치 점: GPS로 자주 바뀌어서 가게 핀과 따로 갱신해요 (점 하나만 옮겨요)
+  useEffect(() => {
+    if (!ready) return;
+    const list = myPos ? [{ key: "me", lat: myPos.lat, lng: myPos.lng, anchor: "center", size: [18, 18], z: 1, html: ME_HTML }] : [];
+    mapRef.current.setMarkers(list, "me");
+  }, [myPos, mapGen]);
+
+  // 가게 핀: 바뀐 핀만 고쳐요 (key = 묶인 가게들)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
+    map.setMarkers(
+      groups.map((g) => {
+        // 고른 가게가 묶음 안에 있으면 그 가게 사진이 핀 얼굴이 돼요
+        const s = g.stores.find((x) => x.id === selected) || g.stores[0];
+        const on = selected === s.id;
+        const many = g.stores.length > 1;
+        const center = many ? averagePoint(g.stores) : s;
+        return {
+          key: g.stores
+            .map((x) => x.id)
+            .sort()
+            .join("+"),
+          lat: center.lat,
+          lng: center.lng,
+          anchor: "point",
+          z: on ? 1000 : 2,
+          title: many ? `${s.name} 외 ${g.stores.length - 1}곳` : s.name,
+          html: pinHtml(s, g.stores.length, on),
+          onClick: () => {
+            // 묶음: 확대하지 않고 묶인 가게를 바로 카드로 모두 띄워요 (숫자만 보고는 무엇이 있는지 모르니까)
+            if (many) showCards([s.id, ...g.stores.filter((x) => x.id !== s.id).map((x) => x.id)]);
+            else setSelected(s.id);
+            // 카드가 올라와 핀을 가리면 핀이 보이는 곳으로 옮겨요
+            setFlight({ pt: center, kind: "reveal" });
+          },
+        };
+      }),
+      "pins"
+    );
+  }, [groups, selected]);
 
-    // 정문 · 한대앞역 · 중앙역 (#51)
-    const markers = landmarkMarkers();
-    if (myPos) {
-      markers.push({ lat: myPos.lat, lng: myPos.lng, anchor: "center", size: [18, 18], z: 1, html: `<span class="map-me" role="img" aria-label="내 위치"></span>` });
-    }
-    groups.forEach((g) => {
-      // 고른 가게가 묶음 안에 있으면 그 가게 사진이 핀 얼굴이 돼요
-      const s = g.stores.find((x) => x.id === selected) || g.stores[0];
-      const on = selected === s.id;
-      const many = g.stores.length > 1;
-      const center = many ? averagePoint(g.stores) : s;
-      markers.push({
-        lat: center.lat,
-        lng: center.lng,
-        anchor: "point",
-        z: on ? 1000 : 2,
-        title: many ? `${s.name} 외 ${g.stores.length - 1}곳` : s.name,
-        html: pinHtml(s, g.stores.length, on),
-        onClick: () => {
-          if (!many) return setSelected(s.id);
-          // 묶음: 확대하지 않고 묶인 가게를 바로 카드로 모두 띄워요 (숫자만 보고는 무엇이 있는지 모르니까).
-          // 카드에 가려지지 않게 묶음을 화면 가운데로 옮겨요
-          showCards([s.id, ...g.stores.filter((x) => x.id !== s.id).map((x) => x.id)]);
-          goTo(center, zoom);
-        },
-      });
-    });
-    map.setMarkers(markers);
-  }, [groups, selected, myPos]);
+  // 카드가 뜨고 내려갈 때 버튼 줄이 순간이동하지 않고 미끄러져요 (FLIP · M7)
+  const barTop = useRef(null);
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    const wrap = bottomRef.current;
+    if (!bar || !wrap) return;
+    const top = wrap.offsetTop + bar.offsetTop;
+    const prev = barTop.current;
+    barTop.current = top;
+    if (prev === null || Math.abs(prev - top) < 1 || prefersReducedMotion() || !bar.animate) return;
+    bar.animate([{ transform: `translateY(${prev - top}px)` }, { transform: "none" }], { duration: 240, easing: EASE_OUT });
+  }, [cardsKey]);
 
   // 내 위치: 아직 모르면 이때 처음 권한을 물어요. 학교에서 멀면(PC 시연 등) 점은 두고 정문 주변을 보여 줘요
   const showMe = (p) => {
     if (metersBetween(p, BASES.gate) > FAR_M) {
-      showToast("학교에서 멀리 있어서 정문 주변을 보여 드려요");
-      goTo(BASES.gate, MAP_START_ZOOM);
+      showToast("학교에서 멀리 있어서 학교 주변을 보여 드려요");
+      setFlight({ kind: "fit" });
     } else {
-      goTo(p, Math.max(zoom, MAP_START_ZOOM));
+      goTo(p, Math.max(zoom, MAP_START_ZOOM), "me");
     }
   };
   const locate = () => {
     if (myPos) return showMe(myPos);
     onLocate(showMe, (msg) => {
       showToast(msg);
-      goTo(BASES.gate, MAP_START_ZOOM);
+      setFlight({ kind: "fit" });
     });
+  };
+  const showAll = () => {
+    setSelected(null);
+    setFlight({ kind: "fit" });
   };
 
   const resultsOpen = searching && searchQuery && stores.length > 0;
@@ -314,119 +482,173 @@ function MapScreen(props) {
     setSearching(false);
     pick(s);
   };
+  const title = searchQuery ? "검색 결과" : "제휴 가게";
 
   return (
     <div className="screen map-screen">
-      <div
-        onFocus={(e) => e.target.tagName === "INPUT" && setSearching(true)}
-        onBlur={(e) => e.target.tagName === "INPUT" && setSearching(false)}
-        onKeyDown={(e) => e.key === "Enter" && e.target.tagName === "INPUT" && e.target.blur()}
-      >
-        <TopUI {...props} />
-      </div>
-      <div className="map-view">
+      <div className={`map-view ${engine === "naver" ? "is-naver" : ""}`} ref={viewRef}>
+        {/* 지도 위에 뜬 머리 (TopUI의 지도 모양) + 입력 중 검색 결과 바로가기 */}
+        <div className="map-top">
+          <div
+            ref={headRef}
+            onFocus={(e) => e.target.tagName === "INPUT" && setSearching(true)}
+            onBlur={(e) => e.target.tagName === "INPUT" && setSearching(false)}
+          >
+            <TopUI {...props} variant="map" />
+          </div>
+          {resultsOpen && (
+            <ul className="map-results" role="listbox" aria-label="검색 결과" onPointerDown={(e) => e.preventDefault()}>
+              {stores.slice(0, 6).map((s) => (
+                <li key={s.id}>
+                  <button role="option" aria-selected={false} onClick={() => pickResult(s)}>
+                    <Thumb store={s} size={40} />
+                    <span className="txt">
+                      <b>
+                        <Hl text={s.name} q={searchQuery} />
+                      </b>
+                      <small>
+                        <Hl text={s.benefits[0].title} q={searchQuery} />
+                      </small>
+                    </span>
+                    <span className="meta">{formatDistance(distanceOf(s, base))}</span>
+                  </button>
+                </li>
+              ))}
+              {stores.length > 6 && <li className="more">외 {stores.length - 6}곳은 지도에서 볼 수 있어요</li>}
+            </ul>
+          )}
+        </div>
+
+        {/* 지도 (핀은 Tab으로도 갈 수 있어요). 머리보다 뒤에 둬서 Tab · 화면 읽기 순서가 검색 → 지도 → 아래 버튼이 돼요 */}
         <div className="map-box" ref={boxRef} />
 
-        {failed && <div className="map-empty">지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</div>}
-
-        {stores.length > 0 && (
-          <button className="map-guide" onClick={() => setListOpen(true)} aria-haspopup="dialog">
-            {searchQuery ? "검색 결과" : "이 근처 제휴 가게"}{" "}
-            <b>
-              <Bump value={stores.length}>{stores.length}</Bump>곳
-            </b>
-            <span className="map-guide-more">
-              <Icon name="list-off" size={14} />
-              목록
+        {failed && (
+          <div className="map-empty is-action" role="alert">
+            <span>
+              지도를 불러오지 못했어요.
+              <br />
+              인터넷 연결을 확인하고 다시 시도해 주세요.
             </span>
-          </button>
-        )}
-
-        <button
-          className={`map-locate ${myPos ? "is-known" : ""}`}
-          style={{ bottom: cardStores.length > 1 ? 150 : cardStores.length ? 122 : 16 }}
-          aria-label="내 위치로 이동"
-          onClick={locate}
-        >
-          <Icon name="locate" size={24} />
-        </button>
-
-        {cardStores.length > 0 && (
-          <div key={cardIds.join(",")} className="map-cards-wrap">
-            {cardStores.length > 1 && (
-              <div className="map-cards-head">
-                이 자리 <b>{cardStores.length}곳</b> · 옆으로 넘겨 보세요
-                <span className="map-cards-dots" aria-hidden="true">
-                  {cardStores.map((s, i) => (
-                    <i key={s.id} className={i === cardIndex ? "is-on" : ""} />
-                  ))}
-                </span>
-              </div>
-            )}
-            <div
-              className="map-cards"
-              ref={cardsRef}
-              {...mouseSwipe}
-              onScroll={(e) => {
-                const el = e.currentTarget;
-                const card = el.firstElementChild;
-                if (!card) return;
-                const i = Math.round(el.scrollLeft / (card.offsetWidth + 8));
-                if (i !== cardIndex) setCardIndex(Math.max(0, Math.min(cardStores.length - 1, i)));
+            <button
+              onClick={() => {
+                setFailed(false);
+                setRetry((r) => r + 1);
               }}
             >
-              {cardStores.map((s) => (
-                <div className="map-card" key={s.id}>
-                  <StoreRow store={s} base={base} q={searchQuery} {...rowProps(s)} />
-                </div>
-              ))}
-            </div>
+              다시 시도
+            </button>
           </div>
         )}
 
-        {stores.length === 0 && (
+        {!failed && stores.length === 0 && (
           <div className="map-empty is-action">
             <span>{searchQuery ? `'${query.trim()}'에 맞는 제휴 가게가 없어요` : "조건에 맞는 제휴 가게가 없어요"}</span>
             {searchQuery && <button onClick={() => setQuery("")}>검색어 지우기</button>}
           </div>
         )}
 
-        {/* 검색 결과 바로가기: 입력하는 동안 검색창 바로 아래에 (검색창에서 이어져 나온 것처럼) */}
-        {resultsOpen && (
-          <ul className="map-results" role="listbox" aria-label="검색 결과" onPointerDown={(e) => e.preventDefault()}>
-            {stores.slice(0, 6).map((s) => (
-              <li key={s.id}>
-                <button role="option" aria-selected={false} onClick={() => pickResult(s)}>
-                  <Thumb store={s} size={40} />
-                  <span className="txt">
-                    <b>
-                      <Hl text={s.name} q={searchQuery} />
-                    </b>
-                    <small>
-                      <Hl text={s.benefits[0].title} q={searchQuery} />
-                    </small>
-                  </span>
-                  <span className="meta">{formatDistance(distanceOf(s, base))}</span>
+        {/* 엄지가 닿는 아래: 버튼 줄 + 고른 가게 카드. 카드가 뜨면 버튼 줄이 카드 위로 올라가요 */}
+        <div className="map-bottom" ref={bottomRef}>
+          {!failed && (offline || tilesFailed) && (
+            <p className="map-note" role="status">
+              {offline ? "인터넷이 끊겨 지도 바탕을 못 불러와요 · 가게 위치는 그대로예요" : "지도 바탕을 못 불러왔어요 · 가게 위치는 그대로예요"}
+            </p>
+          )}
+          <div className="map-bar" ref={barRef}>
+            {cardStores.length === 0 && stores.length > 0 && (
+                <button
+                  className="map-list-btn"
+                  ref={listBtnRef}
+                  onClick={() => setListOpen(true)}
+                  aria-haspopup="dialog"
+                  aria-label={`${title} ${stores.length}곳 목록으로 보기`}
+                >
+                  <Icon name="list-off" size={18} />
+                  {title}
+                  <b>
+                    <Bump value={stores.length}>{stores.length}</Bump>곳
+                  </b>
                 </button>
-              </li>
-            ))}
-            {stores.length > 6 && <li className="more">외 {stores.length - 6}곳은 지도에서 볼 수 있어요</li>}
-          </ul>
-        )}
+            )}
+            <div className="map-ctrls">
+              {/* 확대 · 축소: 손가락은 두 손가락으로 하니 마우스(PC)에서만 보여요 */}
+              <div className="map-zoom" role="group" aria-label="지도 확대 · 축소">
+                <button onClick={() => mapRef.current && mapRef.current.zoomBy(1)} aria-label="확대" title="확대">
+                  <MapGlyph name="plus" size={20} />
+                </button>
+                <button onClick={() => mapRef.current && mapRef.current.zoomBy(-1)} aria-label="축소" title="축소">
+                  <MapGlyph name="minus" size={20} />
+                </button>
+              </div>
+              <button className="map-ctrl" onClick={showAll} aria-label="학교 주변 전체 보기" title="학교 주변 전체 보기">
+                <MapGlyph name="school" />
+              </button>
+              <button className={`map-ctrl map-locate ${myPos ? "is-known" : ""}`} aria-label="내 위치로 이동" title="내 위치로 이동" onClick={locate}>
+                <Icon name="locate" size={24} />
+              </button>
+            </div>
+          </div>
 
-        {/* 이 근처 목록 시트 (M13): 줄을 누르면 시트가 내려가고 그 가게 핀으로 이동해요 */}
+          {cardStores.length > 0 && (
+            <div key={cardIds.join(",")} className="map-cards-wrap">
+              <div
+                className="map-cards"
+                ref={cardsRef}
+                {...mouseSwipe}
+                onScroll={(e) => {
+                  const el = e.currentTarget;
+                  const card = el.firstElementChild;
+                  if (!card) return;
+                  const i = Math.round(el.scrollLeft / (card.offsetWidth + 8));
+                  if (i !== cardIndex) setCardIndex(Math.max(0, Math.min(cardStores.length - 1, i)));
+                }}
+              >
+                {cardStores.map((s) => {
+                  const row = rowProps(s);
+                  return (
+                    <div className="map-card" key={s.id}>
+                      <StoreRow store={s} base={base} q={searchQuery} {...row} />
+                      <div className="map-card-acts">
+                        <a className="map-act" href={directionsUrl(s)} target="_blank" rel="noopener noreferrer" aria-label={`${s.name} 길찾기 (네이버 지도, 새 창)`}>
+                          <Icon name="map-pin-20" size={18} />
+                          길찾기
+                        </a>
+                        <button className="map-act is-main" onClick={() => row.onOpen(s.id)}>
+                          상세 보기
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              {/* 묶음 카드: 지금 몇 번째인지 카드 바로 아래 점으로 (옆 카드가 살짝 보여 넘길 수 있다는 건 따로 말하지 않아요) */}
+              {cardStores.length > 1 && (
+                <div className="map-cards-dots" role="img" aria-label={`이 자리 ${cardStores.length}곳 중 ${cardIndex + 1}번째`}>
+                  {cardStores.map((s, i) => (
+                    <i key={s.id} className={i === cardIndex ? "is-on" : ""} />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* 제휴 가게 목록 시트 (M13): 줄을 누르면 시트가 내려가고 그 가게 핀으로 이동해요.
+            손잡이 · 제목을 끌어 내려도 닫혀요 (useSheetDrag) */}
         {sheet.item && (
           <div className={`map-sheet-layer ${sheet.leaving ? "is-leaving" : ""}`}>
             <div className="map-sheet-dim" onClick={() => setListOpen(false)} />
-            <div className="map-sheet" role="dialog" aria-label="제휴 가게 목록">
-              <button className="map-sheet-grip" onClick={() => setListOpen(false)} aria-label="목록 닫기">
-                <span className="sheet-grip" />
-              </button>
-              <div className="map-sheet-head">
-                <h2>
-                  {searchQuery ? "검색 결과" : "이 근처 제휴 가게"} <em>{stores.length}곳</em>
-                </h2>
-                <SortBasis sort={props.sort} base={base} />
+            <div className="map-sheet" role="dialog" aria-label={`${title} 목록`} ref={sheetDrag.sheetRef}>
+              <div className="map-sheet-top" {...sheetDrag.handleProps}>
+                <button className="map-sheet-grip" ref={gripRef} onClick={() => setListOpen(false)} aria-label="목록 닫기">
+                  <span className="sheet-grip" />
+                </button>
+                <div className="map-sheet-head">
+                  <h2>
+                    {title} <em>{stores.length}곳</em>
+                  </h2>
+                  <SortBasis sort={props.sort} base={base} />
+                </div>
               </div>
               <div className="store-list">
                 {stores.map((s) => (

@@ -8,20 +8,31 @@
    - 회색   : 정보와 배경
    ========================================================= */
 :root {
-  --primary: #2563eb;
+  /* 색은 뜻이 하나씩 (위 색 규칙). 글자 색은 흰 바탕 · 연회색 바탕 모두 WCAG AA(4.5:1) 이상 (docs/ui-proposal U1 · U2) */
+  --primary: #2563eb; /* 티켓 블루: 누를 수 있는 것 · 고른 것 · 로고 (글자 · 테두리) */
+  --primary-fill: #2563eb; /* 흰 글자를 올리는 파랑 면 (버튼 · 배지). 밝은 모드에서는 --primary와 같아요 */
   --primary-soft: #eef3fe;
   --scrap: #ebb925;
   --scrap-soft: #fdf5dc;
-  --secondary-strong: #0f9f78;
+  --secondary-strong: #0a7f60; /* 지금 받을 수 있음 · 흰 바탕 4.98:1 (예전 #0F9F78은 3.36:1) */
+  --secondary-fill: #0a7f60; /* 흰 글자를 올리는 초록 면 (쿠폰 왼쪽 '받을 수 있어요') */
+  --secondary-soft: #e6f3ee;
+  --danger: #c83232;
 
   --text-1: #14171f;
   --text-2: #5b6170;
-  --text-3: #8b909c;
+  --text-3: #636977; /* 흰 바탕 5.50:1 · 연회색 5.04:1 (예전 #8B909C는 3.20:1) */
+  /* 뒤집힌 면: 고른 업종 칩 · '받는 법' 번호처럼 글자색 면 위에 바탕색 글자 */
+  --inverse-bg: #14171f;
+  --inverse-text: #ffffff;
 
+  --bg-page: #e9ebef; /* PC에서 앱 바깥 */
   --bg-screen: #ffffff;
   --bg-sub: #f4f5f7;
   --bg-row-alt: rgba(240, 242, 245, 0.5);
+  --bg-map: #eef0f3; /* 지도 바탕을 받기 전 */
   --line: #eceef2;
+  --edge: #d5d9e0; /* 쿠폰 테두리 · 절취선 · 시트 손잡이 */
 
   --cat-restaurant: #e8711c;
   --cat-restaurant-bg: #fff1e6;
@@ -30,8 +41,72 @@
   --cat-cafe: #9a6233;
   --cat-etc: #5b6b80;
 
+  /* 지도의 정문 · 역 이름표 */
+  --landmark-bg: #14171f;
+  --landmark-text: #ffffff;
+  --landmark-ring: #ffffff;
+
   --dim: rgba(11, 15, 26, 0.45);
   --app-w: 430px;
+  /* 하단 탭 높이 (위 6 + 탭 50 + 아래 8, 홈 표시줄이 있으면 그만큼 더). 토스트를 탭 위에 띄울 때 써요 */
+  --tabbar-h: calc(64px + max(0px, env(safe-area-inset-bottom) - 8px));
+  color-scheme: light;
+}
+
+/* 다크 모드: 마이 페이지 '화면 모드'(기기 설정 따르기 · 밝게 · 어둡게)를 보고 index.html 머리의 스크립트와
+   app.js가 <html data-theme="dark">를 붙여요. 색 뜻은 그대로고 밝기만 뒤집어요.
+   - 글자 대비는 어두운 바탕 · 연회색 면 모두 4.5:1 이상 (파랑 글자 5.55 · 초록 6.82 · 회색 글자 5.30 이상)
+   - 흰 글자를 올리는 면(--primary-fill · --secondary-fill)은 한 단계 진하게 둬서 흰 글자 4.5:1을 지켜요
+   - 그림자는 어두운 바탕에서 안 보여서, 떠 있는 것(카드 · 버튼)은 바탕보다 한 단계 밝은 면으로 구분해요 */
+:root[data-theme="dark"] {
+  --primary: #5b8def;
+  --primary-fill: #2f6ae6;
+  --primary-soft: #1c2840;
+  --scrap-soft: #352d14;
+  --secondary-strong: #2bb489;
+  --secondary-fill: #0a7f60;
+  --secondary-soft: #15302a;
+  --danger: #f06464;
+
+  --text-1: #eceef2;
+  --text-2: #a5abb8;
+  --text-3: #959baa;
+  --inverse-bg: #eceef2;
+  --inverse-text: #14171f;
+
+  --bg-page: #0b0c0f;
+  --bg-screen: #15171c;
+  --bg-sub: #1f2229;
+  --bg-row-alt: rgba(255, 255, 255, 0.025);
+  --bg-map: #1b1d22;
+  --line: #262931;
+  --edge: #3a3e48;
+
+  --cat-restaurant-bg: #3a2416;
+  --cat-bar: #9d78f2;
+  --cat-bar-bg: #2a2140;
+  --cat-cafe: #c08a5a;
+  --cat-etc: #8b9ab0;
+
+  --landmark-bg: #ffffff;
+  --landmark-text: #14171f;
+  --landmark-ring: #14171f;
+
+  --dim: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+/* 지도 핀은 어두운 모드에서도 흰 틀 그대로 (사진 핀이 어두운 지도 위에서 먼저 보여요). 핀 안의 색만 밝은 값으로 되돌려요 */
+:root[data-theme="dark"] .pin {
+  --primary: #2563eb;
+  --primary-fill: #2563eb;
+  --text-1: #14171f;
+  --bg-screen: #ffffff;
+  --cat-restaurant-bg: #fff1e6;
+  --cat-bar: #7c4deb;
+  --cat-bar-bg: #f1ecff;
+  --cat-cafe: #9a6233;
+  --cat-etc: #5b6b80;
 }
 
 * {
@@ -48,8 +123,12 @@ body {
 body {
   font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
   color: var(--text-1);
-  background: #e9ebef;
+  background: var(--bg-page);
   line-height: 1.4;
+  /* 한글이 낱말 중간에서 줄바꿈되지 않게 앱 전체에 한 번 (모달 · 시트 · 상세도 같게).
+     한 줄보다 긴 낱말(주소 등)은 넘치지 않게 그 자리에서 끊어요 */
+  word-break: keep-all;
+  overflow-wrap: break-word;
   letter-spacing: -0.015em;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -66,9 +145,38 @@ button {
 
 button:focus-visible,
 a:focus-visible,
-input:focus-visible {
+input:focus-visible,
+[role="button"]:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+/* 누를 수 있는 것: 두 번 눌러 확대를 끄면 브라우저가 '혹시 두 번 누르나' 기다리지 않아 바로 반응해요 */
+button,
+a,
+input,
+textarea,
+label,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* 창(모달 · 시트 · 메뉴)이 열리면 포커스를 창 자체로 옮겨요(useDialogFocus). 창 전체에 테두리는 그리지 않아요 */
+[role="dialog"]:focus,
+[role="alertdialog"]:focus,
+[role="menu"]:focus {
+  outline: none;
+}
+
+/* 거리 · 개수 · 금액 숫자는 자릿수 폭을 맞춰서, 숫자가 바뀌어도 옆 글자가 흔들리지 않게 */
+.meta,
+.list-title em,
+.page-head h1 em,
+.chip-n,
+.stepper output,
+.count-blue,
+.loc-line {
+  font-variant-numeric: tabular-nums;
 }
 
 img {
@@ -96,6 +204,8 @@ img {
   position: relative;
   width: 100%;
   height: 100%;
+  /* 휴대폰 브라우저 주소창이 접혔다 펴져도 탭 바가 화면 밖으로 밀리지 않게 '지금 보이는 높이'를 써요 (지원 안 하면 위 100%) */
+  height: 100dvh;
   background: var(--bg-screen);
   overflow: hidden;
   display: flex;
@@ -106,7 +216,6 @@ img {
 @media (min-width: 520px) {
   .app {
     width: var(--app-w);
-    height: 100%;
     box-shadow: 0 0 0 1px var(--line), 0 12px 40px rgba(20, 26, 51, 0.08);
   }
 }
@@ -129,7 +238,8 @@ img {
   top: 0;
   z-index: 5;
   background: var(--bg-screen);
-  padding: 16px 20px 14px;
+  /* 노치 · 상태 표시줄(safe-area) 아래에서 시작해요 (홈 화면에 추가해 전체 화면으로 열 때) */
+  padding: calc(16px + env(safe-area-inset-top)) 20px 14px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -174,7 +284,7 @@ img {
   border: none;
   background: transparent;
   font: inherit;
-  font-size: 15px;
+  font-size: 16px; /* 16px보다 작으면 iPhone이 입력할 때 화면을 확대해요 */
   color: var(--text-1);
   letter-spacing: inherit;
 }
@@ -195,21 +305,40 @@ img {
 }
 
 .search-clear {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
+  margin-right: -6px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  border-radius: 14px;
 }
 
 .chips {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
+/* 목록 탭: 칩을 한 줄로 (375px 폭에서도 다섯 개가 들어가요). 더 좁으면 옆으로 넘겨요.
+   위아래 6px 여유는 누르는 영역(44px)이 잘리지 않게 */
+.top-ui:not(.is-map) .chips {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin: -6px -20px;
+  padding: 6px 20px;
+  scrollbar-width: none;
+}
+
+.top-ui:not(.is-map) .chips::-webkit-scrollbar {
+  display: none;
+}
+
 .chip {
-  padding: 7px 14px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 13px;
   border-radius: 999px;
   background: var(--bg-sub);
   color: var(--text-2);
@@ -219,9 +348,28 @@ img {
 }
 
 .chip.is-on {
-  background: var(--text-1);
-  color: #fff;
+  background: var(--inverse-bg);
+  color: var(--inverse-text);
   font-weight: 700;
+}
+
+/* 업종 칩의 개수 (U7): 글자보다 작고 옅게, 고른 칩에서는 흰색 */
+.chip-n {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.chip.is-on .chip-n {
+  color: var(--inverse-text);
+  opacity: 0.72;
+}
+
+/* 0곳: 흐리게만 (눌러도 돼요. 눌러 보기 전에 비어 있다는 걸 알 수 있게) */
+.chip.is-empty:not(.is-on) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-3);
 }
 
 /* ---------- 목록 제목 · 정렬 ---------- */
@@ -279,6 +427,19 @@ img {
   background: var(--bg-row-alt);
 }
 
+/* 줄 전체가 버튼이라 포커스 테두리는 안쪽에 (바깥에 그리면 줄무늬 · 옆 줄에 가려요) */
+.store-row:focus-visible {
+  outline-offset: -2px;
+}
+
+/* 목록이 길어도 화면 밖 줄은 그리기를 미뤄 첫 화면 · 스크롤이 가벼워요.
+   크기는 처음엔 94px로 어림하고, 한 번 그린 줄은 실제 높이를 기억해요(auto) → 스크롤 위치가 튀지 않아요.
+   FLIP(useFlip)은 줄의 자리(offsetTop)만 읽어서 함께 써도 돼요 */
+.store-list > .store-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 94px;
+}
+
 .store-row .info {
   flex: 1;
   min-width: 0;
@@ -289,12 +450,14 @@ img {
 
 .name-line {
   display: flex;
+  flex-wrap: wrap; /* 가게 이름이 잘리기 전에 '택 1' · 거리가 다음 줄로 내려가요 (이름이 가장 중요한 글이에요) */
   align-items: center;
-  gap: 6px;
+  gap: 0 6px;
   white-space: nowrap;
 }
 
 .name-line strong {
+  max-width: 100%; /* 한 줄보다 긴 이름만 말줄임 */
   font-size: 16px;
   font-weight: 700;
   overflow: hidden;
@@ -322,10 +485,23 @@ img {
   padding: 1px 6px;
   border-radius: 6px;
   background: var(--bg-sub);
-  color: var(--text-3);
-  font-size: 11px;
+  color: var(--text-2);
+  font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
+}
+
+/* 지금 인원으로는 못 받는 혜택 (U3): 혜택 글자는 흐리게, 조건 칸은 '2명 더 필요'.
+   흐린 글자도 대비 4.5:1 이상인 text-3을 써요 */
+.benefit-line.is-locked > span:first-child {
+  color: var(--text-3);
+  font-weight: 400;
+}
+
+.tag.is-need {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--edge);
+  color: var(--text-2);
 }
 
 .badge-pick {
@@ -333,7 +509,7 @@ img {
   border-radius: 6px;
   background: var(--primary-soft);
   color: var(--primary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -346,18 +522,20 @@ img {
 }
 
 .bm-btn {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
-  border-radius: 20px;
-  margin-bottom: -6px;
+  border-radius: 22px;
+  margin: -2px -2px -8px;
 }
 
 .save .meta {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: 0;
+  /* 북마크 버튼(44px)의 아래쪽이 이 숫자 밑에 깔려 있어요(-8px). 숫자를 눌러도 북마크가 눌리게 (상세가 열리지 않게) */
+  pointer-events: none;
 }
 
 /* ---------- 썸네일 ---------- */
@@ -418,26 +596,62 @@ img {
   color: var(--text-2);
 }
 
+.empty p {
+  max-width: 300px;
+  line-height: 1.5;
+}
+
+/* 빈 화면의 다음 할 일: 화면 폭 전체가 아니라 손에 맞는 크기로 */
 .empty .btn-primary {
   margin-top: 8px;
+  max-width: 280px;
 }
 
 /* ---------- 버튼 ---------- */
+/* 주 행동 버튼: 그림자 없이 색만 (그림자는 지도 위에 뜬 것에만 써요) */
 .btn-primary {
   width: 100%;
   height: 52px;
   border-radius: 14px;
-  background: var(--primary);
+  background: var(--primary-fill);
   color: #fff;
   font-size: 16px;
   font-weight: 700;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 8px rgba(37, 99, 235, 0.22);
 }
 
 .btn-primary:disabled {
   background: #c7d2e6;
-  box-shadow: none;
   cursor: not-allowed;
+}
+
+/* ---------- 누르는 영역 44px (docs/ui-proposal U4) ----------
+   보이는 크기는 그대로 두고 투명한 ::after로 누르는 자리만 넓혀요. 한 손 엄지로도 옆 줄을 잘못 누르지 않게
+   (Apple HIG 44pt · Material 48dp) */
+.icon-btn,
+.back-btn,
+.search-clear,
+.sort-btn,
+.cond-pill,
+.chip,
+.stepper button {
+  position: relative;
+}
+
+.icon-btn::after,
+.back-btn::after,
+.search-clear::after,
+.sort-btn::after,
+.cond-pill::after,
+.chip::after,
+.stepper button::after,
+.float-btn::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
 }
 
 /* ---------- 하단 탭 ---------- */
@@ -460,7 +674,7 @@ img {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text-3);
 }
@@ -485,7 +699,7 @@ img {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
   pointer-events: none;
 }
 
@@ -524,9 +738,10 @@ img {
 }
 
 .icon-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 16px;
+  width: 36px;
+  height: 36px;
+  margin: -2px -2px -2px 0;
+  border-radius: 18px;
   background: var(--bg-sub);
   display: grid;
   place-items: center;
@@ -536,9 +751,10 @@ img {
 .back-btn {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  margin-left: -4px;
+  width: 32px;
+  height: 32px;
+  margin-left: -6px;
+  border-radius: 16px;
 }
 
 .modal-desc {
@@ -574,6 +790,7 @@ img {
 
 .segment button {
   flex: 1;
+  min-height: 44px;
   padding: 9px 0;
   border-radius: 9px;
   font-size: 15px;
@@ -585,7 +802,7 @@ img {
   background: var(--bg-screen);
   color: var(--text-1);
   font-weight: 700;
-  box-shadow: 0 1px 4px rgba(20, 26, 51, 0.1);
+  box-shadow: 0 0 0 1px var(--line);
 }
 
 .select-row {
@@ -632,9 +849,9 @@ img {
 .me-badge {
   padding: 1px 6px;
   border-radius: 6px;
-  background: var(--primary);
+  background: var(--primary-fill);
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -673,6 +890,7 @@ img {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-height: 44px;
   padding: 10px 0;
   color: var(--primary);
   font-size: 14px;
@@ -744,7 +962,8 @@ img {
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 10px 16px;
+  min-height: 52px;
+  padding: 8px 16px;
   text-align: left;
 }
 
@@ -781,7 +1000,8 @@ img {
   align-items: center;
   gap: 4px;
   width: 100%;
-  padding: 12px 12px 6px 16px;
+  min-height: 44px;
+  padding: 6px 12px 0 16px;
   font-size: 13px;
   text-align: left;
 }
@@ -854,11 +1074,12 @@ img {
 }
 
 /* ---------- 토스트 ---------- */
+/* 하단 탭 · 홈 표시줄 바로 위에 떠요. 지도 탭에서는 아래 버튼 줄(목록 · 내 위치, 44px)까지 비켜요 */
 .toast {
   position: absolute;
   left: 16px;
   right: 16px;
-  bottom: 112px;
+  bottom: calc(var(--tabbar-h) + 12px);
   z-index: 40;
   display: flex;
   align-items: center;
@@ -866,8 +1087,9 @@ img {
   gap: 12px;
   padding: 14px 16px;
   border-radius: 12px;
-  /* 반투명 + 뒤 배경 흐림: 아래 목록이 비쳐 보여 화면을 덜 가림. 흰 글자 대비는 AA 이상 유지 */
-  background: rgba(20, 23, 31, 0.72);
+  /* 반투명 + 뒤 배경 흐림: 아래 목록이 비쳐 보여 화면을 덜 가림.
+     흰 바탕 위에서도 흰 글자 · 노랑 버튼 글자가 AA(4.5:1) 이상이 되는 진하기 (0.72면 노랑이 3.9:1) */
+  background: rgba(20, 23, 31, 0.86);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   backdrop-filter: blur(14px) saturate(160%);
   box-shadow: 0 6px 20px rgba(11, 15, 26, 0.18);
@@ -876,10 +1098,46 @@ img {
   font-weight: 500;
 }
 
+.app:has(.map-screen) .toast {
+  bottom: calc(var(--tabbar-h) + 18px + 44px + 12px);
+}
+
+/* 지도에 가게 카드가 떠 있으면 카드(혜택 줄 · 상세 보기)를 가리지 않게 위쪽, 뜬 머리(약 109px) 바로 아래에 띄워요.
+   카드 높이는 혜택 수마다 달라서 아래에서 비켜 줄 수가 없어요. 위에서 내려오고 위로 사라져요 (M5)
+   상세 · 한 단계 안 화면이 지도 위를 덮고 있으면 아래 규칙(홈 표시줄 위)을 따라요 */
+.app:has(.map-cards-wrap):not(:has(.detail:not(.is-leaving), .subpage:not(.is-leaving))) .toast {
+  top: calc(env(safe-area-inset-top) + 120px);
+  bottom: auto;
+  animation-name: m-toast-down;
+}
+
+.app:has(.map-cards-wrap):not(:has(.detail:not(.is-leaving), .subpage:not(.is-leaving))) .toast.is-leaving {
+  animation-name: m-toast-up-out;
+}
+
+/* 상세 · 한 단계 안 화면은 탭 바를 덮어서, 그 위에서는 홈 표시줄 위에만 띄워요 */
+.app:has(.detail:not(.is-leaving), .subpage:not(.is-leaving)) .toast {
+  top: auto;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+}
+
+/* 알림의 버튼('보기' · '되돌리기'): 보이는 글자는 작아도 누르는 자리는 44×44 (알림 높이는 그대로).
+   노랑은 즐겨찾기와 이어지는 동작에만 (노랑 = 즐겨찾기), 나머지는 흰 글자 + 밑줄 */
 .toast button {
-  color: var(--scrap);
+  min-height: 44px;
+  min-width: 44px;
+  margin: -12px -8px;
+  padding: 0 8px;
+  color: #fff;
   font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
   flex-shrink: 0;
+}
+
+.toast button.is-fav {
+  color: var(--scrap);
+  text-decoration: none;
 }
 
 /* ---------- 즐겨찾기 · 페이지 머리 ---------- */
@@ -888,7 +1146,7 @@ img {
   top: 0;
   z-index: 5;
   background: var(--bg-screen);
-  padding: 20px 16px 12px 20px;
+  padding: calc(20px + env(safe-area-inset-top)) 16px 12px 20px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -901,7 +1159,7 @@ img {
 }
 
 .page-head h1 {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   display: flex;
   align-items: baseline;
@@ -1052,7 +1310,7 @@ img {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
 }
 
@@ -1068,65 +1326,169 @@ img {
   gap: 12px;
 }
 
-.benefit-card {
+/* ---------- 혜택 쿠폰 (DetailScreen BenefitCoupon) ----------
+   앱에서 티켓 모양을 크게 쓰는 단 한 곳이에요 (로고 · 스플래시와 같은 티켓).
+   [그루터기: 받을 수 있는지] ┊ [혜택 · 조건]  — 둘 사이 절취선의 위아래 끝에 반원 홈이 파여 있어요 (로고 티켓의 홈과 같은 자리).
+   - 바깥 .coupon: 테두리 색으로 채운 판 + 홈 모양 마스크
+   - 안쪽 .coupon-body: 1px 안으로 들인 흰 판 + 1px 더 큰 홈 → 홈 둘레까지 이어지는 1px 테두리
+   그림자 · 그라데이션 장식 없이 선과 면으로만 그려요 */
+.coupon {
+  --stub: 72px;
+  --notch: 8px;
+  position: relative;
   display: flex;
-  gap: 14px;
-  padding: 16px;
-  border-radius: 16px;
-  border: 1px solid var(--line);
+  min-height: 96px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--edge);
+  -webkit-mask:
+    radial-gradient(circle at var(--stub) 0, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at var(--stub) 100%, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle at var(--stub) 0, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at var(--stub) 100%, #0000 var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
 }
 
-.benefit-card .ic {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: var(--primary-soft);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.benefit-card .body {
+/* 그루터기: 받을 수 있으면 초록(= 지금 받을 수 있음), 아니면 회색 */
+.coupon-stub {
+  position: relative;
+  flex: 0 0 var(--stub);
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 6px;
-}
-
-.benefit-card h3 {
-  font-size: 16px;
+  padding: 12px 4px;
+  background: var(--secondary-fill);
+  color: #fff;
+  font-size: 12px;
   font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
 }
 
-.benefit-card li {
+/* 절취선: 그루터기 오른쪽 끝을 따라 점선 (홈과 홈 사이) */
+.coupon-stub::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: calc(var(--notch) + 5px);
+  bottom: calc(var(--notch) + 5px);
+  width: 2px;
+  background: repeating-linear-gradient(to bottom, var(--bg-screen) 0 4px, transparent 4px 8px);
+  opacity: 0.85;
+}
+
+.coupon-body {
+  flex: 1;
+  min-width: 0;
+  margin: 1px 1px 1px 0;
+  border-radius: 0 13px 13px 0;
+  padding: 14px 16px 14px 18px;
+  background: var(--bg-screen);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  -webkit-mask:
+    radial-gradient(circle at 0 -1px, #0000 calc(var(--notch) + 1px), #000 calc(var(--notch) + 1.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at 0 calc(100% + 1px), #0000 calc(var(--notch) + 1px), #000 calc(var(--notch) + 1.5px)) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle at 0 -1px, #0000 calc(var(--notch) + 1px), #000 calc(var(--notch) + 1.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at 0 calc(100% + 1px), #0000 calc(var(--notch) + 1px), #000 calc(var(--notch) + 1.5px)) bottom / 100% 51% no-repeat;
+}
+
+.coupon h3 {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.coupon ul {
   list-style: none;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.coupon li {
+  display: flex;
+  align-items: flex-start;
   gap: 6px;
   font-size: 13px;
+  line-height: 1.45;
   color: var(--text-2);
 }
 
-.benefit-card.is-locked {
-  background: var(--bg-sub);
-  border-color: transparent;
+.coupon li svg {
+  flex-shrink: 0;
+  margin-top: 2.5px;
 }
 
-.benefit-card.is-locked h3 {
-  color: var(--text-2);
+/* 채운 조건: 초록 체크 · 못 채운 조건: 빈 동그라미 · 가게에서 할 일: 점 */
+.coupon li.is-met {
+  color: var(--text-1);
 }
 
-.lock-note {
-  font-size: 12px;
+.coupon li.is-met svg {
+  color: var(--secondary-strong);
+}
+
+.coupon li.is-miss svg,
+.coupon li.is-info svg {
   color: var(--text-3);
 }
 
-.time-note {
-  font-size: 12px;
-  font-weight: 500;
+.coupon li small {
+  font-size: 13px;
+  color: var(--text-3);
 }
 
-.time-note.is-ok {
+/* 못 받는 쿠폰: 흐린 회색 쿠폰 (글자 대비는 그대로 4.5:1 이상) */
+.coupon.is-off {
+  background: var(--line);
+}
+
+.coupon.is-off .coupon-stub {
+  background: #e4e7ec;
+  color: var(--text-2);
+}
+
+.coupon.is-off .coupon-body {
+  background: #fafbfc;
+}
+
+.coupon.is-off h3 {
+  color: var(--text-2);
+}
+
+.coupon.is-off li.is-met {
+  color: var(--text-2);
+}
+
+/* 단과대 제휴 조건 한 줄 (쿠폰 위) */
+.college-cond {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-2);
+}
+
+.college-cond svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--text-3);
+}
+
+.college-cond.is-met svg {
   color: var(--secondary-strong);
+}
+
+.college-cond small {
+  font-size: 13px;
+  color: var(--text-3);
 }
 
 .or {
@@ -1160,6 +1522,12 @@ img {
   font-weight: 700;
 }
 
+.howto ol {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .howto li {
   list-style: none;
   display: flex;
@@ -1169,13 +1537,14 @@ img {
   font-weight: 500;
 }
 
+/* 순서 번호: 누를 수 있는 게 아니라서 파랑 대신 잉크색 */
 .howto li i {
   font-style: normal;
   width: 22px;
   height: 22px;
   border-radius: 11px;
-  background: var(--primary);
-  color: #fff;
+  background: var(--inverse-bg);
+  color: var(--inverse-text);
   font-size: 12px;
   font-weight: 700;
   display: grid;
@@ -1210,15 +1579,19 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 16px;
+  /* 누르는 자리는 44px, 줄 높이는 그대로 */
+  min-height: 44px;
+  margin: -12px 0;
 }
 
-/* ---------- 마이 페이지 ---------- */
+/* ---------- 마이 페이지 ----------
+   회색 바탕 위 흰 묶음(그룹 줄) 한 가지 형식만 써요. 카드는 '내 조건' 하나뿐이고 티켓 장식은 넣지 않아요. */
 .my {
   background: var(--bg-sub);
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding-bottom: 24px;
+  padding-bottom: 28px;
   min-height: 100%;
 }
 
@@ -1231,21 +1604,40 @@ img {
 }
 
 .my-top h1 {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
 }
 
+/* 내 조건: 카드 전체가 '바꾸기' 버튼이에요 (엄지가 어디를 눌러도 돼요) */
 .cond-card {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 16px;
+  width: 100%;
+  padding: 14px 14px 14px 16px;
   border-radius: 16px;
   background: var(--bg-sub);
+  text-align: left;
+  transition: transform 0.1s;
+}
+
+.cond-card:active {
+  transform: scale(0.98);
+}
+
+.cond-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  background: var(--bg-screen);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
 .cond-card .txt {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1253,14 +1645,17 @@ img {
 
 .cond-card b {
   font-size: 16px;
+  font-weight: 700;
 }
 
 .cond-card small {
   font-size: 13px;
+  line-height: 1.4;
   color: var(--text-2);
 }
 
-.cond-card button {
+.cond-change {
+  flex-shrink: 0;
   padding: 6px 10px;
   border-radius: 8px;
   background: var(--primary-soft);
@@ -1269,41 +1664,80 @@ img {
   font-weight: 700;
 }
 
+/* 요약: 카드 세 장 대신 한 상자를 세 칸으로 나눠요. 누르면 그 화면으로 가요 */
 .summary {
-  display: flex;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
 }
 
 .summary button {
-  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--bg-screen);
+  min-height: 64px;
+  padding: 12px 14px;
+  text-align: left;
+  transition: background-color 0.15s;
+}
+
+.summary button + button {
+  box-shadow: inset 1px 0 0 var(--line);
+}
+
+/* 상자가 overflow: hidden이라 포커스 테두리를 안쪽에 그려요 */
+.summary button:focus-visible {
+  outline-offset: -2px;
+}
+
+.summary button:active {
+  background-color: var(--bg-sub);
 }
 
 .summary small {
   font-size: 12px;
   color: var(--text-2);
+  white-space: nowrap;
 }
 
 .summary b {
-  font-size: 18px;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary b span {
+  margin-left: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-2);
 }
 
 .group {
   background: var(--bg-screen);
+  padding-bottom: 4px;
 }
 
 .group h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   padding: 16px 20px 4px;
   font-size: 13px;
   font-weight: 700;
   color: var(--text-3);
+}
+
+/* '준비 중': 회색 = 정보 (누를 수 없어요) */
+.group h2 .soon {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--bg-sub);
+  font-size: 12px;
+  color: var(--text-2);
 }
 
 .set-row {
@@ -1311,6 +1745,7 @@ img {
   align-items: center;
   gap: 8px;
   width: 100%;
+  min-height: 52px;
   padding: 14px 16px 14px 20px;
   font-size: 15px;
   text-align: left;
@@ -1318,10 +1753,43 @@ img {
 
 .set-row > span:first-child {
   flex: 1;
+  min-width: 0;
 }
 
 .set-row .val {
   font-size: 14px;
+  color: var(--text-3);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 줄 제목 아래 보조 글 (위치 권한 상태 · 설치 설명) */
+.set-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.set-label small {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+.set-row:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* 되돌릴 수 없는 일만 빨강 (확인 창을 한 번 더 거쳐요) */
+.set-row.is-danger {
+  color: var(--danger);
+}
+
+.my-foot {
+  padding: 4px 20px 0;
+  font-size: 12px;
+  line-height: 1.5;
   color: var(--text-3);
 }
 
@@ -1329,7 +1797,7 @@ img {
   width: 44px;
   height: 26px;
   border-radius: 13px;
-  background: #d5d9e0;
+  background: var(--edge);
   position: relative;
   flex-shrink: 0;
 }
@@ -1347,11 +1815,90 @@ img {
 }
 
 .toggle.is-on {
-  background: var(--primary);
+  background: var(--primary-fill);
 }
 
 .toggle.is-on::after {
   left: 21px;
+}
+
+/* 마이 페이지에서 여는 확인 · 안내 모달 (전체 지우기 · 홈 화면에 추가) */
+.my-modal {
+}
+
+.btn-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.btn-line,
+.btn-danger {
+  height: 52px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  transition: transform 0.1s, background-color 0.15s;
+}
+
+.btn-line {
+  background: var(--bg-sub);
+  color: var(--text-1);
+}
+
+.btn-danger {
+  background: #c83232;
+  color: #fff;
+}
+
+.btn-line:active,
+.btn-danger:active {
+  transform: scale(0.97);
+}
+
+/* 순서가 있는 안내라 번호를 붙여요 */
+.steps {
+  list-style: none;
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.steps li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 34px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-1);
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--bg-sub);
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+}
+
+.step-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin: 0 2px 0 4px;
+  border-radius: 7px;
+  background: var(--bg-sub);
+  vertical-align: middle;
 }
 
 /* ---------- 데이터 불러오는 중 · 실패 ---------- */
@@ -1373,6 +1920,12 @@ img {
   color: var(--text-1);
 }
 
+/* 한국어 낱말 중간에서 줄이 바뀌지 않게 */
+.load-state h2,
+.load-state p {
+  max-width: 300px;
+}
+
 .load-state .btn-primary {
   margin-top: 8px;
   max-width: 280px;
@@ -1388,110 +1941,15 @@ img {
 }
 
 /* =========================================================
-   스플래시 · 로고 그리기 (흰 배경, 파랑 단색, 약 1.3초)
-   0.00s 파랑 선이 티켓 윤곽을 한 붓으로 그림 (티켓 구멍 위·아래 포함)
-   0.45s 윤곽 안이 파랑으로 채워짐
-   0.62s 흰 면이 왼쪽 경계에서 오른쪽으로 열림
-   0.72s H · Y가 제자리에서 드러남 → 로고 완성
-   0.85s 앱 이름
-   1.30s 사라짐 (누르면 바로)
-   그라데이션 · 빛 · 튕김 없이 선 → 면 → 글자 순서로만 쌓아요.
+   스플래시
+   첫 그림부터 보이도록 index.html 안의 작은 <style>에 있어요 (이 파일을 기다리지 않게).
+   나가는 모습(로고가 앱 머리 로고 자리로 날아가 붙기)은 src/components/Splash.js · docs/motion.md M0
    ========================================================= */
-.splash {
-  position: absolute;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  background: #fff;
-  cursor: pointer;
-  transition: opacity 0.24s ease;
-}
-
-.splash.is-leaving {
-  opacity: 0;
-}
-
-.splash-logo {
-  overflow: visible;
-}
-
-.splash-logo .outline {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: splash-draw 0.5s cubic-bezier(0.65, 0, 0.35, 1) both;
-}
-
-.splash-logo .fill {
-  opacity: 0;
-  animation: splash-fade 0.2s 0.45s ease-out both;
-}
-
-.splash-logo .face {
-  clip-path: inset(0 100% 0 0);
-  animation: splash-open 0.24s 0.62s cubic-bezier(0.65, 0, 0.35, 1) both;
-}
-
-.splash-logo .h,
-.splash-logo .y {
-  opacity: 0;
-  animation: splash-fade 0.18s 0.74s ease-out both;
-}
-
-.splash-name {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--primary);
-  opacity: 0;
-  animation: splash-fade 0.24s 0.86s ease-out both;
-}
-
-@keyframes splash-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes splash-fade {
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes splash-open {
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-/* 움직임 줄이기: 완성된 로고만 잠깐 */
-.splash.is-reduced *,
-.splash.is-reduced {
-  animation: none !important;
-  transition-duration: 0.01s !important;
-}
-
-.splash.is-reduced .fill,
-.splash.is-reduced .h,
-.splash.is-reduced .y,
-.splash.is-reduced .splash-name {
-  opacity: 1;
-}
-
-.splash.is-reduced .face {
-  clip-path: none;
-}
-
-.splash.is-reduced .outline {
-  stroke-dashoffset: 0;
-}
 
 /* =========================================================
    지도보기
+   지도가 화면 전체(탭 바 위까지)를 쓰고, 머리 · 버튼 · 카드는 지도 위에 떠요.
+   그림자는 이렇게 지도 위에 뜬 것에만 써요 (목록 · 마이 페이지에는 쓰지 않음)
    ========================================================= */
 .map-screen {
   display: flex;
@@ -1504,14 +1962,10 @@ img {
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  background: #eef0f3;
+  background: var(--bg-map);
   /* Leaflet 내부 z-index(400~)가 모달·상세 위로 올라오지 않게 여기서 가둬요 */
   isolation: isolate;
   z-index: 0;
-}
-
-.map-box .pin {
-  cursor: pointer;
 }
 
 .map-box {
@@ -1519,6 +1973,11 @@ img {
   inset: 0;
   z-index: 0;
   font-family: inherit;
+  background: var(--bg-map); /* 타일을 받기 전 (Leaflet 기본 회색 #ddd 대신) */
+}
+
+.map-box .pin {
+  cursor: pointer;
 }
 
 /* Leaflet 기본 스타일 덮기: 핀 아이콘 상자 없애고, 출처 표기는 작게 (네이버 지도는 상자가 없어요) */
@@ -1529,7 +1988,26 @@ img {
 
 .map-box .leaflet-control-attribution {
   font-size: 9px;
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.75);
+}
+
+/* OpenStreetMap 타일을 무채색 밝은 회색으로: 원래 색(공원 초록 · 건물 갈색 · 도로 주황)을 반만 빼면
+   탁한 갈색이 돼서 지저분해 보였어요. 색을 다 빼고 조금 밝게 하면 길 · 건물 · 글자만 남아
+   가게 사진 핀 · 파란 표시 · 정문/역 이름표가 먼저 보여요.
+   타일 칸에만 걸어서 핀 · 출처 표기(OpenStreetMap, 꼭 보여야 해요)는 그대로예요. 네이버 지도에는 걸지 않아요 */
+.map-box .leaflet-tile-pane,
+.mini-map-box .leaflet-tile-pane {
+  filter: grayscale(1) brightness(1.04) contrast(0.9);
+}
+
+/* 핀은 키보드(Tab)로도 고를 수 있어요. 아이콘 상자는 크기가 0이라 핀 틀에 포커스 테두리를 그려요 */
+.map-box .map-marker-icon:focus {
+  outline: none;
+}
+
+.map-box .map-marker-icon:focus-visible .pin-frame {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }
 
 .map-me {
@@ -1538,40 +2016,59 @@ img {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--primary);
+  background: var(--primary-fill);
   border: 3px solid #fff;
   box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.18), 0 2px 6px rgba(11, 15, 26, 0.25);
 }
 
+/* 정문 · 역 이름표: 지도 바탕에도 같은 이름(한대앞역 · 한대정문사거리)과 가게 이름이 깔려 있어서,
+   옅은 흰 알약은 그 글자들과 섞여 안 보였어요. 둘 다 진한 알약에 흰 테두리 띠 + 그림자를 둘러
+   아래 지도 글자를 덮고 위에 떠 보이게 해요. 정문 · 역 구분은 아이콘(학교 · 지하철)이 맡아요 */
 .map-gate {
   position: absolute;
   transform: translate(-50%, -50%);
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px 4px 8px;
+  height: 26px;
+  padding: 0 10px 0 7px;
   border-radius: 99px;
-  background: var(--text-1);
-  color: #fff;
-  font-size: 11px;
+  background: var(--landmark-bg);
+  color: var(--landmark-text);
+  box-shadow: 0 0 0 2px var(--landmark-ring), 0 2px 8px rgba(11, 15, 26, 0.35);
+  font-size: 12px;
   font-weight: 700;
+  line-height: 1;
   white-space: nowrap;
   pointer-events: none;
 }
 
-/* 역: 정문보다 한 단계 약하게 (흰 바탕) */
-.map-gate.is-station {
-  background: #fff;
-  color: var(--text-1);
-  border: 1px solid var(--line);
-  box-shadow: 0 1px 3px rgba(11, 15, 26, 0.12);
+.map-gate svg {
+  flex: none;
 }
 
-.map-gate.is-station img {
-  filter: invert(1); /* 흰 점 → 검은 점 */
+/* 지도보기에서는 눌러서 그 자리로 갈 수 있어요. 이름표가 낮아서(24px) 위아래로 누를 자리를 넓혀요 (44px) */
+.map-gate.is-tap {
+  pointer-events: auto;
+  cursor: pointer;
 }
 
-/* 핀: left/top이 꼬리 끝(가게 위치) */
+.map-gate.is-tap::after {
+  content: "";
+  position: absolute;
+  inset: -10px -4px;
+}
+
+.map-gate.is-tap:active {
+  transform: translate(-50%, -50%) scale(0.96);
+}
+
+.map-box .map-marker-icon:focus-visible .map-gate {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* 핀: left/top이 꼬리 끝(가게 위치). 누를 수 있는 틀은 44px 이상 */
 .pin {
   position: absolute;
   display: flex;
@@ -1599,7 +2096,7 @@ img {
   width: 54px;
   height: 54px;
   border-radius: 15px;
-  background: var(--primary);
+  background: var(--primary-fill);
 }
 
 .pin.is-on .pin-frame .thumb {
@@ -1615,11 +2112,12 @@ img {
   padding: 0 6px;
   border-radius: 10px;
   border: 2px solid var(--bg-screen);
-  background: var(--primary);
+  background: var(--primary-fill);
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   line-height: 16px;
+  font-variant-numeric: tabular-nums;
   box-sizing: border-box;
 }
 
@@ -1636,50 +2134,10 @@ img {
   border-radius: 8px;
   background: #fff;
   box-shadow: 0 2px 6px rgba(11, 15, 26, 0.14);
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.map-guide {
-  position: absolute;
-  z-index: 500;
-  top: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 6px 6px 12px;
-  border-radius: 99px;
-  background: var(--bg-screen);
-  box-shadow: 0 2px 8px rgba(11, 15, 26, 0.12);
+  color: var(--text-1); /* 다크 모드에서도 핀은 흰 틀 + 진한 글자 */
   font-size: 12px;
-  font-weight: 500;
-  color: var(--text-2);
-  white-space: nowrap;
-  transition: transform 0.1s;
-}
-
-.map-guide:active {
-  transform: translateX(-50%) scale(0.96);
-}
-
-.map-guide b {
-  color: var(--primary);
-}
-
-.map-guide-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: 4px;
-  padding: 2px 8px 2px 6px;
-  border-radius: 99px;
-  background: var(--bg-sub);
-  font-size: 11px;
   font-weight: 700;
-  color: var(--text-2);
+  white-space: nowrap;
 }
 
 /* 묶음 핀: 뒤에 카드가 두 장 더 쌓인 모양 → 숫자를 읽기 전에도 '여러 곳'이 보여요 */
@@ -1700,19 +2158,92 @@ img {
   left: 46px;
 }
 
-/* 검색 결과 바로가기 */
-.map-results {
+/* ---------- 지도 위에 뜬 얇은 머리 (TopUI variant="map") ----------
+   위 끝에 붙은 흰 판 + 아래 모서리만 둥글게: 아래에서 올라오는 시트와 짝을 이루고,
+   노치 · 상태 표시줄 뒤까지 흰색으로 덮어요 */
+.map-top {
   position: absolute;
-  z-index: 700;
+  z-index: 600;
   top: 0;
-  left: 12px;
-  right: 12px;
-  max-height: 60%;
+  left: 0;
+  right: 0;
+  pointer-events: none; /* 검색 결과 옆 빈자리로는 지도를 만질 수 있게 */
+}
+
+.map-top > * {
+  pointer-events: auto;
+}
+
+.top-ui.is-map {
+  position: relative;
+  gap: 10px;
+  /* 로고가 목록 탭 로고와 같은 자리(왼쪽 20px · 같은 높이)에 오게: 탭을 오가도 머리가 흔들리지 않아요 */
+  padding: calc(11px + env(safe-area-inset-top)) 20px 10px;
+  border-radius: 0 0 20px 20px;
+  box-shadow: 0 6px 18px rgba(11, 15, 26, 0.08), 0 1px 0 rgba(11, 15, 26, 0.04);
+}
+
+.top-ui.is-map .logo-row {
+  gap: 10px;
+}
+
+.top-ui.is-map .logo {
+  flex-shrink: 0;
+}
+
+.top-ui.is-map .search {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+}
+
+/* 조건 알약 + 업종 칩 한 줄: 넘치면 옆으로 넘겨요 (화면 끝까지 스크롤되게 좌우 여백을 상자 안으로) */
+.map-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* 위아래 5px: 알약 · 칩의 44px 누르는 자리(::after)가 잘리지 않게 (보이는 높이는 34px · 머리 높이는 그대로) */
+  margin: -5px -20px;
+  padding: 5px 32px 5px 20px; /* 끝까지 넘기면 마지막 칩이 흐린 자리 밖에 와요 */
+  overflow-x: auto;
+  overflow-y: hidden; /* 세로로 끌어도 칩이 위로 밀려 잘리지 않게 */
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  /* 오른쪽 끝을 흐리게: 칩이 더 있으니 옆으로 넘길 수 있다는 표시 (장식이 아니라 단서) */
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
+}
+
+.map-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.top-ui.is-map .cond-pill {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.top-ui.is-map .chips {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+.map-filters-sep {
+  flex-shrink: 0;
+  width: 1px;
+  height: 20px;
+  background: var(--line);
+}
+
+/* 검색 결과 바로가기: 입력하는 동안 뜬 머리 바로 아래에 */
+.map-results {
+  margin: 8px 12px 0;
+  max-height: 52vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
-  margin: 0;
   padding: 6px 0;
-  border-radius: 0 0 16px 16px;
+  border-radius: 16px;
   background: var(--bg-screen);
   box-shadow: 0 10px 28px rgba(11, 15, 26, 0.18);
   transform-origin: top center;
@@ -1724,6 +2255,7 @@ img {
   align-items: center;
   gap: 12px;
   width: 100%;
+  min-height: 56px;
   padding: 8px 16px;
   text-align: left;
   transition: background-color 0.15s;
@@ -1760,31 +2292,270 @@ img {
   text-overflow: ellipsis;
 }
 
+.map-results .meta {
+  font-variant-numeric: tabular-nums;
+}
+
 .map-results .more {
   padding: 8px 16px 4px;
   font-size: 12px;
   color: var(--text-3);
 }
 
-.map-empty.is-action {
-  pointer-events: auto;
+/* ---------- 엄지가 닿는 아래: 버튼 줄 + 고른 가게 카드 ---------- */
+.map-bottom {
+  position: absolute;
+  z-index: 500;
+  left: 0;
+  right: 0;
+  bottom: 18px; /* 맨 아래 지도 출처 표기(OpenStreetMap · 네이버)가 가려지지 않게 */
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 10px;
-  text-align: center;
+  pointer-events: none; /* 버튼 사이 빈자리로는 지도를 끌 수 있게 */
 }
 
-.map-empty.is-action button {
-  padding: 7px 14px;
+/* 네이버 지도는 왼쪽 아래에 로고 · 저작권 표기가 있어서 (이용 약관상 가리면 안 돼요) 버튼 줄을 조금 더 올려요 */
+.map-view.is-naver .map-bottom {
+  bottom: 30px;
+}
+
+/* 지도 바탕(타일)을 못 받을 때 버튼 줄 위의 짧은 안내 (오프라인 · 지도 서버 오류). 지도 조작을 막지 않아요.
+   왼쪽에 붙여요. 마우스(PC)에서는 버튼 줄 위 오른쪽에 확대 · 축소 버튼이 떠서 그만큼 비워 둬요 (아래 hover 미디어 쿼리) */
+.map-note {
+  align-self: flex-start;
+  margin-left: 16px;
+  max-width: calc(100% - 32px);
+  padding: 8px 14px;
   border-radius: 99px;
-  background: var(--primary-soft);
-  color: var(--primary);
+  background: rgba(20, 23, 31, 0.86);
+  color: #fff;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 500;
+  line-height: 1.4;
+  pointer-events: none;
 }
 
-/* 이 근처 목록 시트 (지도 위) */
+.map-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.map-bar > * {
+  pointer-events: auto;
+}
+
+/* 목록 열기: 결과 수(파랑 숫자)가 같이 보여요 */
+.map-list-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 16px 0 14px;
+  border-radius: 22px;
+  background: var(--bg-screen);
+  box-shadow: 0 3px 10px rgba(11, 15, 26, 0.16);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-1);
+  white-space: nowrap;
+}
+
+.map-list-btn b {
+  color: var(--primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-ctrls {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.map-ctrl {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background: var(--bg-screen);
+  box-shadow: 0 3px 10px rgba(11, 15, 26, 0.16);
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+}
+
+/* 내 위치 버튼: 위치를 알면 파랑 테두리 */
+.map-locate.is-known {
+  box-shadow: 0 0 0 2px var(--primary), 0 3px 10px rgba(11, 15, 26, 0.16);
+}
+
+/* 확대 · 축소: 마우스(PC)에서만. 손가락은 두 손가락으로 해요 */
+.map-zoom {
+  display: none;
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  flex-direction: column;
+  width: 44px;
+  border-radius: 22px;
+  background: var(--bg-screen);
+  box-shadow: 0 3px 10px rgba(11, 15, 26, 0.16);
+  overflow: hidden;
+}
+
+.map-zoom button {
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+}
+
+.map-zoom button + button {
+  border-top: 1px solid var(--line);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .map-zoom {
+    display: flex;
+  }
+
+  .map-note {
+    max-width: calc(100% - 16px - 76px);
+  }
+
+  .map-zoom button:hover,
+  .map-ctrl:hover,
+  .map-list-btn:hover {
+    background: var(--bg-sub);
+  }
+}
+
+/* 묶음 카드 아래 점: 지금 몇 번째 카드인지. 지도 위에 떠서 작은 알약 바탕을 깔아요 */
+.map-cards-dots {
+  align-self: center;
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 5px 7px;
+  border-radius: 8px;
+  background: var(--bg-screen);
+  box-shadow: 0 2px 8px rgba(11, 15, 26, 0.12);
+}
+
+.map-cards-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--edge);
+  transition: width 0.18s var(--ease-out), background-color 0.18s;
+}
+
+.map-cards-dots i.is-on {
+  width: 12px;
+  background: var(--primary-fill);
+}
+
+.map-cards-wrap {
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  animation: m-sheet 0.24s var(--ease-out) both;
+}
+
+.map-cards-wrap > * {
+  pointer-events: auto;
+}
+
+.map-cards {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  padding: 0 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  touch-action: pan-x;
+  scrollbar-width: none;
+}
+
+.map-cards::-webkit-scrollbar {
+  height: 0;
+}
+
+/* PC 마우스: 여러 장이면 잡아서 끌 수 있다는 손 모양, 끄는 동안은 스냅 끄고 글자 선택 막기 */
+@media (hover: hover) and (pointer: fine) {
+  .map-cards:has(.map-card + .map-card) {
+    cursor: grab;
+  }
+}
+
+.map-cards.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+.map-cards.is-dragging .store-row,
+.map-cards.is-dragging .map-card-acts {
+  pointer-events: none;
+}
+
+.map-card {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--bg-screen);
+  box-shadow: 0 6px 20px rgba(11, 15, 26, 0.16);
+}
+
+.map-cards .map-card:not(:only-child) {
+  flex-basis: calc(100% - 24px);
+}
+
+.map-card .store-row {
+  background: var(--bg-screen);
+  min-height: 0;
+  padding-bottom: 8px;
+}
+
+/* 카드 아래 행동: 길찾기(네이버 지도 · 새 창)와 상세 보기. 앱 안에서 이어지는 '상세 보기'가 주 행동이라 파랑 */
+.map-card-acts {
+  display: flex;
+  gap: 8px;
+  padding: 0 16px 14px 20px;
+}
+
+.map-act {
+  flex: 1;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 12px;
+  background: var(--bg-sub);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-1);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.map-act:not(.is-main) {
+  flex: 0 0 auto;
+  padding: 0 16px 0 12px;
+}
+
+.map-act.is-main {
+  background: var(--primary-fill);
+  color: #fff;
+}
+
+/* 제휴 가게 목록 시트 (지도 위) · 손잡이 · 제목을 끌어 내려 닫기 (useSheetDrag) */
 .map-sheet-layer {
   position: absolute;
   inset: 0;
@@ -1824,16 +2595,26 @@ img {
   animation: m-sheet-down 0.18s ease-in forwards;
 }
 
+.map-sheet-top {
+  flex-shrink: 0;
+  padding-bottom: 8px;
+  cursor: grab;
+}
+
+.map-sheet-top:active {
+  cursor: grabbing;
+}
+
 .map-sheet-grip {
   display: grid;
   place-items: center;
-  height: 22px;
-  flex-shrink: 0;
+  width: 100%;
+  height: 44px; /* 누르는 자리 44px (보이는 손잡이는 가운데 작은 막대) */
+  cursor: inherit;
 }
 
 .map-sheet-head {
-  flex-shrink: 0;
-  padding: 0 20px 8px;
+  padding: 0 20px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1847,6 +2628,7 @@ img {
 .map-sheet-head h2 em {
   font-style: normal;
   color: var(--primary);
+  font-variant-numeric: tabular-nums;
 }
 
 .map-sheet-head .sort-basis {
@@ -1859,172 +2641,92 @@ img {
   padding-bottom: 12px;
 }
 
-/* 내 위치 버튼: 위치를 알면 파랑 테두리 */
-.map-locate.is-known {
-  box-shadow: 0 0 0 2px var(--primary), 0 3px 10px rgba(11, 15, 26, 0.16);
-}
-
-.map-locate {
-  position: absolute;
-  z-index: 500;
-  right: 16px;
-  width: 44px;
-  height: 44px;
-  border-radius: 22px;
-  background: var(--bg-screen);
-  box-shadow: 0 3px 10px rgba(11, 15, 26, 0.16);
-  display: grid;
-  place-items: center;
-}
-
-.map-cards-wrap {
-  position: absolute;
-  z-index: 500;
-  left: 0;
-  right: 0;
-  bottom: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  pointer-events: none; /* 알약 옆 빈자리로는 지도를 끌 수 있게 */
-  animation: m-sheet 0.24s var(--ease-out) both;
-}
-
-.map-cards-wrap > * {
-  pointer-events: auto;
-}
-
-.map-cards-head {
-  align-self: flex-start;
-  margin-left: 16px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 5px 10px;
-  border-radius: 99px;
-  background: var(--bg-screen);
-  box-shadow: 0 2px 8px rgba(11, 15, 26, 0.12);
-  font-size: 12px;
-  color: var(--text-2);
-}
-
-.map-cards-head b {
-  color: var(--primary);
-}
-
-.map-cards-dots {
-  display: inline-flex;
-  gap: 3px;
-  margin-left: 4px;
-}
-
-.map-cards-dots i {
-  width: 5px;
-  height: 5px;
-  border-radius: 3px;
-  background: #d5d9e0;
-  transition: width 0.18s var(--ease-out), background-color 0.18s;
-}
-
-.map-cards-dots i.is-on {
-  width: 12px;
-  background: var(--primary);
-}
-
-.map-cards {
-  position: relative;
-  display: flex;
-  gap: 8px;
-  padding: 0 16px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  touch-action: pan-x;
-}
-
-.map-cards::-webkit-scrollbar {
-  height: 0;
-}
-
-/* PC 마우스: 여러 장이면 잡아서 끌 수 있다는 손 모양, 끄는 동안은 스냅 끄고 글자 선택 막기 */
-@media (hover: hover) and (pointer: fine) {
-  .map-cards:has(.map-card + .map-card) {
-    cursor: grab;
-  }
-}
-
-.map-cards.is-dragging {
-  cursor: grabbing;
-  scroll-snap-type: none;
-  user-select: none;
-}
-
-.map-cards.is-dragging .store-row {
-  pointer-events: none;
-}
-
-.map-card {
-  flex: 0 0 100%;
-  scroll-snap-align: center;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 6px 20px rgba(11, 15, 26, 0.16);
-}
-
-.map-cards .map-card:only-child {
-  flex-basis: 100%;
-}
-
-.map-cards .map-card:not(:only-child) {
-  flex-basis: calc(100% - 24px);
-}
-
-.map-card .store-row {
-  background: var(--bg-screen);
-}
-
+/* 비어 있음 · 지도 실패: 지도 한가운데 작은 안내 (실패면 '다시 시도') */
 .map-empty {
   position: absolute;
   z-index: 500;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  padding: 10px 16px;
-  border-radius: 12px;
+  width: max-content;
+  max-width: calc(100% - 48px);
+  padding: 14px 18px;
+  border-radius: 14px;
   background: var(--bg-screen);
   box-shadow: 0 2px 8px rgba(11, 15, 26, 0.12);
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--text-2);
+  text-align: center;
   pointer-events: none;
+}
+
+.map-empty.is-action {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.map-empty.is-action button {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 99px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 /* =========================================================
    제보 시트 · 상세 위치 미리보기 · 제보 카드
    ========================================================= */
+/* 제보 시트: 위(손잡이 · 제목)는 잡고 끌어 내리는 곳, 아래 내용만 스크롤돼요 (useSheetDrag) */
 .sheet {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 31;
-  max-height: 92%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  max-height: calc(100% - 24px - env(safe-area-inset-top));
   background: var(--bg-screen);
   border-radius: 24px 24px 0 0;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 -8px 32px rgba(10, 15, 31, 0.18);
+}
+
+.sheet-top {
+  flex-shrink: 0;
+  padding: 8px 20px 4px;
+  cursor: grab;
+}
+
+.sheet-top:active {
+  cursor: grabbing;
+}
+
+.sheet-top .sheet-grip {
+  margin: 0 auto 12px;
+}
+
+.sheet-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 8px 20px max(20px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 16px;
-  box-shadow: 0 -8px 32px rgba(10, 15, 31, 0.18);
 }
 
 .sheet-grip {
-  align-self: center;
+  display: block;
   width: 36px;
   height: 4px;
   border-radius: 2px;
-  background: #d5d9e0;
-  margin-bottom: 4px;
+  background: var(--edge);
 }
 
 .reason-grid {
@@ -2077,7 +2779,7 @@ img {
 
 .text-field em {
   font-style: normal;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--primary);
 }
 
@@ -2096,7 +2798,7 @@ img {
   background: var(--bg-sub);
   padding: 12px 14px;
   font: inherit;
-  font-size: 15px;
+  font-size: 16px; /* 16px보다 작으면 iPhone이 입력할 때 화면을 확대해요 */
   color: var(--text-1);
   resize: none;
   transition: background-color 0.15s, box-shadow 0.15s;
@@ -2114,7 +2816,7 @@ img {
   height: 168px;
   border-radius: 16px;
   overflow: hidden;
-  background: #eef0f3;
+  background: var(--bg-map);
   isolation: isolate;
 }
 
@@ -2203,13 +2905,14 @@ img {
 
 .report-card button {
   flex-shrink: 0;
-  padding: 9px 12px;
+  min-height: 44px;
+  padding: 0 14px;
   border-radius: 10px;
   background: var(--bg-screen);
   font-size: 13px;
   font-weight: 700;
   color: var(--primary);
-  box-shadow: 0 1px 3px rgba(20, 26, 51, 0.1);
+  box-shadow: inset 0 0 0 1px var(--line);
   transition: transform 0.1s;
 }
 
@@ -2218,7 +2921,7 @@ img {
 }
 
 /* =========================================================
-   한 단계 안 화면 (최근 본 가게 · 이용 안내)
+   한 단계 안 화면 (최근 본 가게 · 이용 안내 · 내 제보 내역 · 개인정보 처리방침 · 오픈소스 라이선스)
    ========================================================= */
 .subpage {
   position: absolute;
@@ -2226,7 +2929,13 @@ img {
   z-index: 18; /* 상세(20) · 상세 뒤 어둡게(19)보다 아래: 이 위에서 상세를 열 수 있어요 */
   background: var(--bg-screen);
   overflow-y: auto;
+  overscroll-behavior: contain;
   animation: m-push 0.26s var(--ease-out) both;
+}
+
+/* 제보 시트에서 연 개인정보 처리방침: 시트(31) 위, 토스트(40) 아래. 뒤로 가면 쓰던 시트가 그대로 있어요 */
+.subpage.is-top {
+  z-index: 35;
 }
 
 .subpage::-webkit-scrollbar {
@@ -2238,12 +2947,13 @@ img {
   animation: m-push-out 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
+/* 노치 · 상태 표시줄(safe-area) 아래에서 시작해요 */
 .subpage-bar {
   position: sticky;
   top: 0;
   z-index: 3;
-  height: 56px;
-  padding: 0 16px;
+  height: calc(56px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 16px 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2253,11 +2963,27 @@ img {
 
 .subpage-bar h1 {
   flex: 1;
+  min-width: 0;
   font-size: 17px;
   font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 열릴 때 제목으로 포커스를 옮겨요(화면 읽기용). 눈에 보이는 테두리는 필요 없어요 */
+.subpage-bar h1:focus {
+  outline: none;
+}
+
+.subpage-bar-end {
+  width: 28px;
+  flex-shrink: 0;
 }
 
 .text-btn {
+  flex-shrink: 0;
+  min-height: 44px;
   padding: 6px 4px;
   font-size: 14px;
   font-weight: 500;
@@ -2267,11 +2993,20 @@ img {
 .subpage-desc {
   padding: 14px 20px 6px;
   font-size: 12px;
+  line-height: 1.5;
   color: var(--text-3);
 }
 
+.subpage-foot {
+  padding: 20px 20px calc(28px + env(safe-area-inset-bottom));
+}
+
+.subpage-foot .btn-line {
+  width: 100%;
+}
+
 .guide {
-  padding: 8px 20px 40px;
+  padding: 8px 20px calc(40px + env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -2307,10 +3042,40 @@ img {
   color: var(--text-1);
 }
 
+/* 글 사이에 들어가는 링크 모양 버튼 (개인정보 처리방침 · 제보하기) */
+.inline-link {
+  display: inline;
+  padding: 0;
+  font: inherit;
+  font-weight: 500;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .group-note {
   padding: 0 20px 4px;
   font-size: 12px;
+  line-height: 1.5;
   color: var(--text-3);
+}
+
+/* 마이 페이지 '화면 모드': 기기 설정 · 밝게 · 어둡게 */
+.set-theme {
+  padding: 4px 16px 14px 20px;
+}
+
+.set-theme .segment button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+/* 고른 칸의 아이콘은 파랑으로: 지금 어떤 모드인지 한눈에 */
+.set-theme .segment button.is-on svg {
+  color: var(--primary);
 }
 
 .set-row.is-static {
@@ -2321,17 +3086,313 @@ img {
   background-color: transparent;
 }
 
+/* ---------- 내 제보 내역 ---------- */
+.resend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 16px 4px;
+  padding: 14px 14px 14px 16px;
+  border-radius: 14px;
+  background: var(--bg-sub);
+}
+
+.resend p {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.resend b {
+  font-size: 14px;
+}
+
+.resend small {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+
+.resend button {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--bg-screen);
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(20, 26, 51, 0.1);
+  transition: transform 0.1s;
+}
+
+.resend button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.resend button:disabled {
+  color: var(--text-3);
+}
+
+.report-list {
+  list-style: none;
+}
+
+.report-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ri-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ri-main b {
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ri-main span {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.ri-side {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.ri-side time {
+  font-size: 12px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 상태: 보냄은 꽉 찬 점, 보관 중은 빈 점 (색은 정보 = 회색) */
+.ri-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.ri-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: currentColor;
+}
+
+.ri-status.is-queued::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.ri-status.is-failed {
+  color: var(--danger);
+}
+
+/* ---------- 개인정보 처리방침 · 오픈소스 라이선스 ----------
+   법률 문서라도 쉬운 말로: 맨 위 '한눈에 보기' → 절마다 접어 두고 필요한 것만 펼쳐 읽어요 */
+.legal {
+  padding: 0 20px calc(40px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.legal-date {
+  padding-top: 14px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.legal-brief {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--bg-sub);
+}
+
+.legal-brief h2 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.legal-brief ul {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.legal-brief li {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.legal-intro {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.legal-sec {
+  border-bottom: 1px solid var(--line);
+}
+
+.legal-intro + .legal-sec {
+  border-top: 1px solid var(--line);
+}
+
+.legal-sec summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 12px 0;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.legal-sec summary::-webkit-details-marker {
+  display: none;
+}
+
+.legal-sec summary span {
+  flex: 1;
+}
+
+.legal-sec summary img {
+  flex-shrink: 0;
+  transition: transform 0.18s var(--ease-out);
+}
+
+.legal-sec[open] summary img {
+  transform: rotate(180deg);
+}
+
+.legal-sec summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.legal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 18px;
+}
+
+.legal-body p,
+.legal-body li,
+.legal-body dd {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-2);
+}
+
+.legal-body ul {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.legal-body b {
+  margin-right: 4px;
+  color: var(--text-1);
+}
+
+.legal-dl dt {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+.legal-dl dd {
+  margin: 2px 0 12px;
+}
+
+.legal-dl dd:last-child {
+  margin-bottom: 0;
+}
+
+.ext-link {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+
+.oss-list {
+  list-style: none;
+}
+
+.oss-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 16px 20px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.oss-list b {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.oss-license {
+  font-size: 13px;
+  color: var(--text-1);
+}
+
+.oss-list small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.oss-list .ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
 .quick button.is-off {
   color: var(--text-3);
 }
 
 .quick button.is-off img {
   opacity: 0.45;
-}
-
-.data-date {
-  margin-left: auto;
-  color: var(--text-3);
 }
 
 /* =========================================================
@@ -2376,23 +3437,37 @@ img {
 /* M6. 목록 재정렬 (FLIP): 줄이 예전 자리에서 새 자리로 미끄러져 가요. 움직임은 src/lib/motion.js의 useFlip이 맡아요.
    줄 배경 줄무늬는 자리에 따라 정해지므로 움직이는 동안에도 바로 새 자리 색을 써요. */
 
-/* M7. 지도: 고른 핀은 커지며 강조, 카드는 아래에서 올라옴, 정문 버튼은 부드럽게 이동 */
-.pin-frame {
-  transition: width 0.18s var(--ease-out), height 0.18s var(--ease-out), background-color 0.18s;
-}
-
-.pin-frame .thumb {
-  transition: width 0.18s var(--ease-out), height 0.18s var(--ease-out);
+/* M7. 지도: 고른 핀은 꼬리 끝을 축으로 톡 커지며 강조, 카드는 아래에서 올라오고 버튼 줄은 카드 위로 미끄러져요
+   (버튼 줄 FLIP은 MapScreen). 핀 모양은 바뀔 때 새로 그려지므로 크기는 transform(scale)으로만 움직여요 */
+.pin.is-on {
+  transform-origin: 0 0; /* .pin의 (0,0)이 꼬리 끝 = 가게 위치 */
+  animation: m-pin-pick 0.24s var(--ease-pop);
 }
 
 .pin-name {
   animation: m-fade 0.18s ease-out both;
 }
 
+.map-ctrl,
+.map-list-btn,
+.map-zoom button,
+.map-act {
+  transition: transform 0.1s, background-color 0.15s;
+}
 
+.map-ctrl:active,
+.map-list-btn:active,
+.map-zoom button:active {
+  transform: scale(0.92);
+}
 
-.map-locate {
-  transition: bottom 0.24s var(--ease-out), transform 0.1s;
+.map-act:active {
+  transform: scale(0.97);
+}
+
+@keyframes m-pin-pick {
+  from { scale: 0.82; }
+  to { scale: 1; }
 }
 
 /* M3 퇴장 · 깊이: 상세가 들어오는 동안 뒤 화면이 살짝 어두워져 '위에 쌓인 층'임을 보여 주고,
@@ -2468,7 +3543,7 @@ img {
   height: 3px;
   margin: 0 auto;
   border-radius: 0 0 3px 3px;
-  background: var(--primary);
+  background: var(--primary-fill);
 }
 
 .tab.is-on img {
@@ -2481,9 +3556,10 @@ img {
   position: sticky;
   top: 0;
   z-index: 3;
-  height: 64px;
-  margin-bottom: -64px;
-  padding: 0 16px;
+  /* 노치 · 상태 표시줄 아래에 버튼이 오게 (사진은 그 뒤까지 꽉 차요) */
+  height: calc(64px + env(safe-area-inset-top));
+  margin-bottom: calc(-64px - env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 16px 0;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -2491,7 +3567,8 @@ img {
 }
 
 .detail-bar .float-btn {
-  position: static;
+  position: relative; /* 누르는 영역(::after 44px)의 기준 */
+  top: auto;
   flex-shrink: 0;
   transition: transform 0.1s, box-shadow 0.18s, background-color 0.18s;
 }
@@ -2694,6 +3771,17 @@ img {
   to { opacity: 0; transform: translateY(10px); }
 }
 
+/* 지도 카드가 떠 있을 때 위쪽 토스트: 위에서 내려오고 위로 사라져요 (M5) */
+@keyframes m-toast-down {
+  from { opacity: 0; transform: translateY(-16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes m-toast-up-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-10px); }
+}
+
 @keyframes m-through {
   from { opacity: 0; transform: scale(0.985); }
   to { opacity: 1; transform: none; }
@@ -2755,6 +3843,7 @@ mark.hl {
 
 /* =========================================================
    PC 시연 패널 (앱 화면 바깥 오른쪽 · 넓은 화면에서만)
+   앱 안에서 할 수 없는 가상 내 위치만 있어요. 앱보다 눈에 띄지 않게 작고 조용하게.
    ========================================================= */
 .demo,
 .demo-fab {
@@ -2764,19 +3853,19 @@ mark.hl {
 @media (min-width: 980px) {
   .demo {
     position: fixed;
-    top: 50%;
-    left: calc(50% + var(--app-w) / 2 + 28px);
-    transform: translateY(-50%);
-    width: 264px;
-    max-height: calc(100% - 32px);
+    /* 위에 붙여요: 가운데 맞춤이면 '가상 내 위치'를 켤 때 안내 글 줄 수가 바뀌어 방금 누른 스위치까지 패널이 통째로 움직여요 */
+    top: 24px;
+    left: calc(50% + var(--app-w) / 2 + 24px);
+    width: 232px;
+    max-height: calc(100% - 48px);
     overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 14px;
-    padding: 16px;
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: 0 0 0 1px var(--line), 0 12px 32px rgba(20, 26, 51, 0.1);
+    padding: 14px 16px 16px;
+    border-radius: 16px;
+    background: var(--bg-screen);
+    box-shadow: 0 0 0 1px var(--line), 0 8px 24px rgba(20, 26, 51, 0.08);
     font-size: 13px;
     z-index: 100;
   }
@@ -2785,11 +3874,12 @@ mark.hl {
     display: block;
     position: fixed;
     top: 24px;
-    left: calc(50% + var(--app-w) / 2 + 28px);
+    left: calc(50% + var(--app-w) / 2 + 24px);
     padding: 8px 14px;
     border-radius: 99px;
-    background: var(--text-1);
-    color: #fff;
+    background: var(--bg-screen);
+    box-shadow: 0 0 0 1px var(--line), 0 4px 12px rgba(20, 26, 51, 0.08);
+    color: var(--text-2);
     font-size: 13px;
     font-weight: 700;
   }
@@ -2797,18 +3887,27 @@ mark.hl {
 
 .demo-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 6px;
 }
 
 .demo-head b {
-  font-size: 15px;
+  font-size: 14px;
 }
 
 .demo-head small {
   flex: 1;
   color: var(--text-3);
   font-size: 11px;
+}
+
+.demo-head button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -6px;
+  border-radius: 14px;
 }
 
 .demo section {
@@ -2821,9 +3920,9 @@ mark.hl {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  color: var(--text-3);
+  color: var(--text-1);
 }
 
 .demo button {
@@ -2840,41 +3939,12 @@ mark.hl {
   gap: 6px;
 }
 
-.demo-grid.three {
-  grid-template-columns: 1fr 1fr 1fr;
-}
-
 .demo-grid button,
-.demo-row button,
 .demo-wide {
   padding: 8px 6px;
   border-radius: 10px;
   background: var(--bg-sub);
   font-weight: 500;
-}
-
-.demo-grid button.is-on {
-  background: var(--primary);
-  color: #fff;
-  font-weight: 700;
-}
-
-.demo-row {
-  display: flex;
-  gap: 6px;
-}
-
-.demo-row > * {
-  flex: 1;
-  min-width: 0;
-}
-
-.demo-row select {
-  padding: 8px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  font: inherit;
-  background: #fff;
 }
 
 .demo-switch {
@@ -2883,18 +3953,18 @@ mark.hl {
   background: var(--bg-sub);
   font-size: 11px;
   font-weight: 700;
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .demo-switch.is-on {
-  background: var(--primary);
+  background: var(--primary-fill);
   color: #fff;
 }
 
 .demo-pad {
   display: grid;
-  grid-template-columns: repeat(3, 44px);
-  grid-template-rows: repeat(3, 44px);
+  grid-template-columns: repeat(3, 40px);
+  grid-template-rows: repeat(3, 40px);
   gap: 4px;
   justify-content: center;
 }
@@ -2902,13 +3972,13 @@ mark.hl {
 .demo-pad button {
   border-radius: 12px;
   background: var(--bg-sub);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
 }
 
 .demo-pad .up { grid-area: 1 / 2; }
 .demo-pad .left { grid-area: 2 / 1; }
-.demo-pad .mid { grid-area: 2 / 2; display: grid; place-items: center; font-size: 11px; color: var(--text-3); }
+.demo-pad .mid { grid-area: 2 / 2; display: grid; place-items: center; font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .demo-pad .right { grid-area: 2 / 3; }
 .demo-pad .down { grid-area: 3 / 2; }
 
@@ -2916,17 +3986,77 @@ mark.hl {
   font-size: 11px;
   line-height: 1.5;
   color: var(--text-3);
+  font-variant-numeric: tabular-nums;
 }
 
 .demo-wide {
   width: 100%;
+  color: var(--primary);
+  font-weight: 700;
 }
 
 .demo-wide:disabled {
-  opacity: 0.5;
+  color: var(--text-3);
+  font-weight: 500;
   cursor: not-allowed;
 }
 
-.demo-wide.danger {
-  color: #d93a3a;
+/* =========================================================
+   다크 모드에서만 따로 고치는 곳 (색 변수만으로는 안 되는 것)
+   ========================================================= */
+:root[data-theme="dark"] .btn-primary:disabled {
+  background: #26324a;
+  color: var(--text-3);
+}
+
+:root[data-theme="dark"] .coupon.is-off .coupon-stub {
+  background: #2a2d35;
+}
+
+:root[data-theme="dark"] .coupon.is-off .coupon-body {
+  background: #191b20;
+}
+
+/* 토스트 · 지도 안내: 어두운 바탕 위에서도 떠 보이게 한 단계 밝은 면 */
+:root[data-theme="dark"] .toast,
+:root[data-theme="dark"] .map-note {
+  background: rgba(52, 56, 66, 0.94);
+}
+
+/* 지도 바탕(OpenStreetMap): 색을 빼고 밝기를 뒤집어 어두운 지도로. 핀 · 이름표 · 출처 표기는 타일 칸 밖이라 그대로예요.
+   네이버 지도는 SDK가 그리는 바탕이라 손대지 않아요 (밝은 지도 그대로) */
+:root[data-theme="dark"] .map-box .leaflet-tile-pane,
+:root[data-theme="dark"] .mini-map-box .leaflet-tile-pane {
+  filter: grayscale(1) invert(1) brightness(0.9) contrast(0.82);
+}
+
+:root[data-theme="dark"] .map-box .leaflet-control-attribution,
+:root[data-theme="dark"] .mini-map-box .leaflet-control-attribution {
+  background: rgba(21, 23, 28, 0.75);
+  color: var(--text-2);
+}
+
+:root[data-theme="dark"] .leaflet-control-attribution a {
+  color: var(--primary);
+}
+
+/* 아이콘은 색이 박힌 SVG 그림이에요. 검정 · 진회색 선 아이콘만 밝은 회색으로 바꿔요
+   (파랑 · 회색 · 업종 색 · 노랑 아이콘은 어두운 바탕에서도 3:1 이상이라 그대로) */
+:root[data-theme="dark"] .ic-chevron-down,
+:root[data-theme="dark"] .ic-chevron-left,
+:root[data-theme="dark"] .ic-map-pin-20,
+:root[data-theme="dark"] .ic-phone,
+:root[data-theme="dark"] .ic-share {
+  filter: brightness(0) invert(0.93);
+}
+
+:root[data-theme="dark"] .ic-arrow-up-down,
+:root[data-theme="dark"] .ic-minus,
+:root[data-theme="dark"] .ic-x {
+  filter: brightness(0) invert(0.68);
+}
+
+/* 빈 라디오(흰 원 + 옅은 테두리) → 어두운 원 + 보이는 테두리 */
+:root[data-theme="dark"] .ic-radio-off {
+  filter: invert(0.92) brightness(1.6);
 }
