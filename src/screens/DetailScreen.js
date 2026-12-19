@@ -196,10 +196,6 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
             <Icon name="map-pin-20" size={20} />
             길찾기
           </a>
-          <button onClick={onReport}>
-            <Icon name="info" size={20} />
-            제보
-          </button>
         </div>
 
         <section className="benefits">
