@@ -57,7 +57,7 @@ const LANDMARK_GLYPHS = {
 
 function landmarkIcon(kind) {
   const paths = LANDMARK_GLYPHS[kind].map((d) => `<path d="${d}"/>`).join("");
-  return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+  return `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 }
 
 /** 주요 위치를 지도 표시(setMarkers) 형식으로.
