@@ -29,7 +29,11 @@ function useTheme() {
     const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
     const apply = () => {
       const dark = theme === "dark" || (theme !== "light" && !!mq && mq.matches);
-      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      const next = dark ? "dark" : "light";
+      const changed = document.documentElement.getAttribute("data-theme") !== next;
+      document.documentElement.setAttribute("data-theme", next);
+      // 네이버 지도는 스타일을 지도를 만들 때 정해서, 바뀌면 지도 화면에 알려 새로 만들게 해요 (src/lib/maps.js useMapTheme)
+      if (changed) window.dispatchEvent(new Event("jehyu:theme"));
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute("content", dark ? "#15171c" : "#ffffff");
     };

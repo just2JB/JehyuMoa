@@ -24,6 +24,29 @@
    opts.interactive === false 이면 끌기 · 확대를 모두 막아요 (상세의 위치 미리보기처럼 스크롤 안에 있는 작은 지도)
    움직임 줄이기를 켠 사용자에게는 날아가지 않고 바로 옮겨요 (docs/motion.md 원칙 6) */
 
+/* 네이버 지도 스타일 (NAVER Cloud 스타일 에디터에서 발행한 My Style ID).
+   화면 모드(<html data-theme>)에 맞춰 밝은 · 어두운 지도를 골라요. 스타일을 쓰려면 벡터 지도(GL)로 그려야 해요:
+   SDK 주소에 submodules=gl, 지도 옵션에 gl: true + customStyleId (navermaps.github.io/maps.js.en/docs/tutorial-2-Style-Editor.html).
+   만든 뒤 스타일을 바꾸는 방법은 문서에 없어서, 화면 모드가 바뀌면 지도를 새로 만들어요 (useMapTheme) */
+const NAVER_STYLES = {
+  light: "ff796878-96be-4059-921c-ff6fc18a86bc",
+  dark: "9cbaf6d5-d757-4cd7-a7ca-9217669c2b56",
+};
+
+/** 지금 화면에 쓰는 색: "light" | "dark" (src/lib/storage.js useTheme · index.html 머리 스크립트가 정해요) */
+const currentTheme = () => (document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+
+/** 화면 모드가 바뀌면 다시 그리게 하는 값. 지도 만들기 effect의 deps에 넣어요 (네이버 지도 스타일을 새로 고르려고) */
+function useMapTheme() {
+  const [theme, setTheme] = useState(currentTheme);
+  useEffect(() => {
+    const on = () => setTheme(currentTheme());
+    window.addEventListener("jehyu:theme", on);
+    return () => window.removeEventListener("jehyu:theme", on);
+  }, []);
+  return theme;
+}
+
 const OSM_TILES = {
   // CARTO 무료 타일은 이제 API 키가 없으면 'API KEY REQUIRED' 그림만 줘요. OSM 기본 타일은 키 없이 쓸 수 있어요
   // (출처 표기 필수 · 대량 사용 금지: https://operations.osmfoundation.org/policies/tiles/)
@@ -95,17 +118,29 @@ window.navermap_authFailure = () => {
 /* 네이버 SDK는 키가 있을 때만, 한 번만 불러와요 */
 let naverSdkPromise = null;
 function loadNaverSdk(clientId) {
-  if (window.naver && window.naver.maps && window.naver.maps.Map) return Promise.resolve(window.naver);
+  if (window.naver && window.naver.maps && window.naver.maps.Map && window.naver.maps.jsContentLoaded) return Promise.resolve(window.naver);
   if (naverSdkPromise) return naverSdkPromise;
   naverSdkPromise = new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(clientId)}`;
+    // submodules=gl: 스타일 에디터 스타일(NAVER_STYLES)을 쓰려면 벡터 지도 모듈이 필요해요
+    script.src = `https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=${encodeURIComponent(clientId)}&submodules=gl`;
     script.async = true;
     const timer = setTimeout(() => reject(new Error("네이버 SDK 시간 초과")), 8000);
     script.onload = () => {
-      clearTimeout(timer);
-      if (window.naver && window.naver.maps && window.naver.maps.Map) resolve(window.naver);
-      else reject(new Error("네이버 SDK 없음"));
+      const maps = window.naver && window.naver.maps;
+      if (!maps || !maps.Map) {
+        clearTimeout(timer);
+        reject(new Error("네이버 SDK 없음"));
+        return;
+      }
+      // 하위 모듈(gl)은 maps.js 다음에 따로 받아져요. 다 받기 전에 지도를 만들면 스타일 없는 그림 지도가 돼서
+      // SDK가 알려 주는 '하위 모듈 준비됨'(jsContentLoaded · onJSContentLoaded)까지 기다려요
+      const done = () => {
+        clearTimeout(timer);
+        resolve(window.naver);
+      };
+      if (maps.jsContentLoaded) done();
+      else maps.onJSContentLoaded = done;
     };
     script.onerror = () => {
       clearTimeout(timer);
@@ -204,11 +239,16 @@ function createNaverMap(naver, box, { center, zoom, onZoom, onClick, onFail, int
   // 네이버 지도는 받은 상자에 position: relative를 덮어써서 .map-box(absolute · inset 0)의 높이가 0이 돼요.
   // 그래서 상자 안에 꽉 찬 div를 하나 더 만들어 거기에 그려요.
   const el = document.createElement("div");
-  el.style.cssText = "width:100%;height:100%;";
+  el.style.cssText = "width:100%;height:100%;background:var(--bg-map);";
   box.appendChild(el);
   const map = new maps.Map(el, {
     center: new maps.LatLng(center.lat, center.lng),
     zoom,
+    // 화면 모드에 맞는 스타일 (벡터 지도). 브라우저 하드웨어 가속이 꺼져 있으면 SDK가 예전 그림 타일로 그려요
+    gl: true,
+    customStyleId: NAVER_STYLES[currentTheme()],
+    // 지도를 그리기 전에 보이는 바탕색. 기본값(밝은 회색) 그대로면 다크 모드에서 지도를 열 때 하얗게 번쩍여요
+    background: getComputedStyle(document.documentElement).getPropertyValue("--bg-map").trim() || "#eef0f3",
     minZoom: 7,
     maxZoom: 20,
     scaleControl: false,
