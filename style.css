@@ -220,6 +220,21 @@ img {
   }
 }
 
+/* PC 시연(넓은 화면 + 마우스): 휴대폰 화면(390 × 844) 비율 그대로, 브라우저 높이에 맞게 통째로 줄여요.
+   --app-zoom은 index.html 머리 스크립트가 정해요 (브라우저 높이 ÷ 844, 0.7~1).
+   zoom 안에서는 길이가 zoom배로 그려져서, 높이를 zoom으로 나눠야 화면 높이에 꼭 맞아요 */
+@media (min-width: 980px) and (hover: hover) and (pointer: fine) {
+  :root {
+    --app-w: 390px;
+  }
+
+  .app {
+    zoom: var(--app-zoom, 1);
+    height: calc(100vh / var(--app-zoom, 1));
+    height: calc(100dvh / var(--app-zoom, 1));
+  }
+}
+
 .screen {
   flex: 1;
   min-height: 0;
@@ -3856,7 +3871,7 @@ mark.hl {
     position: fixed;
     /* 위에 붙여요: 가운데 맞춤이면 '가상 내 위치'를 켤 때 안내 글 줄 수가 바뀌어 방금 누른 스위치까지 패널이 통째로 움직여요 */
     top: 24px;
-    left: calc(50% + var(--app-w) / 2 + 24px);
+    left: calc(50% + var(--app-w) * var(--app-zoom, 1) / 2 + 24px); /* 줄어든 앱 오른쪽 옆 */
     width: 232px;
     max-height: calc(100% - 48px);
     overflow-y: auto;
@@ -3875,7 +3890,7 @@ mark.hl {
     display: block;
     position: fixed;
     top: 24px;
-    left: calc(50% + var(--app-w) / 2 + 24px);
+    left: calc(50% + var(--app-w) * var(--app-zoom, 1) / 2 + 24px); /* 줄어든 앱 오른쪽 옆 */
     padding: 8px 14px;
     border-radius: 99px;
     background: var(--bg-screen);

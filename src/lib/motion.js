@@ -145,12 +145,15 @@ function useSheetDrag({ onClose, closeAt = SHEET_CLOSE_PX } = {}) {
   const onPointerDown = (e) => {
     dragged.current = false;
     if (e.button !== 0 || !sheetRef.current) return;
-    drag.current = { id: e.pointerId, y0: e.clientY, y: 0, lastY: e.clientY, lastT: e.timeStamp, v: 0, on: false };
+    // 시트는 앱 안 길이로 움직여요: 화면 좌표를 appZoom()으로 나눠 PC에서 줄였을 때도 손(마우스)을 그대로 따라와요
+    const y = e.clientY / appZoom();
+    drag.current = { id: e.pointerId, y0: y, y: 0, lastY: y, lastT: e.timeStamp, v: 0, on: false };
   };
   const onPointerMove = (e) => {
     const d = drag.current;
     if (!d || e.pointerId !== d.id) return;
-    const raw = e.clientY - d.y0;
+    const cy = e.clientY / appZoom();
+    const raw = cy - d.y0;
     if (!d.on) {
       if (Math.abs(raw) < SHEET_TAP_PX) return;
       d.on = true;
@@ -160,8 +163,8 @@ function useSheetDrag({ onClose, closeAt = SHEET_CLOSE_PX } = {}) {
     // 아래로는 손가락 그대로, 위로는 더 열릴 곳이 없으니 조금만(1/5) 따라와요
     d.y = raw > 0 ? raw : raw / 5;
     const dt = e.timeStamp - d.lastT;
-    if (dt > 0) d.v = 0.7 * ((e.clientY - d.lastY) / dt) + 0.3 * d.v;
-    d.lastY = e.clientY;
+    if (dt > 0) d.v = 0.7 * ((cy - d.lastY) / dt) + 0.3 * d.v;
+    d.lastY = cy;
     d.lastT = e.timeStamp;
     moveTo(d.y, 0);
   };

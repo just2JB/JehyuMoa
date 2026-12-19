@@ -235,7 +235,8 @@ function App() {
     if (btn && app) {
       const b = btn.getBoundingClientRect();
       const a = app.getBoundingClientRect();
-      setSortAnchor({ top: b.bottom - a.top + 6, right: a.right - b.right });
+      const z = appZoom(); // 화면 좌표 → 앱 안 좌표 (PC에서 줄였을 때)
+      setSortAnchor({ top: (b.bottom - a.top) / z + 6, right: (a.right - b.right) / z });
     }
     setOverlay("sort");
   };
@@ -307,7 +308,8 @@ function App() {
     if (el && app) {
       const b = el.getBoundingClientRect();
       const a = app.getBoundingClientRect();
-      setSortAnchor({ top: Math.max(8, Math.min(b.bottom - a.top + 4, a.height - 260)), right: 16 });
+      const z = appZoom();
+      setSortAnchor({ top: Math.max(8, Math.min((b.bottom - a.top) / z + 4, a.height / z - 260)), right: 16 });
     }
     setOverlay("sort");
   };
