@@ -1920,11 +1920,13 @@ img {
   background: rgba(255, 255, 255, 0.75);
 }
 
-/* 타일을 차분하게: 채도 · 대비를 낮춰 가게 사진 핀 · 파란 표시가 먼저 보이게 해요.
-   타일 칸에만 걸어서 핀 · 출처 표기(OpenStreetMap, 꼭 보여야 해요)는 그대로예요 */
+/* OpenStreetMap 타일을 무채색 밝은 회색으로: 원래 색(공원 초록 · 건물 갈색 · 도로 주황)을 반만 빼면
+   탁한 갈색이 돼서 지저분해 보였어요. 색을 다 빼고 조금 밝게 하면 길 · 건물 · 글자만 남아
+   가게 사진 핀 · 파란 표시 · 정문/역 이름표가 먼저 보여요.
+   타일 칸에만 걸어서 핀 · 출처 표기(OpenStreetMap, 꼭 보여야 해요)는 그대로예요. 네이버 지도에는 걸지 않아요 */
 .map-box .leaflet-tile-pane,
 .mini-map-box .leaflet-tile-pane {
-  filter: saturate(0.5) contrast(0.92) brightness(1.03);
+  filter: grayscale(1) brightness(1.04) contrast(0.9);
 }
 
 /* 핀은 키보드(Tab)로도 고를 수 있어요. 아이콘 상자는 크기가 0이라 핀 틀에 포커스 테두리를 그려요 */
