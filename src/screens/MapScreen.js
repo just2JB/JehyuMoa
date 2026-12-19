@@ -183,6 +183,9 @@ function MapScreen(props) {
   const [engine, setEngine] = useState(null); // "naver"면 아래 줄을 조금 더 올려 네이버 로고를 가리지 않아요
   const ready = mapGen > 0 && !!mapRef.current;
   const [forceOsm, setForceOsm] = useState(false); // 네이버 인증 실패 → OpenStreetMap으로 다시 만들기
+  // 네이버 지도는 화면 모드가 바뀌면 그 스타일로 새로 만들어요 (OpenStreetMap은 CSS로 바뀌어서 그대로 둬요)
+  const mapTheme = useMapTheme();
+  const styleKey = naverMapOn() && !forceOsm ? mapTheme : "osm";
   // 지도 바탕(타일)을 못 받는 중인지. 지도 타일은 저장해 두지 않아서 오프라인이면 핀만 회색 바탕에 떠요.
   // 아무 말이 없으면 지도가 고장 난 줄 알아서, 아래 버튼 줄 위에 짧게 알려 줘요 (가게 위치 · 목록은 그대로 써요)
   const [offline, setOffline] = useState(typeof navigator.onLine === "boolean" ? !navigator.onLine : false);
@@ -264,7 +267,7 @@ function MapScreen(props) {
       if (map) map.destroy();
       mapRef.current = null;
     };
-  }, [forceOsm, retry]);
+  }, [forceOsm, retry, styleKey]);
 
   // 인터넷이 끊기면 알리고, 돌아오면 못 받은 지도 바탕을 다시 받아요
   useEffect(() => {

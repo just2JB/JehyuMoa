@@ -2840,6 +2840,7 @@ img {
   position: absolute;
   inset: 0;
   z-index: 0;
+  background: var(--bg-map); /* 지도를 받기 전 (Leaflet 기본 회색 #ddd 대신 · 다크 모드에서 하얗게 번쩍이지 않게) */
 }
 
 .mini-map-box .map-marker-icon {
@@ -4040,7 +4041,7 @@ mark.hl {
 }
 
 /* 지도 바탕(OpenStreetMap): 색을 빼고 밝기를 뒤집어 어두운 지도로. 핀 · 이름표 · 출처 표기는 타일 칸 밖이라 그대로예요.
-   네이버 지도는 SDK가 그리는 바탕이라 손대지 않아요 (밝은 지도 그대로) */
+   네이버 지도는 CSS로 손대지 않고 스타일 에디터의 어두운 스타일로 바꿔요 (src/lib/maps.js NAVER_STYLES) */
 :root[data-theme="dark"] .map-box .leaflet-tile-pane,
 :root[data-theme="dark"] .mini-map-box .leaflet-tile-pane {
   filter: grayscale(1) invert(1) brightness(0.9) contrast(0.82);

@@ -10,6 +10,8 @@ function MiniMap({ store, onOpen }) {
   const boxRef = useRef(null);
   const [forceOsm, setForceOsm] = useState(false);
   const [failed, setFailed] = useState(false);
+  const mapTheme = useMapTheme(); // 네이버 지도 스타일(밝게 · 어둡게)이 바뀌면 새로 만들어요
+  const styleKey = naverMapOn() && !forceOsm ? mapTheme : "osm";
   useEffect(() => {
     let alive = true;
     let map = null;
@@ -41,7 +43,7 @@ function MiniMap({ store, onOpen }) {
       clearTimeout(timer);
       if (map) map.destroy();
     };
-  }, [forceOsm]);
+  }, [forceOsm, styleKey]);
   return (
     <div className="mini-map">
       <div className="mini-map-box" ref={boxRef} />
