@@ -229,7 +229,7 @@ cp config.example.js config.js   # 그다음 config.js에 값 입력
 - 서비스 기획 및 화면 흐름을 정리하고 Figma 프로토타입을 제작했습니다.
 - 개발 방식은 React 18·ReactDOM 18·Babel Standalone의 CDN 로딩으로 정했습니다.
 - Figma 11주차 완성본을 기준으로 목 데이터 프로토타입을 구현했습니다. (목록·정렬·거리 기준·조건 설정·즐겨찾기·매장 상세·마이 페이지)
-- 목 데이터를 지우고 실제 제휴로 바꿨습니다. 지금은 소프트웨어융합대학 학생회 LINK 제휴 68곳이 들어 있고, 다른 학생회 제휴를 더 넣을 예정입니다. 가게 데이터는 `data/stores.json` 한 파일에 있고, 입력 방법은 [docs/data-guide.md](docs/data-guide.md)에 정리했습니다.
+- 목 데이터를 지우고 실제 제휴로 바꿨습니다. 지금은 소프트웨어융합대학 학생회 LINK 제휴 67곳이 들어 있고, 다른 학생회 제휴를 더 넣을 예정입니다. 가게 데이터는 `data/stores.json` 한 파일에 있고, 입력 방법은 [docs/data-guide.md](docs/data-guide.md)에 정리했습니다.
 
 ## 관련 자료
 

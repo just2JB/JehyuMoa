@@ -136,50 +136,6 @@
       ]
     },
     {
-      "id": "roadrock-beer",
-      "name": "로드락비어",
-      "category": "술집",
-      "photo": null,
-      "hero": null,
-      "lat": 37.300967,
-      "lng": 126.837904,
-      "coordVerified": true,
-      "favorites": 0,
-      "provider": "소프트웨어융합대학 학생회 LINK",
-      "providerCollege": "소프트웨어융합대학",
-      "pickOne": true,
-      "hours": {
-        "open": "16:00",
-        "close": "02:00"
-      },
-      "period": {
-        "start": "2026-03-01",
-        "end": "2027-02-28"
-      },
-      "phone": "031-406-3552",
-      "source": "https://app.notion.com/p/309afc7e0f18807aab08d12a7f715422",
-      "checkedAt": "2026-12-19",
-      "benefits": [
-        {
-          "title": "음료 또는 생맥주 500cc",
-          "fullTitle": "음료 1개 또는 생맥주 500cc",
-          "tag": "4명 이상",
-          "details": [
-            "4명 이상 방문"
-          ],
-          "minPeople": 4
-        },
-        {
-          "title": "포테이토 1개",
-          "fullTitle": "포테이토 메뉴 1개",
-          "tag": "4만원 이상",
-          "details": [
-            "4만원 이상 주문"
-          ]
-        }
-      ]
-    },
-    {
       "id": "aplus",
       "name": "에이플러스",
       "category": "술집",
