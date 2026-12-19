@@ -631,19 +631,15 @@
       "id": "doya-jjamppong",
       "name": "도야짬뽕",
       "category": "식당",
-      "photo": "https://search.pstatic.net/common/?autoRotate=true&quality=85&type=f192_192&src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20241212_276%2F1733967870852ShtKe_JPEG%2F%25B1%25E2%25BB%25E71.jpg",
-      "hero": "https://search.pstatic.net/common/?autoRotate=true&quality=85&type=f640_480&src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20241212_276%2F1733967870852ShtKe_JPEG%2F%25B1%25E2%25BB%25E71.jpg",
-      "photoCredit": "네이버 지도",
-      "lat": 37.31342,
-      "lng": 126.828673,
+      "photo": null,
+      "hero": null,
+      "lat": 37.30109,
+      "lng": 126.83724,
       "coordVerified": false,
       "favorites": 0,
       "provider": "소프트웨어융합대학 학생회 LINK",
       "providerCollege": "소프트웨어융합대학",
-      "hours": {
-        "open": "10:30",
-        "close": "20:30"
-      },
+      "hours": null,
       "period": {
         "start": "2026-03-01",
         "end": "2027-02-28"
@@ -2862,38 +2858,19 @@
       "id": "red-button",
       "name": "레드버튼",
       "category": "기타",
-      "photo": "https://search.pstatic.net/common/?autoRotate=true&quality=85&type=f192_192&src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20261109_67%2F1794200815160hMdsc_JPEG%2F%25B3%25D7%25C0%25CC%25B9%25F6-%25C7%25C3%25B7%25B9%25C0%25CC%25BD%25BA%25281080x1080px%2529.jpg",
-      "hero": "https://search.pstatic.net/common/?autoRotate=true&quality=85&type=f640_480&src=https%3A%2F%2Fldb-phinf.pstatic.net%2F20261109_67%2F1794200815160hMdsc_JPEG%2F%25B3%25D7%25C0%25CC%25B9%25F6-%25C7%25C3%25B7%25B9%25C0%25CC%25BD%25BA%25281080x1080px%2529.jpg",
-      "photoCredit": "네이버 지도",
-      "lat": 37.310171,
-      "lng": 126.830734,
+      "photo": null,
+      "hero": null,
+      "lat": 37.300934,
+      "lng": 126.838224,
       "coordVerified": false,
       "favorites": 0,
       "provider": "소프트웨어융합대학 학생회 LINK",
       "providerCollege": "소프트웨어융합대학",
-      "hours": {
-        "open": "13:00",
-        "close": "24:00",
-        "days": {
-          "금": {
-            "open": "13:00",
-            "close": "01:00"
-          },
-          "토": {
-            "open": "12:00",
-            "close": "01:00"
-          },
-          "일": {
-            "open": "12:00",
-            "close": "24:00"
-          }
-        }
-      },
+      "hours": null,
       "period": {
         "start": "2026-03-01",
         "end": "2027-02-28"
       },
-      "phone": "031-401-5896",
       "source": "https://app.notion.com/p/354afc7e0f1880d3b51cded9bc7c54eb",
       "checkedAt": "2026-12-19",
       "benefits": [
