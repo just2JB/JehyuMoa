@@ -4,6 +4,8 @@
 function isEligible(store, cond) {
   if (!store.providerCollege) return true; // 총학생회 제휴는 ERICA 학생 모두
   const colleges = groupColleges(cond);
+  // collegeRule "any": 일행 중 한 명이라도 그 단과대면 돼요 (예: 소융대 에이플러스). 기본은 모두 그 단과대
+  if (store.collegeRule === "any") return colleges.includes(store.providerCollege);
   return colleges.length === 1 && colleges[0] === store.providerCollege;
 }
 

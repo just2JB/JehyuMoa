@@ -21,7 +21,8 @@ function storeProblems(s) {
   need(typeof s.lng === "number" && s.lng > AREA.minLng && s.lng < AREA.maxLng, "lng(경도)가 없거나 안산 근처가 아니에요");
   need(typeof s.provider === "string" && s.provider.trim(), "provider(제휴를 맺은 학생회)가 없어요");
   need(!s.providerCollege || COLLEGES.includes(s.providerCollege), `providerCollege는 ${COLLEGES.join(", ")} 중 하나`);
-  need(s.hours && TIME_RE.test(s.hours.open) && TIME_RE.test(s.hours.close), "hours는 { open: \"11:00\", close: \"22:00\" } 형식");
+  need(s.collegeRule === undefined || s.collegeRule === "all" || s.collegeRule === "any", 'collegeRule은 "all"(모두 · 기본) 또는 "any"(한 명 이상)');
+  need(s.hours === null || (s.hours && TIME_RE.test(s.hours.open) && TIME_RE.test(s.hours.close)), "hours는 { open: \"11:00\", close: \"22:00\" } 형식 (모르면 null)");
   need(!s.hours || !s.hours.closed || (Array.isArray(s.hours.closed) && s.hours.closed.every((d) => DAY_NAMES.includes(d))), "hours.closed는 쉬는 요일 배열 (예: [\"일\"])");
   need(
     !s.hours || !s.hours.days || Object.entries(s.hours.days).every(([d, h]) => DAY_NAMES.includes(d) && h && TIME_RE.test(h.open) && TIME_RE.test(h.close)),

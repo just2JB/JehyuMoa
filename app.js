@@ -25,6 +25,21 @@ function withObjectJosa(name) {
   return name + (code % 28 ? "을" : "를");
 }
 
+/* 실제 제휴(소프트웨어융합대학 학생회 LINK)를 넣으면서 기본 조건을 공학대학 → 소프트웨어융합대학으로 바꿨어요.
+   예전 기본값(공학대학 · 2명 · 모두 같은 단과대)이 그대로 저장된 기기만 새 기본값으로 바꿔요. 직접 고른 조건은 그대로 둬요 */
+(function migrateDefaultCond() {
+  try {
+    if (localStorage.getItem("jehyumoa:cond-v2")) return; // 한 번만 (나중에 공학대학 · 2명을 직접 고르면 그대로 둬요)
+    localStorage.setItem("jehyumoa:cond-v2", "1");
+    const saved = JSON.parse(localStorage.getItem("jehyumoa:cond") || "null");
+    if (saved && saved.myCollege === "공학대학" && saved.people === 2 && saved.sameCollege === true) {
+      localStorage.setItem("jehyumoa:cond", JSON.stringify(DEFAULT_COND));
+    }
+  } catch (e) {
+    /* 저장 공간을 못 쓰면 그냥 넘어가요 */
+  }
+})();
+
 function App() {
   const route = useRoute();
   // 상세(#/store/:id)를 열어도 뒤에는 마지막 탭 화면을 그대로 둬요
@@ -281,7 +296,7 @@ function App() {
     showToast("즐겨찾기를 비웠어요", "되돌리기", () => setFavorites(before), "fav");
   };
   // 이 기기의 jehyumoa: 저장소를 모두 지우고 화면 상태도 처음 열었을 때로 (새로고침 없이).
-  // 처음 상태에는 예시 즐겨찾기(INITIAL_FAVORITES)가 들어 있어요: 시연 데이터를 되돌리는 버튼이기도 해요 (README PC 시연 패널)
+  // 시연 뒤 처음 상태로 되돌리는 버튼이기도 해요 (README PC 시연 패널)
   const clearAllData = () => {
     try {
       Object.keys(localStorage)
@@ -404,6 +419,7 @@ function App() {
     sortBtnRef,
     rowProps,
     categoryCounts,
+    noData: stores ? stores.length === 0 : false, // 기간 안의 제휴가 하나도 없어요 (학기 사이 등) → 조건 탓이 아니라고 안내
     onOpenSort: openSort,
     onOpenCondition: () => setOverlay("condition"),
   };
