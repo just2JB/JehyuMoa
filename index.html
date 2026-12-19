@@ -5,8 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>제휴모아 · JehyuMoa</title>
     <meta name="description" content="한양대학교 ERICA 학생회 제휴를 한곳에서. 내 소속과 같이 가는 인원으로 지금 받을 수 있는 혜택을 바로 찾아요." />
-    <!-- 앱 머리가 흰색이라 브라우저 주소창 · 상태 표시줄도 흰색으로 이어요 -->
+    <!-- 앱 머리가 흰색이라 브라우저 주소창 · 상태 표시줄도 흰색으로 이어요 (다크 모드면 아래 스크립트가 어두운 색으로) -->
     <meta name="theme-color" content="#ffffff" />
+
+    <!-- 화면 모드(마이 페이지 '화면 모드'): 첫 그림(스플래시)부터 맞는 색으로 그리게, 아무것도 그리기 전에 <html data-theme>를 정해요.
+         값은 localStorage "jehyumoa:theme" ("system" | "light" | "dark"). 바뀌는 건 app.js의 useTheme이 이어서 맡아요 -->
+    <script>
+      (function () {
+        var pref = "system";
+        try {
+          pref = JSON.parse(localStorage.getItem("jehyumoa:theme")) || "system";
+        } catch (e) {}
+        var dark = pref === "dark" || (pref !== "light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        if (dark) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#15171c");
+      })();
+    </script>
 
     <!-- 홈 화면 앱(PWA): 이름 · 아이콘 · 시작 주소는 manifest.webmanifest, 오프라인은 sw.js (src/boot.js가 등록) -->
     <link rel="manifest" href="manifest.webmanifest" />
@@ -190,6 +204,21 @@
       }
       .splash.is-failed .splash-fail {
         display: block;
+      }
+      /* 다크 모드: 바탕 · 글자만 어둡게 (로고는 그대로) */
+      [data-theme="dark"] .splash-bg {
+        background: #15171c;
+      }
+      [data-theme="dark"] .splash .splash-name {
+        color: #5b8def;
+      }
+      [data-theme="dark"] .splash .splash-line,
+      [data-theme="dark"] .splash-wait,
+      [data-theme="dark"] .splash-fail {
+        color: #a5abb8;
+      }
+      [data-theme="dark"] .splash-fail b {
+        color: #eceef2;
       }
       .splash-sr {
         position: absolute;

@@ -19,7 +19,7 @@
    - 건드리지 않음: 지도 타일(OpenStreetMap) · 네이버 지도 · 길찾기 · /api/(제보) · GET이 아닌 요청
 
    이 파일의 동작을 바꾸면 VERSION을 올려 주세요. 새 서비스 워커가 바로 자리를 넘겨받고 옛 저장소를 지워요. */
-const VERSION = "v1.3.0";
+const VERSION = "v1.4.0";
 const APP_CACHE = `jehyumoa-app-${VERSION}`; // 앱 파일 (network-first)
 const ASSET_CACHE = `jehyumoa-assets-${VERSION}`; // 사진 · 아이콘 · CDN · 글꼴
 // 페이지(src/lib/data.js)가 직접 담는 제휴 데이터 저장본: DATA_URL이 다른 주소(다른 출처)여도 오프라인에서 열리게.
@@ -45,7 +45,7 @@ const ICONS = (
 )
   .split(" ")
   .map((n) => `images/icons/${n}.svg`)
-  .concat(["images/map/dot.svg", "images/map/tail.svg", "images/map/tail-selected.svg"]);
+  .concat(["images/map/tail.svg", "images/map/tail-selected.svg"]);
 // 저장 안 된 그림을 오프라인에서 열면 깨진 그림 표시 대신 빈 그림으로
 const BLANK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>';
 const IMAGE_FILE = /\.(?:png|webp|svg|jpe?g|gif|ico)$/;

@@ -84,6 +84,27 @@ function useGeoPermission() {
   return state;
 }
 
+/* 화면 모드 고르기: 글자만으로는 세 칸이 비슷해 보여서 아이콘(Lucide smartphone · sun · moon)을 같이 둬요. 글자색을 따라가요 */
+const THEME_OPTIONS = [
+  ["system", "기기 설정", ["M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z", "M12 18h.01"]],
+  [
+    "light",
+    "밝게",
+    [
+      "M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8",
+      "M12 2v2",
+      "M12 20v2",
+      "m4.93 4.93 1.41 1.41",
+      "m17.66 17.66 1.41 1.41",
+      "M2 12h2",
+      "M20 12h2",
+      "m6.34 17.66-1.41 1.41",
+      "m19.07 4.93-1.41 1.41",
+    ],
+  ],
+  ["dark", "어둡게", ["M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"]],
+];
+
 const GEO_NOTE = {
   granted: "위치 권한을 허용했어요",
   denied: "위치 권한이 꺼져 있어요. 브라우저 설정에서 켤 수 있어요",
@@ -104,6 +125,8 @@ function MyScreen({
   recentCount,
   settings,
   setSettings,
+  theme,
+  setTheme,
   updatedAt,
   onOpenCondition,
   onOpenSortSetting,
@@ -192,6 +215,24 @@ function MyScreen({
             <span className="val">{BASES[base].label}</span>
             <Icon name="chevron-right" size={18} />
           </button>
+        </section>
+
+        <section className="group" aria-labelledby="my-look">
+          <h2 id="my-look">화면 모드</h2>
+          <div className="set-theme">
+            <div className="segment" role="radiogroup" aria-labelledby="my-look">
+              {THEME_OPTIONS.map(([value, label, paths]) => (
+                <button key={value} role="radio" aria-checked={theme === value} className={theme === value ? "is-on" : ""} onClick={() => setTheme(value)}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    {paths.map((d) => (
+                      <path key={d} d={d} />
+                    ))}
+                  </svg>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
         </section>
 
         <section className="group" aria-labelledby="my-help">

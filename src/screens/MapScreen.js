@@ -54,15 +54,7 @@ function clusterOnMap(map, stores) {
 const MAP_GLYPHS = {
   plus: ["M5 12h14", "M12 5v14"],
   minus: ["M5 12h14"],
-  // Lucide 'school': 학교 주변으로 돌아가기
-  school: [
-    "M14 22v-4a2 2 0 1 0-4 0v4",
-    "m18 10 3.447 1.724a1 1 0 0 1 .553.894V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-7.382a1 1 0 0 1 .553-.894L6 10",
-    "M18 5v17",
-    "m4 6 7.106-3.553a2 2 0 0 1 1.788 0L20 6",
-    "M6 5v17",
-    "M12 7a2 2 0 1 0 0 4 2 2 0 1 0 0-4",
-  ],
+  school: LANDMARK_GLYPHS.gate, // Lucide 'school': 학교 주변으로 돌아가기 (지도의 정문 이름표와 같은 모양)
 };
 
 function MapGlyph({ name, size = 22 }) {
@@ -395,10 +387,17 @@ function MapScreen(props) {
     };
   }, [listOpen]);
 
-  // 주요 위치: 정문 · 한대앞역 · 중앙역 (#51 · 지도를 새로 만들 때 한 번)
+  // 주요 위치: 정문 · 한대앞역 · 중앙역 (#51 · 지도를 새로 만들 때 한 번).
+  // 이름표를 누르면 그 자리를 가운데로 가져와요 (멀리 보고 있었으면 가게가 보일 만큼 확대). 떠 있던 카드는 닫아요
   useEffect(() => {
     if (!ready) return;
-    mapRef.current.setMarkers(landmarkMarkers(), "base");
+    mapRef.current.setMarkers(
+      landmarkMarkers((p) => {
+        setSelected(null);
+        setFlight({ pt: p, z: Math.max(mapRef.current ? mapRef.current.getZoom() : MAP_START_ZOOM, MAP_START_ZOOM), kind: "place" });
+      }),
+      "base"
+    );
   }, [mapGen]);
 
   // 내 위치 점: GPS로 자주 바뀌어서 가게 핀과 따로 갱신해요 (점 하나만 옮겨요)
@@ -556,19 +555,7 @@ function MapScreen(props) {
             </p>
           )}
           <div className="map-bar" ref={barRef}>
-            {cardStores.length > 1 ? (
-              <div className="map-cards-head">
-                이 자리 <b>{cardStores.length}곳</b>
-                <span className="map-cards-hint">옆으로 넘겨 보세요</span>
-                <span className="map-cards-dots" aria-hidden="true">
-                  {cardStores.map((s, i) => (
-                    <i key={s.id} className={i === cardIndex ? "is-on" : ""} />
-                  ))}
-                </span>
-              </div>
-            ) : (
-              cardStores.length === 0 &&
-              stores.length > 0 && (
+            {cardStores.length === 0 && stores.length > 0 && (
                 <button
                   className="map-list-btn"
                   ref={listBtnRef}
@@ -582,7 +569,6 @@ function MapScreen(props) {
                     <Bump value={stores.length}>{stores.length}</Bump>곳
                   </b>
                 </button>
-              )
             )}
             <div className="map-ctrls">
               {/* 확대 · 축소: 손가락은 두 손가락으로 하니 마우스(PC)에서만 보여요 */}
@@ -635,6 +621,14 @@ function MapScreen(props) {
                   );
                 })}
               </div>
+              {/* 묶음 카드: 지금 몇 번째인지 카드 바로 아래 점으로 (옆 카드가 살짝 보여 넘길 수 있다는 건 따로 말하지 않아요) */}
+              {cardStores.length > 1 && (
+                <div className="map-cards-dots" role="img" aria-label={`이 자리 ${cardStores.length}곳 중 ${cardIndex + 1}번째`}>
+                  {cardStores.map((s, i) => (
+                    <i key={s.id} className={i === cardIndex ? "is-on" : ""} />
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>

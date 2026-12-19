@@ -19,3 +19,26 @@ function usePersistentState(key, initial) {
   }, [key, value]);
   return [value, setValue];
 }
+
+/** 화면 모드: "system"(기기 설정 따르기) | "light" | "dark".
+    <html data-theme>에 실제로 쓸 색("light" | "dark")을 붙이고 주소창 색(theme-color)도 맞춰요.
+    "system"이면 기기 설정이 바뀔 때(저녁에 자동 다크 등) 바로 따라가요. 첫 그림은 index.html 머리 스크립트가 같은 규칙으로 정해요 */
+function useTheme() {
+  const [theme, setTheme] = usePersistentState("theme", "system");
+  useEffect(() => {
+    const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    const apply = () => {
+      const dark = theme === "dark" || (theme !== "light" && !!mq && mq.matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", dark ? "#15171c" : "#ffffff");
+    };
+    apply();
+    if (theme !== "system" || !mq) return;
+    // 예전 Safari(13 이하)는 addEventListener 대신 addListener만 있어요
+    if (mq.addEventListener) mq.addEventListener("change", apply);
+    else mq.addListener(apply);
+    return () => (mq.removeEventListener ? mq.removeEventListener("change", apply) : mq.removeListener(apply));
+  }, [theme]);
+  return [theme, setTheme];
+}

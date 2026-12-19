@@ -2,7 +2,8 @@
    아이콘 · 썸네일 · 북마크 · 매장 줄 · 정렬 버튼 · 상단 UI · 토스트 · 하단 탭 */
 
 function Icon({ name, size = 24, alt = "" }) {
-  return <img src={`images/icons/${name}.svg`} width={size} height={size} alt={alt} />;
+  // ic-이름: 다크 모드에서 검정 선 아이콘만 밝게 바꿀 때 써요 (style.css 끝)
+  return <img className={`ic ic-${name}`} src={`images/icons/${name}.svg`} width={size} height={size} alt={alt} />;
 }
 
 /* 썸네일: store.photo는 192px 정사각형 WebP (docs/data-guide.md 사진)

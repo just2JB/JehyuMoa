@@ -70,6 +70,7 @@ function App() {
   const [base, setBase] = usePersistentState("base", "gate");
   const [favorites, setFavorites] = usePersistentState("favorites", INITIAL_FAVORITES);
   const [settings, setSettings] = usePersistentState("settings", DEFAULT_SETTINGS);
+  const [theme, setTheme] = useTheme(); // 화면 모드: "system" | "light" | "dark"
   const [recent, setRecent] = usePersistentState("recent", []);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("전체");
@@ -294,6 +295,7 @@ function App() {
     setBase("gate");
     setFavorites(INITIAL_FAVORITES);
     setSettings(DEFAULT_SETTINGS);
+    setTheme("system");
     setRecent([]);
     if (!demoLoc) updateMyPos(null);
     setOverlay(null);
@@ -475,6 +477,8 @@ function App() {
           recentCount={recentCount}
           settings={settings}
           setSettings={setSettings}
+          theme={theme}
+          setTheme={setTheme}
           updatedAt={updatedAt}
           onOpenCondition={() => setOverlay("condition")}
           onOpenSortSetting={openSortFrom}
