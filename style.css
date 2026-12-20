@@ -139,6 +139,24 @@ body {
   letter-spacing: -0.015em;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  /* 앱처럼: 길게 누르거나 끌어도 글자가 파랗게 잡히지 않게 (아래 제휴 정보 · 입력칸만 선택 가능) */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* 복사할 만한 제휴 정보는 선택 가능: 상세의 가게 이름 · 제휴 학생회, 혜택 · 조건, 영업시간 · 주소 · 전화, 거리 */
+input,
+textarea,
+[contenteditable="true"],
+.detail-name .sub,
+.detail-name h1,
+.coupon-body,
+.info-table,
+.loc-line {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
 }
 
 button {
