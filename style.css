@@ -2753,10 +2753,10 @@ img {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  height: 20px;
-  margin-top: 6px;
+  height: 18px;
+  margin-top: 4px;
   padding: 0 8px;
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--bg-screen);
   box-shadow: 0 2px 8px rgba(11, 15, 26, 0.12);
   font-size: 12px;
@@ -2783,10 +2783,14 @@ img {
   background: var(--primary-fill);
 }
 
-/* 묶음 카드일 때는 카드 · 알약을 아래로 더 내려요. 가운데 작은 알약만 맨 아래 줄에 오고
-   카드는 그 위라서, 오른쪽 아래 네이버 로고 · 왼쪽 아래 지도 출처 표기는 그대로 보여요 */
+/* 카드가 뜨면 카드를 아래로 내려요. 오른쪽 아래 네이버 로고(지도 아래에서 7~17px)는 이용 약관상 가리면 안 돼서
+   카드 아래끝을 그 바로 위(22px)까지만. 묶음 카드는 가운데 작은 알약만 맨 아래 줄에 오고 카드는 그 위 (26px) */
+.map-view .map-bottom:has(.map-cards-wrap) {
+  bottom: 22px;
+}
+
 .map-view .map-bottom:has(.map-cards-pager) {
-  bottom: 8px;
+  bottom: 4px;
 }
 
 .map-cards-wrap {
