@@ -16,6 +16,7 @@
                          layer 이름이 다르면 서로 지우지 않아요 (예: 가게 핀 "pins"와 내 위치 점 "me"를 따로 갱신)
      flyTo(pt, zoom, offsetY)
                          부드럽게 이동. offsetY만큼 점이 화면 가운데보다 아래에 와요 (위에 뜬 머리 · 아래 카드를 피해서)
+     panBy(dx, dy)       확대 수준은 그대로 두고 지도 내용을 dx · dy px만큼 왼쪽 · 위로 밀기 (가려진 내 위치 점을 꺼낼 때)
      fitTo(points, pad, {animate, maxZoom})
                          점들이 모두 보이게 맞추기 (pad: {top,right,bottom,left} px · 위 머리 · 아래 버튼 자리)
      zoomBy(step)        +1 / -1 확대 · 축소 (마우스용 버튼)
@@ -365,6 +366,10 @@ function createNaverMap(naver, box, { center, zoom, onZoom, onClick, onFail, onP
         map.setCenter(c);
       }
     },
+    panBy(dx, dy) {
+      const sec = mapMotionSec(0.24);
+      map.panBy(new maps.Point(dx, dy), sec ? { duration: sec * 1000 } : { duration: 0 });
+    },
     fitTo(points, pad, { animate = true, maxZoom = 18 } = {}) {
       if (!points.length) return;
       const lats = points.map((p) => p.lat);
@@ -493,6 +498,10 @@ function createLeafletMap(box, { center, zoom, onZoom, onClick, onTiles, onPaint
       const sec = mapMotionSec(0.5);
       if (sec) map.flyTo(c, z, { duration: sec });
       else map.setView(c, z, { animate: false });
+    },
+    panBy(dx, dy) {
+      const sec = mapMotionSec(0.24);
+      map.panBy([dx, dy], { animate: !!sec, duration: sec });
     },
     fitTo(points, pad, { animate = true, maxZoom = 18 } = {}) {
       if (!points.length) return;

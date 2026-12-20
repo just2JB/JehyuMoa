@@ -20,6 +20,11 @@ const PIN_UP = 62;
 const PIN_SIDE = 28; // 핀 폭의 절반
 const PIN_LIFT = 18; // 가게로 날아갈 때 좌표를 이만큼 아래에 둬야 핀 모양(위로 솟음) + 이름표(아래)가 가운데에 와요
 const MAP_EDGE = 12; // 화면 끝 · 뜬 머리 · 카드와 핀 사이 여유
+/* 내 위치 점은 가게 핀 · 묶음 숫자 · 정문 · 역 이름표보다 늘 위에 그려요.
+   Leaflet은 화면 아래쪽 마커를 위에 그리고(세로 위치 + 이 값) 고른 핀이 1000이라, 그보다 훨씬 크게 둬요 */
+const ME_Z = 20000;
+const ME_EDGE = 16; // 내 위치 점(반지름 9px + 퍼지는 고리)과 뜬 머리 · 카드 · 버튼 줄 사이 여유
+const ME_SETTLE_MS = 650; // 지도가 날아가는 0.5초가 끝난 뒤에 점이 가렸는지 재요
 
 const ME_HTML = `<span class="map-me" role="img" aria-label="내 위치"></span>`;
 
@@ -436,9 +441,38 @@ function MapScreen(props) {
   // 내 위치 점: GPS로 자주 바뀌어서 가게 핀과 따로 갱신해요 (점 하나만 옮겨요)
   useEffect(() => {
     if (!ready) return;
-    const list = myPos ? [{ key: "me", lat: myPos.lat, lng: myPos.lng, anchor: "center", size: [18, 18], z: 1, html: ME_HTML }] : [];
+    const list = myPos ? [{ key: "me", lat: myPos.lat, lng: myPos.lng, anchor: "center", size: [18, 18], z: ME_Z, html: ME_HTML }] : [];
     mapRef.current.setMarkers(list, "me");
   }, [myPos, mapGen]);
+
+  /* 내 위치 점이 위 뜬 머리 · 아래 버튼 줄 · 가게 카드 밑에 들어가 가렸으면, 보이는 곳 끝까지만 지도를 살짝 밀어요.
+     - 내 위치가 바뀔 때 · 카드가 뜨거나 바뀔 때 · 앱이 지도를 옮긴 뒤에만 재요. 손으로 끌어 옮긴 지도는 되돌리지 않아요
+     - 점이 아예 화면 밖이면 다른 곳을 보는 중이라 그대로 둬요
+     - 카드로 보고 있는 가게 핀이 있으면, 밀었을 때 그 핀이 가려지지 않을 때만 밀어요 (보고 있는 가게가 먼저) */
+  const meKey = myPos ? `${myPos.lat.toFixed(5)},${myPos.lng.toFixed(5)}` : "";
+  useEffect(() => {
+    if (!ready || !painted || !myPos) return;
+    const t = setTimeout(() => {
+      const map = mapRef.current;
+      if (!map || !map.panBy) return;
+      const { top, bottom, h, w } = insets();
+      const p = map.screenPoint(myPos);
+      if (p.x < 0 || p.x > w || p.y < 0 || p.y > h) return;
+      const lo = top + ME_EDGE;
+      const hi = h - bottom - ME_EDGE;
+      if (hi <= lo) return;
+      const dy = p.y < lo ? p.y - lo : p.y > hi ? p.y - hi : 0; // +면 지도 내용을 위로, -면 아래로
+      if (!dy) return;
+      const g = selected && groups.find((x) => x.stores.some((s) => s.id === selected));
+      if (g) {
+        const pin = map.screenPoint(g.stores.length > 1 ? averagePoint(g.stores) : g.stores[0]);
+        const y = pin.y - dy;
+        if (y - PIN_UP < top + MAP_EDGE || y > h - bottom - MAP_EDGE) return;
+      }
+      map.panBy(0, dy);
+    }, ME_SETTLE_MS);
+    return () => clearTimeout(t);
+  }, [meKey, cardsKey, flight, ready, painted]);
 
   // 가게 핀: 바뀐 핀만 고쳐요 (key = 묶인 가게들)
   useEffect(() => {
