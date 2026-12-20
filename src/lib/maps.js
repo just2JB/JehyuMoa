@@ -234,7 +234,7 @@ function syncMarkers(records, list, ops) {
   });
 }
 
-function createNaverMap(naver, box, { center, zoom, onZoom, onClick, onFail, interactive = true }) {
+function createNaverMap(naver, box, { center, zoom, onZoom, onClick, onFail, onPainted, interactive = true }) {
   const { maps } = naver;
   // 네이버 지도는 받은 상자에 position: relative를 덮어써서 .map-box(absolute · inset 0)의 높이가 0이 돼요.
   // 그래서 상자 안에 꽉 찬 div를 하나 더 만들어 거기에 그려요.
@@ -275,6 +275,12 @@ function createNaverMap(naver, box, { center, zoom, onZoom, onClick, onFail, int
       if (Date.now() - markerClickedAt > 300 && onClick) onClick();
     }),
   ];
+  // 첫 화면을 다 그렸을 때 한 번 알려요 (불러오는 중 화면을 걷어요). 벡터 지도는 tilesloaded가 안 올 수도 있어 idle도 같이 봐요
+  if (onPainted) {
+    let done = false;
+    const paint = () => !done && ((done = true), onPainted());
+    listeners.push(maps.Event.once(map, "tilesloaded", paint), maps.Event.once(map, "idle", paint));
+  }
   const authFail = () => onFail && onFail();
   naverAuthListeners.add(authFail);
 
@@ -396,7 +402,7 @@ function createNaverMap(naver, box, { center, zoom, onZoom, onClick, onFail, int
   };
 }
 
-function createLeafletMap(box, { center, zoom, onZoom, onClick, onTiles, interactive = true }) {
+function createLeafletMap(box, { center, zoom, onZoom, onClick, onTiles, onPainted, interactive = true }) {
   const L = window.L;
   const still = interactive
     ? {}
@@ -408,6 +414,13 @@ function createLeafletMap(box, { center, zoom, onZoom, onClick, onTiles, interac
   if (onTiles) {
     tiles.on("tileerror", () => onTiles(false));
     tiles.on("tileload", () => onTiles(true));
+  }
+  // 첫 화면의 타일을 다 받으면(못 받아도) 한 번 알려요 (불러오는 중 화면을 걷어요)
+  if (onPainted) {
+    let done = false;
+    const paint = () => !done && ((done = true), onPainted());
+    tiles.once("load", paint);
+    tiles.once("tileerror", paint);
   }
   map.attributionControl.setPrefix(false);
   const group = L.layerGroup().addTo(map);
