@@ -66,13 +66,28 @@ function landmarkIcon(kind) {
 /** 주요 위치를 지도 표시(setMarkers) 형식으로.
     onPick을 주면 이름표를 누를 수 있고, 누르면 onPick(그 위치)를 불러요 (지도보기: 그 자리로 이동).
     상세의 작은 위치 미리보기처럼 지도 자체를 누르는 곳에서는 주지 않아요 */
+/* 좁은 자리(지도 위 조건 버튼)에 쓰는 단과대 줄임말. 학생회 공지에서 쓰는 말 그대로 */
+const COLLEGE_SHORT = {
+  공학대학: "공대",
+  소프트웨어융합대학: "소융대",
+  첨단융합대학: "첨융대",
+  약학대학: "약대",
+  글로벌문화통상대학: "글로벌문화통상",
+  "커뮤니케이션&컬처대학": "커컬대",
+  경상대학: "경상대",
+  디자인대학: "디자인대",
+  예체능대학: "예체능대",
+  LIONS칼리지: "LIONS",
+};
+const collegeShort = (c) => COLLEGE_SHORT[c] || c;
+
 function landmarkMarkers(onPick) {
   return LANDMARKS.map((p) => ({
     key: p.id,
     lat: p.lat,
     lng: p.lng,
     anchor: "point",
-    z: 1,
+    z: 3, // 가게 핀(2)보다 위: 정문 · 역 이름표가 핀에 가려지지 않게 (고른 핀은 1000)
     title: onPick ? `${p.label}으로 이동` : p.label, // 정문 · 한대앞역 · 중앙역 모두 받침이 있어 "으로"
     html: `<span class="map-gate${onPick ? " is-tap" : ""}">${landmarkIcon(p.kind)}${p.label}</span>`,
     onClick: onPick ? () => onPick(p) : undefined,
