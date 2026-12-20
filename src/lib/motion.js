@@ -201,3 +201,61 @@ function useSheetDrag({ onClose, closeAt = SHEET_CLOSE_PX } = {}) {
     },
   };
 }
+
+/* 옆으로 넘기는 줄(업종 칩 · 지도 위 조건 · 칩)을 PC 마우스로도 끌어서 넘겨요.
+   손가락은 브라우저 기본 스크롤이 맡고, 마우스는 잡아 끌기 · 세로 휠로 옆으로 움직여요.
+   조금이라도 끌었으면 놓을 때 칩이 눌린 걸로 치지 않아요.
+   쓰는 법: const drag = useDragScroll(); <div ref={drag.ref} {...drag.props}> */
+const DRAG_SCROLL_CLICK_PX = 6; // 이보다 덜 움직이면 클릭
+
+function useDragScroll() {
+  const ref = useRef(null);
+  const drag = useRef(null);
+  const moved = useRef(false);
+  const canScroll = () => ref.current && ref.current.scrollWidth > ref.current.clientWidth + 1;
+
+  // 세로 휠 → 옆으로. React의 onWheel은 passive라 기본 동작을 못 막아서 직접 달아요
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const onWheel = (e) => {
+      if (!canScroll() || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
+  const onPointerDown = (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0 || !canScroll()) return;
+    drag.current = { x: e.clientX, left: ref.current.scrollLeft, id: e.pointerId };
+    moved.current = false;
+  };
+  const onPointerMove = (e) => {
+    const d = drag.current;
+    if (!d || e.pointerId !== d.id) return;
+    const dx = e.clientX - d.x;
+    if (!moved.current && Math.abs(dx) > DRAG_SCROLL_CLICK_PX) {
+      moved.current = true;
+      ref.current.setPointerCapture(d.id);
+      ref.current.classList.add("is-dragging");
+    }
+    if (moved.current) ref.current.scrollLeft = d.left - dx / appZoom(); // PC에서 줄였을 때도 마우스를 그대로 따라오게
+  };
+  const end = (e) => {
+    const d = drag.current;
+    if (!d || e.pointerId !== d.id) return;
+    drag.current = null;
+    if (ref.current) ref.current.classList.remove("is-dragging");
+  };
+  // 끌고 난 뒤 따라오는 클릭은 버려요
+  const onClickCapture = (e) => {
+    if (moved.current) {
+      e.stopPropagation();
+      e.preventDefault();
+      moved.current = false;
+    }
+  };
+  return { ref, props: { onPointerDown, onPointerMove, onPointerUp: end, onPointerCancel: end, onClickCapture } };
+}

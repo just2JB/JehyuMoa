@@ -613,7 +613,7 @@ function MapScreen(props) {
                   const row = rowProps(s);
                   return (
                     <div className="map-card" key={s.id}>
-                      <StoreRow store={s} base={base} q={searchQuery} {...row} />
+                      <StoreRow store={s} base={base} q={searchQuery} {...row} maxBenefits={2} />
                       <div className="map-card-acts">
                         <a className="map-act" href={directionsUrl(s)} target="_blank" rel="noopener noreferrer" aria-label={`${s.name} 길찾기 (네이버 지도, 새 창)`}>
                           <Icon name="map-pin-20" size={18} />

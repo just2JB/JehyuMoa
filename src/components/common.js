@@ -66,8 +66,11 @@ function BookmarkButton({ on, onToggle, name, size = 24, variant = "list" }) {
      그래서 함수 props(onToggleFav · onOpen)는 늘 같은 함수여야 해요 (app.js rowProps).
      onToggleFav는 가게를 받아요: onToggleFav(store)
    - distText: 내 위치 기준이면 위치가 바뀔 때마다 거리가 달라져서, 보이는 거리 글자를 props로 받아 비교해요 */
-const StoreRow = React.memo(function StoreRow({ store, base, isFav, favCount, onToggleFav, onOpen, cond = null, distText, q = null, flipKey }) {
+/* maxBenefits: 지도 카드처럼 좁은 곳에서는 혜택을 이만큼만 보이고 나머지는 '혜택 N개 더'로 줄여요 (전부는 상세에서) */
+const StoreRow = React.memo(function StoreRow({ store, base, isFav, favCount, onToggleFav, onOpen, cond = null, distText, q = null, flipKey, maxBenefits = 0 }) {
   const collegeOk = !cond || isEligible(store, cond);
+  const shown = maxBenefits > 0 ? store.benefits.slice(0, maxBenefits) : store.benefits;
+  const hidden = store.benefits.length - shown.length;
   return (
     <div
       className="store-row"
@@ -86,7 +89,7 @@ const StoreRow = React.memo(function StoreRow({ store, base, isFav, favCount, on
           {store.pickOne && <span className="badge-pick">택 1</span>}
           <span className="meta">{distText || formatDistance(distanceOf(store, base))}</span>
         </div>
-        {store.benefits.map((b) => {
+        {shown.map((b) => {
           const short = cond ? peopleShort(b, cond) : 0;
           const locked = !collegeOk || short > 0;
           return (
@@ -108,6 +111,7 @@ const StoreRow = React.memo(function StoreRow({ store, base, isFav, favCount, on
             </div>
           );
         })}
+        {hidden > 0 && <div className="benefit-more">혜택 {hidden}개 더</div>}
       </div>
       <div className="save">
         <BookmarkButton on={isFav} onToggle={() => onToggleFav(store)} name={store.name} />
@@ -143,6 +147,8 @@ function SortBasis({ sort, base }) {
    조건 알약 · 검색창 · 업종 칩은 두 모양이 같은 조각을 써요 (한쪽만 고치면 다른 쪽이 어긋나지 않게) */
 function TopUI({ cond, onOpenCondition, query, setQuery, category, setCategory, categoryCounts = null, variant = "list" }) {
   const isMap = variant === "map";
+  const chipsDrag = useDragScroll(); // 목록: 칩 줄 (좁은 화면에서만 넘쳐요)
+  const filtersDrag = useDragScroll(); // 지도: 조건 알약 + 칩 줄
   const logo = <img className="logo" src="images/logo.svg" alt="제휴모아" />;
   const condPill = (
     <button className="cond-pill" onClick={onOpenCondition} aria-label={`조건 바꾸기: ${conditionLabel(cond)}`}>
@@ -181,7 +187,7 @@ function TopUI({ cond, onOpenCondition, query, setQuery, category, setCategory, 
   /* 업종 칩: 지금 조건 · 검색어로 몇 곳인지 같이 보여요. 0곳이면 흐리게 (눌러도 돼요 · 눌러 보기 전에 결과를 알 수 있게, U7)
      '전체'는 목록 제목 · 지도 목록 버튼에 이미 'N곳'이 있어서 숫자를 빼요 */
   const chips = (
-    <div className="chips" role="tablist" aria-label="업종">
+    <div className="chips drag-scroll" role="tablist" aria-label="업종" ref={isMap ? undefined : chipsDrag.ref} {...(isMap ? {} : chipsDrag.props)}>
       {CATEGORIES.map((c) => {
         const n = categoryCounts && c !== "전체" ? categoryCounts[c] || 0 : null;
         return (
@@ -207,7 +213,7 @@ function TopUI({ cond, onOpenCondition, query, setQuery, category, setCategory, 
           {logo}
           {search}
         </div>
-        <div className="map-filters">
+        <div className="map-filters drag-scroll" ref={filtersDrag.ref} {...filtersDrag.props}>
           {condPill}
           <span className="map-filters-sep" aria-hidden="true" />
           {chips}
