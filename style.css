@@ -497,6 +497,11 @@ img {
   flex-wrap: wrap;
 }
 
+.benefit-more {
+  font-size: 13px;
+  color: var(--text-3);
+}
+
 .benefit-line > span:first-child {
   font-size: 14px;
   font-weight: 500;
@@ -2256,6 +2261,22 @@ img {
   mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent);
 }
 
+/* PC 마우스로 끌어 넘기는 줄 (useDragScroll): 넘칠 때만 잡는 손 모양, 끄는 동안은 글자 선택 막기 */
+@media (hover: hover) and (pointer: fine) {
+  .drag-scroll {
+    cursor: grab;
+  }
+}
+
+.drag-scroll.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.drag-scroll.is-dragging > * {
+  pointer-events: none;
+}
+
 .map-filters::-webkit-scrollbar {
   display: none;
 }
@@ -2545,7 +2566,10 @@ img {
   pointer-events: none;
 }
 
+/* 한 자리 카드 여러 장은 가장 긴 카드 높이로 맞춰져요. 버튼은 늘 카드 아래에 붙여 빈칸이 버튼 밑에 생기지 않게 */
 .map-card {
+  display: flex;
+  flex-direction: column;
   flex: 0 0 100%;
   scroll-snap-align: center;
   border-radius: 18px;
@@ -2566,6 +2590,7 @@ img {
 
 /* 카드 아래 행동: 길찾기(네이버 지도 · 새 창)와 상세 보기. 앱 안에서 이어지는 '상세 보기'가 주 행동이라 파랑 */
 .map-card-acts {
+  margin-top: auto;
   display: flex;
   gap: 8px;
   padding: 0 16px 14px 20px;
