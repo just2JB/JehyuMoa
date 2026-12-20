@@ -67,7 +67,7 @@ function DemoPanel({ myPos, demoLoc, setDemoLoc, onMove, onUseAsBase }) {
     <aside className="demo" aria-label="시연 패널">
       <div className="demo-head">
         <b>시연 패널</b>
-        <small>PC에서만 보여요</small>
+        <small>PC에서만 표시</small>
         <button onClick={() => setOpen(false)} aria-label="시연 패널 접기">
           <Icon name="x" size={16} />
         </button>
@@ -105,13 +105,13 @@ function DemoPanel({ myPos, demoLoc, setDemoLoc, onMove, onUseAsBase }) {
             ↓
           </button>
         </div>
-        <p className="demo-note">패널을 누른 뒤에는 키보드 화살표로도 움직여요. Shift를 누르면 50m씩 가요.</p>
+        <p className="demo-note">패널을 누른 뒤에는 키보드 화살표로도 움직임 · Shift를 누르면 50m씩 이동</p>
         <div className="demo-grid">
           <button onClick={() => jump(BASES.gate)}>정문으로</button>
           <button onClick={() => jump(BASES.back)}>후문으로</button>
         </div>
         <p className="demo-note" aria-live="polite">
-          {demoLoc ? `정문에서 ${formatDistance(distGate)}` : "켜면 지도에 파란 점이 생기고, 움직이면 지도가 따라가요"}
+          {demoLoc ? `정문에서 ${formatDistance(distGate)}` : "켜면 지도에 파란 점이 생기고, 움직이면 지도가 따라감"}
         </p>
         <button className="demo-wide" disabled={!demoLoc} onClick={onUseAsBase}>
           이 위치 기준 가까운 순

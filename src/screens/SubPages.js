@@ -53,15 +53,15 @@ function RecentScreen({ stores, recent, base, rowProps, onClear, onClose, leavin
           <div className="empty-icon gray">
             <Icon name="clock" size={28} />
           </div>
-          <h2>아직 본 가게가 없어요</h2>
-          <p>가게 상세를 열면 여기에 최근 순서로 남아요</p>
+          <h2>아직 본 가게 없음</h2>
+          <p>가게 상세를 열면 여기에 최근 순서로 남음</p>
           <button className="btn-primary" onClick={goList}>
             제휴 가게 둘러보기
           </button>
         </div>
       ) : (
         <>
-          <p className="subpage-desc">최근에 연 순서예요 · 이 기기에만 저장돼요</p>
+          <p className="subpage-desc">최근에 연 순서 · 이 기기에만 저장됨</p>
           <div className="store-list" ref={listRef}>
             {list.map((s) => (
               <StoreRow key={s.id} flipKey={s.id} store={s} base={base} {...rowProps(s)} />
@@ -78,47 +78,47 @@ function GuideScreen({ updatedAt, onClose, leaving, onReport, onOpenPrivacy }) {
     <SubPage title="공지 · 이용 안내" onClose={onClose} leaving={leaving}>
       <div className="guide">
         <section>
-          <h2>제휴모아는요</h2>
+          <h2>제휴모아란</h2>
           <p>
             총학생회와 단과대학 학생회가 인스타그램 · 카카오톡에 따로 올리는 제휴 공지를 한곳에 모아, <b>지금 내 조건으로 받을 수 있는 혜택</b>만
-            보여 드려요.
+            표시함.
           </p>
         </section>
 
         <section>
-          <h2>조건 설정 (누구랑 가요?)</h2>
+          <h2>조건 설정 (같이 가는 사람)</h2>
           <ul>
             <li>
-              <b>총학생회 제휴</b>는 ERICA 학생이면 누구나 받아요.
+              <b>총학생회 제휴</b>는 ERICA 학생이면 누구나 받음.
             </li>
             <li>
-              <b>단과대 제휴</b>는 같이 간 사람이 <b>모두 그 단과대 학생</b>일 때만 보여요. 다른 단과대 친구와 가면 목록에서 빠져요.
+              <b>단과대 제휴</b>는 같이 간 사람이 <b>모두 그 단과대 학생</b>일 때만 보임. 다른 단과대 친구와 가면 목록에서 빠짐.
             </li>
-            <li>인원이 필요한 혜택(예: 2명 이상)은 인원이 모자라면 흐리게 보이고, 몇 명이 더 필요한지 알려 드려요.</li>
+            <li>인원이 필요한 혜택(예: 2명 이상)은 인원이 모자라면 흐리게 보이고, 몇 명이 더 필요한지 표시함.</li>
           </ul>
         </section>
 
         <section>
           <h2>택 1</h2>
           <p>
-            <span className="badge-pick">택 1</span> 표시가 있는 가게는 혜택 중 <b>하나만</b> 골라 받을 수 있어요.
+            <span className="badge-pick">택 1</span> 표시가 있는 가게는 혜택 중 <b>하나만</b> 골라 받을 수 있음.
           </p>
         </section>
 
         <section>
           <h2>받는 법</h2>
           <ul>
-            <li>주문할 때 학생증(모바일 학생증 포함)을 보여 주세요.</li>
-            <li>매장 사정으로 혜택이 바뀔 수 있어요. 못 받았다면 상세 맨 아래에서 제보해 주세요.</li>
+            <li>주문할 때 학생증(모바일 학생증 포함) 제시.</li>
+            <li>매장 사정으로 혜택이 바뀔 수 있음. 못 받았다면 상세 맨 아래에서 제보하기.</li>
           </ul>
         </section>
 
         <section>
           <h2>거리 · 위치</h2>
           <ul>
-            <li>거리는 정문 · 후문 · 내 위치에서 잰 직선거리예요. 실제 걷는 길은 더 길 수 있어요.</li>
-            <li>'대략적인 위치'로 표시된 가게는 아직 현장 확인 전이에요.</li>
-            <li>길찾기는 네이버 지도(도보)로 이어져요.</li>
+            <li>거리는 정문 · 후문 · 내 위치에서 잰 직선거리. 실제 걷는 길은 더 길 수 있음.</li>
+            <li>'대략적인 위치'로 표시된 가게는 아직 현장 확인 전.</li>
+            <li>길찾기는 네이버 지도(도보)로 이어짐.</li>
           </ul>
         </section>
 
@@ -126,15 +126,15 @@ function GuideScreen({ updatedAt, onClose, leaving, onReport, onOpenPrivacy }) {
           <h2>정보 기준</h2>
           <ul>
             <li>
-              제휴 데이터는 <b>{updatedAt ? formatDate(updatedAt) : "-"}</b> 기준이에요.
+              제휴 데이터는 <b>{updatedAt ? formatDate(updatedAt) : "-"}</b> 기준.
             </li>
-            <li>제휴 기간이 지난 가게는 자동으로 목록에서 빠져요.</li>
+            <li>제휴 기간이 지난 가게는 자동으로 목록에서 빠짐.</li>
             <li>
-              즐겨찾기 · 최근 본 가게 · 조건은 이 기기에만 저장돼요. 자세한 내용은{" "}
+              즐겨찾기 · 최근 본 가게 · 조건은 이 기기에만 저장됨. 자세한 내용은{" "}
               <button className="inline-link" onClick={onOpenPrivacy}>
                 개인정보 처리방침
               </button>
-              에 있어요.
+              에 있음.
             </li>
           </ul>
         </section>
@@ -151,8 +151,8 @@ function GuideScreen({ updatedAt, onClose, leaving, onReport, onOpenPrivacy }) {
    이 기기에서 보낸 제보 기록 (src/lib/report.js). 보관 중인 제보는 여기서 바로 다시 보낼 수 있어요. */
 const REPORT_STATUS = {
   sent: "보냄",
-  queued: "보관 중 · 다음에 보내요",
-  failed: "보내지 못했어요",
+  queued: "보관 중 · 다음에 보냄",
+  failed: "못 보냄",
 };
 
 function ReportsScreen({ stores, onClose, leaving, onReport, showToast }) {
@@ -164,13 +164,13 @@ function ReportsScreen({ stores, onClose, leaving, onReport, showToast }) {
   const resend = async () => {
     if (sending) return;
     if (!navigator.onLine) {
-      showToast("인터넷에 연결되지 않았어요. 연결한 뒤 다시 눌러 주세요");
+      showToast("인터넷 연결 안 됨 · 연결 후 다시 누르기");
       return;
     }
     setSending(true);
     const n = await flushReports();
     setSending(false);
-    showToast(n > 0 ? `보관해 둔 제보 ${n}건을 보냈어요` : "아직 보낼 수 없어요. 다음에 앱을 열 때 다시 보내요");
+    showToast(n > 0 ? `보관해 둔 제보 ${n}건 보냄` : "아직 보낼 수 없음 · 다음에 앱을 열 때 다시 보냄");
   };
 
   return (
@@ -180,20 +180,20 @@ function ReportsScreen({ stores, onClose, leaving, onReport, showToast }) {
           <div className="empty-icon gray">
             <Icon name="info" size={28} />
           </div>
-          <h2>아직 보낸 제보가 없어요</h2>
-          <p>혜택을 못 받았거나 정보가 달랐다면 알려 주세요</p>
+          <h2>아직 보낸 제보 없음</h2>
+          <p>혜택을 못 받았거나 정보가 달랐다면 알리기</p>
           <button className="btn-primary" onClick={onReport}>
             제휴 정보 제보하기
           </button>
         </div>
       ) : (
         <>
-          <p className="subpage-desc">이 기기에서 보낸 제보예요. 적은 내용은 보내고 나면 기기에 남기지 않아요.</p>
+          <p className="subpage-desc">이 기기에서 보낸 제보 · 적은 내용은 보내고 나면 기기에 남기지 않음</p>
           {queued > 0 && (
             <div className="resend">
               <p>
                 <b>보관 중인 제보 {queued}건</b>
-                <small>인터넷이 연결되면 앱을 열 때 자동으로 보내요</small>
+                <small>인터넷이 연결되면 앱을 열 때 자동으로 보냄</small>
               </p>
               <button onClick={resend} disabled={sending}>
                 {sending ? "보내는 중…" : "지금 다시 보내기"}

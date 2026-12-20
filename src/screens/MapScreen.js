@@ -488,7 +488,7 @@ function MapScreen(props) {
   // 내 위치: 아직 모르면 이때 처음 권한을 물어요. 학교에서 멀면(PC 시연 등) 점은 두고 정문 주변을 보여 줘요
   const showMe = (p) => {
     if (metersBetween(p, BASES.gate) > FAR_M) {
-      showToast("학교에서 멀리 있어서 학교 주변을 보여 드려요");
+      showToast("학교에서 멀리 있어서 학교 주변을 표시");
       setFlight({ kind: "fit" });
     } else {
       goTo(p, Math.max(zoom, MAP_START_ZOOM), "me");
@@ -544,7 +544,7 @@ function MapScreen(props) {
                   </button>
                 </li>
               ))}
-              {stores.length > 6 && <li className="more">외 {stores.length - 6}곳은 지도에서 볼 수 있어요</li>}
+              {stores.length > 6 && <li className="more">외 {stores.length - 6}곳은 지도에서 볼 수 있음</li>}
             </ul>
           )}
         </div>
@@ -585,9 +585,9 @@ function MapScreen(props) {
         {failed && (
           <div className="map-empty is-action" role="alert">
             <span>
-              지도를 불러오지 못했어요.
+              지도를 불러오지 못함
               <br />
-              인터넷 연결을 확인하고 다시 시도해 주세요.
+              인터넷 연결 확인 후 다시 시도
             </span>
             <button
               onClick={() => {
@@ -602,7 +602,7 @@ function MapScreen(props) {
 
         {!failed && stores.length === 0 && (
           <div className="map-empty is-action">
-            <span>{noData ? "지금 진행 중인 제휴가 없어요" : searchQuery ? `'${query.trim()}'에 맞는 제휴 가게가 없어요` : "조건에 맞는 제휴 가게가 없어요"}</span>
+            <span>{noData ? "지금 진행 중인 제휴 없음" : searchQuery ? `'${query.trim()}'에 맞는 제휴 가게 없음` : "조건에 맞는 제휴 가게 없음"}</span>
             {searchQuery && <button onClick={() => setQuery("")}>검색어 지우기</button>}
           </div>
         )}
@@ -611,7 +611,7 @@ function MapScreen(props) {
         <div className="map-bottom" ref={bottomRef}>
           {!failed && (offline || tilesFailed) && (
             <p className="map-note" role="status">
-              {offline ? "인터넷이 끊겨 지도 바탕을 못 불러와요 · 가게 위치는 그대로예요" : "지도 바탕을 못 불러왔어요 · 가게 위치는 그대로예요"}
+              {offline ? "인터넷이 끊겨 지도 바탕을 못 불러옴 · 가게 위치는 그대로" : "지도 바탕을 못 불러옴 · 가게 위치는 그대로"}
             </p>
           )}
           <div className="map-bar" ref={barRef}>

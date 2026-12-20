@@ -342,8 +342,8 @@ class ScreenBoundary extends React.Component {
           <div className="empty-icon gray">
             <Icon name="info" size={28} />
           </div>
-          <h2>이 화면을 보여 주지 못했어요</h2>
-          <p>잠시 후 다시 시도해 주세요. 계속되면 마이 페이지에서 제보해 주세요.</p>
+          <h2>이 화면을 표시하지 못함</h2>
+          <p>잠시 후 다시 시도 · 계속되면 마이 페이지에서 제보하기</p>
           <button className="btn-primary" onClick={() => this.setState({ error: null })}>
             다시 시도
           </button>

@@ -15,11 +15,11 @@ function storeProblems(s) {
   const p = [];
   const need = (cond, msg) => (cond ? null : p.push(msg));
   need(s && typeof s.id === "string" && /^[a-z0-9-]+$/.test(s.id), "id는 영어 소문자·숫자·- 로 (예: ilmi-gamjatang)");
-  need(typeof s.name === "string" && s.name.trim(), "name(가게 이름)이 없어요");
+  need(typeof s.name === "string" && s.name.trim(), "name(가게 이름) 없음");
   need(CATEGORY_SET.includes(s.category), `category는 ${CATEGORY_SET.join("·")} 중 하나`);
-  need(typeof s.lat === "number" && s.lat > AREA.minLat && s.lat < AREA.maxLat, "lat(위도)가 없거나 안산 근처가 아니에요");
-  need(typeof s.lng === "number" && s.lng > AREA.minLng && s.lng < AREA.maxLng, "lng(경도)가 없거나 안산 근처가 아니에요");
-  need(typeof s.provider === "string" && s.provider.trim(), "provider(제휴를 맺은 학생회)가 없어요");
+  need(typeof s.lat === "number" && s.lat > AREA.minLat && s.lat < AREA.maxLat, "lat(위도)가 없거나 안산 근처가 아님");
+  need(typeof s.lng === "number" && s.lng > AREA.minLng && s.lng < AREA.maxLng, "lng(경도)가 없거나 안산 근처가 아님");
+  need(typeof s.provider === "string" && s.provider.trim(), "provider(제휴를 맺은 학생회) 없음");
   need(!s.providerCollege || COLLEGES.includes(s.providerCollege), `providerCollege는 ${COLLEGES.join(", ")} 중 하나`);
   need(s.collegeRule === undefined || s.collegeRule === "all" || s.collegeRule === "any", 'collegeRule은 "all"(모두 · 기본) 또는 "any"(한 명 이상)');
   need(s.hours === null || (s.hours && TIME_RE.test(s.hours.open) && TIME_RE.test(s.hours.close)), "hours는 { open: \"11:00\", close: \"22:00\" } 형식 (모르면 null)");
@@ -34,9 +34,9 @@ function storeProblems(s) {
   need(!s.phone || /^[0-9-]{8,15}$/.test(s.phone), "phone(전화번호)은 \"031-400-0000\" 형식");
   need(!s.photo || /^(images\/|https:\/\/)/.test(s.photo), "photo는 images/… 경로나 https:// 주소");
   need(typeof s.favorites === "number" && s.favorites >= 0, "favorites(최근 30일 즐겨찾기 수)는 0 이상 숫자");
-  need(Array.isArray(s.benefits) && s.benefits.length > 0, "benefits(혜택)가 하나 이상 있어야 해요");
+  need(Array.isArray(s.benefits) && s.benefits.length > 0, "benefits(혜택)가 하나 이상 있어야 함");
   (s.benefits || []).forEach((b, i) => {
-    need(b && typeof b.title === "string" && b.title.trim(), `benefits[${i}].title이 없어요`);
+    need(b && typeof b.title === "string" && b.title.trim(), `benefits[${i}].title 없음`);
     need(b && Array.isArray(b.details), `benefits[${i}].details는 배열 (예: ["2명 이상 방문"])`);
     need(!b || ((!b.timeFrom || TIME_RE.test(b.timeFrom)) && (!b.timeTo || TIME_RE.test(b.timeTo))), `benefits[${i}].timeFrom · timeTo는 "18:00" 형식`);
     need(!b || b.minPeople === undefined || (Number.isInteger(b.minPeople) && b.minPeople >= 1), `benefits[${i}].minPeople은 1 이상 정수`);
@@ -52,7 +52,7 @@ function validateStores(list) {
   (Array.isArray(list) ? list : []).forEach((s, i) => {
     const label = `#${i} ${(s && s.name) || (s && s.id) || "(이름 없음)"}`;
     const p = storeProblems(s || {});
-    if (s && seen.has(s.id)) p.push(`id '${s.id}'가 중복돼요`);
+    if (s && seen.has(s.id)) p.push(`id '${s.id}' 중복`);
     if (p.length) problems.push({ label, problems: p });
     else {
       seen.add(s.id);
@@ -89,7 +89,7 @@ function formatPeriod(period) {
    오프라인에서 데이터를 줄 수 없어요. 그래서 페이지가 직접 담아 두고, 인터넷이 안 되거나 서버 오류면 이걸 써요.
    캐시 저장소는 https · localhost에서만 있어요 (없으면 건너뛰어요) */
 const DATA_CACHE_NAME = "jehyumoa-data";
-const DATA_FORMAT_ERROR = "제휴 데이터 파일 형식이 맞지 않아요 (docs/data-guide.md 참고)";
+const DATA_FORMAT_ERROR = "제휴 데이터 파일 형식이 맞지 않음 (docs/data-guide.md 참고)";
 
 async function savedStoresResponse(url) {
   try {
@@ -128,10 +128,10 @@ async function loadStores(url = CONFIG.DATA_URL) {
       res = saved;
       fromSaved = true;
     } else if (!res) {
-      throw new Error("인터넷에 연결되지 않아 제휴 정보를 받지 못했어요");
+      throw new Error("인터넷에 연결되지 않아 제휴 정보를 받지 못함");
     }
   }
-  if (!res.ok) throw new Error(`제휴 정보를 불러오지 못했어요 (${res.status})`);
+  if (!res.ok) throw new Error(`제휴 정보를 불러오지 못함 (${res.status})`);
   const copy = fromSaved ? null : res.clone();
   let json;
   try {

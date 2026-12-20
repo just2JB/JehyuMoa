@@ -47,7 +47,7 @@ function MiniMap({ store, onOpen }) {
   return (
     <div className="mini-map">
       <div className="mini-map-box" ref={boxRef} />
-      {failed && <div className="map-empty">지도를 불러오지 못했어요</div>}
+      {failed && <div className="map-empty">지도를 불러오지 못함</div>}
       <button className="mini-map-hit" onClick={onOpen} aria-label={`${store.name} 위치를 지도에서 보기`}>
         <span className="mini-map-cta">
           지도에서 보기
@@ -128,8 +128,8 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
         // 공유를 쓸 수 없으면(권한 · 지원 안 함) 복사로
       }
     }
-    if (await copyText(`${text}\n${url}`)) showToast("제휴 정보와 링크를 복사했어요");
-    else showToast("링크를 복사하지 못했어요");
+    if (await copyText(`${text}\n${url}`)) showToast("제휴 정보와 링크 복사됨");
+    else showToast("링크를 복사하지 못함");
   };
 
   // 네이버 지도 길찾기 (도착지만 정하고 출발지는 비워 둬요 · 좌표는 경도,위도 순서 · 학교 앞이라 도보)
@@ -195,7 +195,7 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
               전화
             </a>
           ) : (
-            <button className="is-off" onClick={() => showToast("이 가게 전화번호는 아직 등록되지 않았어요")}>
+            <button className="is-off" onClick={() => showToast("이 가게 전화번호는 아직 등록되지 않음")}>
               <Icon name="phone" size={20} />
               전화
             </button>
@@ -210,7 +210,7 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
           <h2 className="section-title">
             제휴 혜택
             {store.pickOne && <span className="badge-pick">택 1</span>}
-            {store.pickOne && <small>{store.benefits.length === 2 ? "둘 중 하나만" : "하나만 골라요"}</small>}
+            {store.pickOne && <small>{store.benefits.length === 2 ? "둘 중 하나만" : "하나만 고르기"}</small>}
           </h2>
           {/* 단과대 제휴: 같이 간 사람이 모두 그 단과대여야 해요. 모든 쿠폰에 같은 조건이라 한 번만 적어요 */}
           {providerCollege && (
@@ -219,11 +219,11 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
               <span>
                 {store.collegeRule === "any"
                   ? collegeOk
-                    ? `같이 간 사람 중 ${providerCollege} 학생이 있어 받을 수 있어요`
-                    : `같이 간 사람 중 한 명 이상이 ${providerCollege} 학생이어야 받을 수 있어요`
+                    ? `같이 간 사람 중 ${providerCollege} 학생이 있어 받을 수 있음`
+                    : `같이 간 사람 중 한 명 이상이 ${providerCollege} 학생이어야 받을 수 있음`
                   : collegeOk
-                  ? `같이 간 사람이 모두 ${providerCollege} 학생이라 받을 수 있어요`
-                  : `같이 간 사람이 모두 ${providerCollege} 학생이어야 받을 수 있어요`}
+                  ? `같이 간 사람이 모두 ${providerCollege} 학생이라 받을 수 있음`
+                  : `같이 간 사람이 모두 ${providerCollege} 학생이어야 받을 수 있음`}
                 {!collegeOk && <small> · 지금 {conditionLabel(cond)}</small>}
               </span>
             </p>
@@ -241,11 +241,11 @@ function DetailScreen({ store, cond, base, isFav, onToggleFav, onClose, onShowOn
           <h2>받는 법</h2>
           <ol>
             <li>
-              <i>1</i>주문할 때 학생증을 보여 주세요
+              <i>1</i>주문할 때 학생증 제시
             </li>
             {store.pickOne && (
               <li>
-                <i>2</i>받을 혜택 하나를 골라 말해 주세요
+                <i>2</i>받을 혜택 하나를 골라 말하기
               </li>
             )}
           </ol>
@@ -369,15 +369,15 @@ function BenefitCoupon({ benefit, store, cond, collegeOk }) {
   if (benefit.minPeople && !rows.some((r) => r.people)) rows.unshift({ text: `${benefit.minPeople}명 이상 방문`, kind: short ? "miss" : "met", people: true });
   // 시간 줄은 맨 위에: '지금 받을 수 있어요 · 오후 9시까지' 또는 '오후 6시부터 오후 9시까지 받을 수 있어요'
   if (time) rows.unshift({ text: time.text, kind: time.ok ? "met" : "miss", people: false });
-  const stamp = ok ? ["받을 수", "있어요"] : !collegeOk ? ["조건이", "달라요"] : short ? [`${short}명`, "더 필요"] : ["지금은", "시간 밖"];
+  const stamp = ok ? ["받을 수", "있음"] : !collegeOk ? ["조건이", "다름"] : short ? [`${short}명`, "더 필요"] : ["지금은", "시간 밖"];
   const status = ok
-    ? "지금 조건으로 받을 수 있어요"
+    ? "지금 조건으로 받을 수 있음"
     : !collegeOk
     ? store.collegeRule === "any"
-      ? `${store.providerCollege} 학생이 같이 가야 받을 수 있어요`
-      : `${store.providerCollege} 학생끼리 가야 받을 수 있어요`
+      ? `${store.providerCollege} 학생이 같이 가야 받을 수 있음`
+      : `${store.providerCollege} 학생끼리 가야 받을 수 있음`
     : short
-    ? `${short}명 더 있어야 받을 수 있어요`
+    ? `${short}명 더 있어야 받을 수 있음`
     : time.text;
   return (
     <article className={`coupon ${ok ? "is-ok" : "is-off"}`} aria-label={`${benefit.fullTitle || benefit.title}. ${status}`}>
@@ -413,11 +413,11 @@ function ReportCard({ store, onReport }) {
   return (
     <div className="report-card">
       <div>
-        <b>혜택을 못 받았거나 정보가 달랐나요?</b>
+        <b>혜택을 못 받았거나 정보가 달랐을 때</b>
         <small>
           {last
-            ? `${formatDate(last.day || last.at.slice(0, 10))}에 제보했어요. 운영팀이 확인하고 고칠게요.`
-            : "알려 주시면 운영팀이 확인하고 고쳐요. 다른 학생이 헛걸음하지 않게 도와주세요."}
+            ? `${formatDate(last.day || last.at.slice(0, 10))}에 제보함 · 운영팀이 확인 후 수정 예정`
+            : "알려 주면 운영팀이 확인 후 수정 · 다른 학생의 헛걸음 방지"}
         </small>
       </div>
       <button onClick={onReport}>{last ? "또 제보하기" : "제보하기"}</button>

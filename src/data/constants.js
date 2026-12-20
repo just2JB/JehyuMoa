@@ -32,8 +32,8 @@ const SORTS = {
    후문은 아직 OSM 캠퍼스 경계를 보고 잡은 근사값이에요. 실제 데이터 준비(#7)에서 현장 좌표로 바꿔요. */
 const BASES = {
   gate: { label: "ERICA 정문", desc: "학교 정문에서 잰 거리 · 기본", lat: 37.30009, lng: 126.83767 },
-  back: { label: "ERICA 후문", desc: "후문 쪽 가게가 먼저 보여요", lat: 37.2935, lng: 126.8285 },
-  me: { label: "지금 내 위치", desc: "위치 권한을 허용하면 쓸 수 있어요" },
+  back: { label: "ERICA 후문", desc: "후문 쪽 가게가 먼저 보임", lat: 37.2935, lng: 126.8285 },
+  me: { label: "지금 내 위치", desc: "위치 권한을 허용하면 쓸 수 있음" },
 };
 
 const DEFAULT_COND = { myCollege: "소프트웨어융합대학", people: 2, sameCollege: true, mix: { 소프트웨어융합대학: 2 } };

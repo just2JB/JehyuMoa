@@ -106,15 +106,15 @@ const THEME_OPTIONS = [
 ];
 
 const GEO_NOTE = {
-  granted: "위치 권한을 허용했어요",
-  denied: "위치 권한이 꺼져 있어요. 브라우저 설정에서 켤 수 있어요",
-  prompt: "'지금 내 위치'를 고를 때 위치 권한을 물어요",
+  granted: "위치 권한 허용됨",
+  denied: "위치 권한 꺼짐 · 브라우저 설정에서 켜기",
+  prompt: "'지금 내 위치'를 고를 때 위치 권한 요청",
 };
 
 /** 조건 카드 아랫줄: 이 조건이면 어떤 제휴가 보이는지 */
 function condEffect(cond) {
   const colleges = groupColleges(cond);
-  return colleges.length === 1 ? `총학생회와 ${colleges[0]} 제휴를 보여 드려요` : "단과대가 섞여 있어 총학생회 제휴만 보여 드려요";
+  return colleges.length === 1 ? `총학생회 · ${colleges[0]} 제휴` : "단과대가 섞여 총학생회 제휴만";
 }
 
 function MyScreen({
@@ -152,7 +152,7 @@ function MyScreen({
   const onInstall = async () => {
     if (install.mode === "prompt") {
       const outcome = await install.prompt();
-      if (outcome === "accepted") showToast("홈 화면에 제휴모아를 추가했어요");
+      if (outcome === "accepted") showToast("홈 화면에 제휴모아 추가됨");
     } else {
       onInstallGuide(install.mode);
     }
@@ -188,13 +188,6 @@ function MyScreen({
               <b>
                 {recentCount}
                 <span>곳</span>
-              </b>
-            </button>
-            <button onClick={goReports}>
-              <small>내 제보</small>
-              <b>
-                {reports.length}
-                <span>건</span>
               </b>
             </button>
           </div>
@@ -256,7 +249,7 @@ function MyScreen({
           <h2 id="my-noti">
             알림 <span className="soon">준비 중</span>
           </h2>
-          <p className="group-note">아직 알림을 보내지 않아요. 지금은 켜 둔 설정만 이 기기에 저장해 두고, 준비되면 그대로 적용해요.</p>
+          <p className="group-note">아직 알림을 보내지 않음. 켜 둔 설정만 이 기기에 저장해 두고, 준비되면 그대로 적용함.</p>
           <button className="set-row" role="switch" aria-checked={settings.newDeal} onClick={() => toggle("newDeal")}>
             <span>새 제휴 알림</span>
             <span className={`toggle ${settings.newDeal ? "is-on" : ""}`} />
@@ -273,7 +266,7 @@ function MyScreen({
             <button className="set-row" onClick={onInstall} aria-haspopup={install.mode === "prompt" ? undefined : "dialog"}>
               <span className="set-label">
                 홈 화면에 추가
-                <small>주소를 치지 않고 앱처럼 바로 열 수 있어요</small>
+                <small>주소를 치지 않고 앱처럼 바로 열 수 있음</small>
               </span>
               <Icon name="chevron-right" size={18} />
             </button>
@@ -283,8 +276,8 @@ function MyScreen({
         <section className="group" aria-labelledby="my-data">
           <h2 id="my-data">이 기기 데이터</h2>
           <p className="group-note">
-            계정이 없어서 아래 정보는 이 기기에만 있어요. 최근 본 기록 · 즐겨찾기는 지운 뒤 알림의 '되돌리기'로 되살릴 수 있고, 전체 지우기는
-            되돌릴 수 없어요.
+            계정이 없어서 아래 정보는 이 기기에만 있음. 최근 본 기록 · 즐겨찾기는 지운 뒤 알림의 '되돌리기'로 되살릴 수 있고, 전체 지우기는
+            되돌릴 수 없음.
           </p>
           <button className="set-row" onClick={onClearRecent} disabled={recentCount === 0}>
             <span>최근 본 기록 지우기</span>
@@ -323,7 +316,7 @@ function MyScreen({
           </div>
         </section>
 
-        <p className="my-foot">한양대학교 ERICA 「모바일 앱 개발」 팀 프로젝트로 만들었어요.</p>
+        <p className="my-foot">한양대학교 ERICA 「모바일 앱 개발」 팀 프로젝트</p>
       </div>
     </div>
   );
@@ -348,13 +341,13 @@ function InstallGuideModal({ kind, onClose }) {
           </div>
           <p className="modal-desc">
             {kind === "inapp"
-              ? "카카오톡 같은 앱 안의 브라우저에서는 바로 추가할 수 없어요. 먼저 다른 브라우저로 열어 주세요."
-              : "홈 화면에 아이콘이 생기고, 누르면 주소창 없이 앱처럼 열려요."}
+              ? "카카오톡 같은 앱 안의 브라우저에서는 바로 추가할 수 없음. 먼저 다른 브라우저로 열기."
+              : "홈 화면에 아이콘이 생기고, 누르면 주소창 없이 앱처럼 열림."}
           </p>
           {kind === "inapp" ? (
             <ol className="steps">
-              <li>화면 위나 아래의 메뉴(⋮ 또는 ···)에서 '다른 브라우저로 열기'를 눌러요.</li>
-              <li>열린 Chrome이나 Safari에서 마이 페이지 › 홈 화면에 추가를 다시 눌러요.</li>
+              <li>화면 위나 아래의 메뉴(⋮ 또는 ···)에서 '다른 브라우저로 열기' 누르기.</li>
+              <li>열린 Chrome이나 Safari에서 마이 페이지 › 홈 화면에 추가 다시 누르기.</li>
             </ol>
           ) : kind === "ios" ? (
             <ol className="steps">
@@ -363,20 +356,20 @@ function InstallGuideModal({ kind, onClose }) {
                 <span className="step-icon">
                   <Icon name="share" size={16} alt="(네모 위 화살표)" />
                 </span>
-                을 눌러요. 안 보이면 주소창 옆 ··· 을 먼저 눌러요.
+                누르기. 안 보이면 주소창 옆 ··· 먼저 누르기.
               </li>
-              <li>목록을 내려 '홈 화면에 추가'를 골라요.</li>
-              <li>오른쪽 위 '추가'를 누르면 끝이에요.</li>
+              <li>목록을 내려 '홈 화면에 추가' 고르기.</li>
+              <li>오른쪽 위 '추가'를 누르면 끝.</li>
             </ol>
           ) : (
             <ol className="steps">
-              <li>브라우저 메뉴(⋮ 또는 ≡)를 열어요.</li>
-              <li>'홈 화면에 추가' 또는 '앱 설치'를 골라요.</li>
-              <li>확인 창에서 '추가'나 '설치'를 누르면 끝이에요.</li>
+              <li>브라우저 메뉴(⋮ 또는 ≡) 열기.</li>
+              <li>'홈 화면에 추가' 또는 '앱 설치' 고르기.</li>
+              <li>확인 창에서 '추가'나 '설치'를 누르면 끝.</li>
             </ol>
           )}
           <button className="btn-primary" onClick={onClose}>
-            확인했어요
+            확인
           </button>
         </div>
       </div>
@@ -396,11 +389,11 @@ function ClearDataModal({ onConfirm, onClose }) {
       <div className="modal-wrap">
         <div className="modal compact my-modal" role="alertdialog" aria-modal="true" aria-labelledby="clear-title" aria-describedby="clear-desc" tabIndex={-1} ref={boxRef}>
           <div className="modal-head">
-            <h2 id="clear-title">이 기기 데이터를 모두 지울까요?</h2>
+            <h2 id="clear-title">이 기기 데이터 모두 지우기</h2>
           </div>
           <p className="modal-desc" id="clear-desc">
             즐겨찾기 · 최근 본 가게 · 조건 · 정렬 · 알림 설정 · 제보 기록과 아직 못 보낸 제보까지 지우고, 처음 열었을 때 상태로
-            돌아가요. 이미 보낸 제보는 운영팀에게 남아 있어요.
+            돌아감. 이미 보낸 제보는 운영팀에게 남아 있음.
           </p>
           <div className="btn-pair">
             <button className="btn-line" onClick={onClose}>

@@ -10,19 +10,19 @@
 
 const REPORT_REASONS = {
   store: [
-    { key: "ended", label: "제휴가 끝났어요" },
-    { key: "refused", label: "혜택을 안 해 줬어요" },
-    { key: "benefit", label: "혜택 내용이 달라요" },
-    { key: "condition", label: "조건(인원 · 소속)이 달라요" },
-    { key: "hours", label: "영업시간이 달라요" },
-    { key: "location", label: "위치가 달라요" },
-    { key: "closed", label: "가게가 없어졌어요" },
+    { key: "ended", label: "제휴 끝남" },
+    { key: "refused", label: "혜택 못 받음" },
+    { key: "benefit", label: "혜택 내용 다름" },
+    { key: "condition", label: "조건(인원 · 소속) 다름" },
+    { key: "hours", label: "영업시간 다름" },
+    { key: "location", label: "위치 다름" },
+    { key: "closed", label: "가게 없어짐" },
     { key: "etc", label: "기타" },
   ],
   general: [
-    { key: "new", label: "새 제휴를 알려요" },
-    { key: "wrong", label: "틀린 정보를 알려요" },
-    { key: "app", label: "앱이 이상해요" },
+    { key: "new", label: "새 제휴 알리기" },
+    { key: "wrong", label: "틀린 정보 알리기" },
+    { key: "app", label: "앱 이상함" },
     { key: "etc", label: "기타" },
   ],
 };
@@ -89,7 +89,7 @@ async function postReport(report) {
     clearTimeout(timer);
   }
   if (!res.ok) {
-    const err = new Error(`제보를 보내지 못했어요 (${res.status})`);
+    const err = new Error(`제보 못 보냄 (${res.status})`);
     // 받는 곳이 없거나(로컬 서버 · 설정 전) 잠깐 문제면 나중에 다시, 내용이 틀렸으면 다시 보내도 소용없어요
     err.retry = res.status >= 500 || [404, 405, 408, 429].includes(res.status);
     throw err;
