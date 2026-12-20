@@ -33,7 +33,7 @@ function storeProblems(s) {
   need(!s.source || /^https:\/\//.test(s.source), "source(출처)는 https:// 로 시작하는 주소");
   need(!s.phone || /^[0-9-]{8,15}$/.test(s.phone), "phone(전화번호)은 \"031-400-0000\" 형식");
   need(!s.photo || /^(images\/|https:\/\/)/.test(s.photo), "photo는 images/… 경로나 https:// 주소");
-  need(typeof s.favorites === "number" && s.favorites >= 0, "favorites(최근 30일 즐겨찾기 수)는 0 이상 숫자");
+  need(typeof s.favorites === "number" && s.favorites >= 0, "favorites(즐겨찾기 수 · 지금은 시연용 예시 값)는 0 이상 숫자");
   need(Array.isArray(s.benefits) && s.benefits.length > 0, "benefits(혜택)가 하나 이상 있어야 함");
   (s.benefits || []).forEach((b, i) => {
     need(b && typeof b.title === "string" && b.title.trim(), `benefits[${i}].title 없음`);

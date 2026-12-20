@@ -82,7 +82,7 @@ function BaseModal({ base, onApply, onClose }) {
           </div>
           <p className="note">
             <Icon name="info" size={16} />
-            인기순은 최근 30일 즐겨찾기 수, 가나다순은 가게 이름 기준
+            인기순은 즐겨찾기 수(시연용 예시 수), 가나다순은 가게 이름 기준
           </p>
           <button className="btn-primary" onClick={() => onApply(pick)}>
             이 기준으로 정렬

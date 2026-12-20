@@ -24,7 +24,7 @@ const INITIAL_FAVORITES = []; // 처음 열었을 때 즐겨찾기 (실제 데�
 
 const SORTS = {
   distance: { label: "거리순", desc: (base) => `${BASES[base].label}에서 가까운 순` },
-  popular: { label: "인기순", desc: () => "최근 30일 즐겨찾기가 많은 순" },
+  popular: { label: "인기순", desc: () => "즐겨찾기가 많은 순 · 시연용 예시 수" },
   name: { label: "가나다순", desc: () => "가게 이름 ㄱ → ㅎ 순" },
 };
 
