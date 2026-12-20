@@ -31,7 +31,9 @@ function pinHtml(store, count, on) {
   const inner = store.photo
     ? `<img class="photo" src="${store.photo}" alt="" />`
     : `<img src="images/icons/${categoryIcon(store.category)}.svg" width="${Math.round(size * 0.44)}" height="${Math.round(size * 0.44)}" alt="" />`;
-  return `<div class="pin ${on ? "is-on" : ""} ${count > 1 ? "is-stack" : ""}">
+  // 처음 뜰 때 정문에서 가까운 핀부터 차례로 떨어져요 (100m마다 0.08초 · 최대 0.45초)
+  const drop = Math.min(450, Math.round(metersBetween(store, BASES.gate) * 0.8));
+  return `<div class="pin ${on ? "is-on" : ""} ${count > 1 ? "is-stack" : ""}" style="--drop:${drop}ms">
     <span class="pin-frame"><span class="thumb ${store.photo ? "" : "cat-" + store.category}" style="width:${size}px;height:${size}px">${inner}</span></span>
     <img class="pin-tail" src="images/map/${on ? "tail-selected" : "tail"}.svg" width="12" height="7" alt="" />
     ${count > 1 ? `<span class="pin-count">${count}</span>` : ""}
@@ -183,6 +185,10 @@ function MapScreen(props) {
   const [mapGen, setMapGen] = useState(0);
   const [engine, setEngine] = useState(null); // "naver"면 아래 줄을 조금 더 올려 네이버 로고를 가리지 않아요
   const ready = mapGen > 0 && !!mapRef.current;
+  // 첫 화면을 다 그렸는지. 그 전에는 '불러오는 중' 화면이 지도를 덮고, 다 그리면 걷히면서 핀이 차례로 떨어져요
+  const [painted, setPainted] = useState(false);
+  const loader = usePresence(!painted ? "on" : null, 320);
+  const [revealing, setRevealing] = useState(false);
   const [forceOsm, setForceOsm] = useState(false); // 네이버 인증 실패 → OpenStreetMap으로 다시 만들기
   // 네이버 지도는 화면 모드가 바뀌면 그 스타일로 새로 만들어요 (OpenStreetMap은 CSS로 바뀌어서 그대로 둬요)
   const mapTheme = useMapTheme();
@@ -237,6 +243,7 @@ function MapScreen(props) {
     let map = null;
     let timer = null;
     setFailed(false);
+    setPainted(false);
     createMap(boxRef.current, {
       center: basePoint(base),
       zoom: MAP_START_ZOOM,
@@ -245,9 +252,13 @@ function MapScreen(props) {
       onClick: () => setSelected(null),
       onFail: () => alive && setForceOsm(true),
       onTiles: (ok) => alive && setTilesFailed(!ok),
+      onPainted: () => alive && setPainted(true),
     }).then((m) => {
       if (!m) {
-        if (alive) setFailed(true);
+        if (alive) {
+          setFailed(true);
+          setPainted(true);
+        }
         return;
       }
       if (!alive) {
@@ -271,6 +282,19 @@ function MapScreen(props) {
       mapRef.current = null;
     };
   }, [forceOsm, retry, styleKey]);
+
+  // 그리기 끝 신호가 안 와도 지도가 뜬 지 2.5초 뒤에는 걷어요 (계속 덮여 있으면 고장 난 줄 알아요)
+  useEffect(() => {
+    if (!ready || painted) return;
+    const t = setTimeout(() => setPainted(true), 2500);
+    return () => clearTimeout(t);
+  }, [mapGen, painted]);
+  useEffect(() => {
+    if (!painted) return;
+    setRevealing(true);
+    const t = setTimeout(() => setRevealing(false), 1100);
+    return () => clearTimeout(t);
+  }, [painted]);
 
   // 인터넷이 끊기면 알리고, 돌아오면 못 받은 지도 바탕을 다시 받아요
   useEffect(() => {
@@ -492,7 +516,7 @@ function MapScreen(props) {
 
   return (
     <div className="screen map-screen">
-      <div className={`map-view ${engine === "naver" ? "is-naver" : ""}`} ref={viewRef}>
+      <div className={`map-view ${engine === "naver" ? "is-naver" : ""} ${!painted ? "is-loading" : revealing ? "is-revealing" : ""}`} ref={viewRef}>
         {/* 지도 위에 뜬 머리 (TopUI의 지도 모양) + 입력 중 검색 결과 바로가기 */}
         <div className="map-top">
           <div
@@ -527,6 +551,36 @@ function MapScreen(props) {
 
         {/* 지도 (핀은 Tab으로도 갈 수 있어요). 머리보다 뒤에 둬서 Tab · 화면 읽기 순서가 검색 → 지도 → 아래 버튼이 돼요 */}
         <div className="map-box" ref={boxRef} />
+
+        {/* 불러오는 중: 핀이 길을 따라 깡총깡총 가게를 찾아가요. 금방 뜨면(0.15초 안) 아예 안 보여요 */}
+        {loader.item && (
+          <div className={`map-loader ${loader.leaving ? "is-leaving" : ""}`} role="status">
+            <span className="sr-only">지도 불러오는 중</span>
+            <div className="map-loader-scene" aria-hidden="true">
+              <span className="map-loader-road" />
+              <span className="map-loader-shadow" />
+              <span className="map-loader-pin">
+                {/* 한 번 뛸 때마다 얼굴이 식당 → 카페 → 술집 → 기타로 바뀌어요 */}
+                <span className="pin-frame">
+                  {["식당", "카페", "술집", "기타"].map((c) => (
+                    <span key={c} className={`thumb cat-${c}`}>
+                      <img src={`images/icons/${categoryIcon(c)}.svg`} width="17" height="17" alt="" />
+                    </span>
+                  ))}
+                </span>
+                <img className="pin-tail" src="images/map/tail.svg" width="12" height="7" alt="" />
+              </span>
+            </div>
+            <p className="map-loader-text" aria-hidden="true">
+              <span>
+                <span>지도 펴는 중</span>
+                <span>제휴 가게 찾는 중</span>
+                <span>핀 꽂는 중</span>
+                <span>지도 펴는 중</span>
+              </span>
+            </p>
+          </div>
+        )}
 
         {failed && (
           <div className="map-empty is-action" role="alert">

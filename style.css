@@ -101,7 +101,8 @@
 }
 
 /* 지도 핀은 어두운 모드에서도 흰 틀 그대로 (사진 핀이 어두운 지도 위에서 먼저 보여요). 핀 안의 색만 밝은 값으로 되돌려요 */
-:root[data-theme="dark"] .pin {
+:root[data-theme="dark"] .pin,
+:root[data-theme="dark"] .map-loader-pin {
   --primary: #2563eb;
   --primary-fill: #2563eb;
   --text-1: #14171f;
@@ -2024,6 +2025,235 @@ img {
 
 .map-box .pin {
   cursor: pointer;
+}
+
+/* ---------- 지도 불러오는 중 ----------
+   핀 하나가 길을 따라 깡총깡총 뛰며 가게를 찾아요 (뛸 때마다 얼굴이 식당 → 카페 → 술집 → 기타).
+   0.15초 뒤에야 나타나서, 금방 뜨는 지도에서는 번쩍이지 않아요. 다 그리면 걷히고 핀이 정문 가까운 곳부터 떨어져요 */
+.map-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 400; /* 지도 위 · 머리(600) · 아래 버튼 줄(500) 아래 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background-color: var(--bg-map);
+  /* 흐릿한 길 격자가 천천히 흘러요 (지도를 펴는 느낌) */
+  --grid: color-mix(in srgb, var(--text-3) 7%, transparent);
+  background-image: linear-gradient(var(--grid) 2px, transparent 2px), linear-gradient(90deg, var(--grid) 2px, transparent 2px);
+  background-size: 88px 88px;
+  animation: map-loader-in 220ms ease-out 150ms both, map-loader-grid 6s linear infinite;
+}
+
+.map-loader.is-leaving {
+  animation: map-loader-out 320ms ease-in both;
+  pointer-events: none;
+}
+
+@keyframes map-loader-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes map-loader-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes map-loader-grid {
+  to {
+    background-position: -88px -88px;
+  }
+}
+
+.map-loader-scene {
+  position: relative;
+  width: 168px;
+  height: 92px;
+}
+
+/* 점선 길: 핀이 앞으로 가는 것처럼 왼쪽으로 흘러요 */
+.map-loader-road {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  height: 4px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, var(--text-3) 0 14px, transparent 14px 28px);
+  opacity: 0.35;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 30%, #000 70%, transparent);
+  animation: map-loader-road 700ms linear infinite;
+}
+
+@keyframes map-loader-road {
+  to {
+    background-position: -28px 0;
+  }
+}
+
+.map-loader-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 30px;
+  height: 8px;
+  margin-left: -15px;
+  border-radius: 50%;
+  background: rgba(11, 15, 26, 0.18);
+  animation: map-loader-shadow 700ms ease-in-out infinite;
+}
+
+@keyframes map-loader-shadow {
+  50% {
+    transform: scale(0.55);
+    opacity: 0.5;
+  }
+}
+
+/* 핀: 지도 위 핀과 같은 모양. 바닥을 기준으로 뛰고, 닿을 때 살짝 눌려요 */
+.map-loader-pin {
+  position: absolute;
+  left: 50%;
+  bottom: 9px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-left: -22px;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 3px 4px rgba(11, 15, 26, 0.22));
+  animation: map-loader-hop 700ms infinite;
+}
+
+@keyframes map-loader-hop {
+  0% {
+    transform: translateY(0) scale(1.12, 0.86);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  12% {
+    transform: translateY(-4px) scale(0.94, 1.08);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  50% {
+    transform: translateY(-30px) scale(1, 1);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  88% {
+    transform: translateY(0) scale(0.96, 1.05);
+  }
+  100% {
+    transform: translateY(0) scale(1.12, 0.86);
+  }
+}
+
+.map-loader-pin .pin-frame {
+  position: relative;
+}
+
+/* 얼굴 4개를 겹쳐 두고, 공중에 떴을 때 하나씩 바꿔요 (한 바퀴 2.8초 = 4번 뜀) */
+.map-loader-pin .thumb {
+  position: absolute;
+  inset: 3px;
+  width: auto;
+  height: auto;
+  border-radius: 9px;
+  opacity: 0;
+  animation: map-loader-face 2800ms steps(1, end) infinite;
+}
+
+.map-loader-pin .thumb:nth-child(1) {
+  animation-delay: -350ms;
+}
+.map-loader-pin .thumb:nth-child(2) {
+  animation-delay: 350ms;
+}
+.map-loader-pin .thumb:nth-child(3) {
+  animation-delay: 1050ms;
+}
+.map-loader-pin .thumb:nth-child(4) {
+  animation-delay: 1750ms;
+}
+
+@keyframes map-loader-face {
+  0% {
+    opacity: 1;
+  }
+  25% {
+    opacity: 0;
+  }
+}
+
+/* 한 줄 안내가 위로 넘어가요 (마지막 줄 = 첫 줄이라 이음매 없이 돌아요) */
+.map-loader-text {
+  height: 20px;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.map-loader-text > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: map-loader-ticker 4200ms infinite;
+}
+
+@keyframes map-loader-ticker {
+  0%,
+  28% {
+    transform: translateY(0);
+  }
+  33%,
+  61% {
+    transform: translateY(-20px);
+  }
+  66%,
+  94% {
+    transform: translateY(-40px);
+  }
+  100% {
+    transform: translateY(-60px);
+  }
+}
+
+/* 불러오는 동안 핀은 숨겨 두고, 걷힐 때 정문 가까운 핀부터 툭툭 떨어져요 (transform은 자리 잡기에 쓰여서 translate · scale로) */
+.map-view.is-loading .map-box .pin {
+  opacity: 0;
+}
+
+.map-view.is-revealing .map-box .pin {
+  animation: pin-drop 420ms cubic-bezier(0.3, 1.4, 0.5, 1) var(--drop, 0ms) both;
+}
+
+@keyframes pin-drop {
+  from {
+    opacity: 0;
+    translate: 0 -22px;
+    scale: 0.9;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-loader-pin .thumb:nth-child(1) {
+    opacity: 1;
+  }
+  .map-loader-text > span {
+    animation: none;
+  }
 }
 
 /* Leaflet 기본 스타일 덮기: 핀 아이콘 상자 없애고, 출처 표기는 작게 (네이버 지도는 상자가 없어요) */
