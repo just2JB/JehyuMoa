@@ -17,9 +17,10 @@ function groupColleges(cond) {
 /* 조건 알약 · 마이 페이지 · 토스트에 쓰는 짧은 이름.
    단과대가 섞이면 '공학대학 +2 · 4명'처럼 적어요. '곳'은 앱 전체에서 가게 수에만 써서
    '외 2곳'이라고 하면 가게 2곳처럼 읽혀요 (docs/ui-proposal U8) */
-function conditionLabel(cond) {
+function conditionLabel(cond, short = false) {
   const colleges = groupColleges(cond);
-  const who = colleges.length > 1 ? `${cond.myCollege} +${colleges.length - 1}` : cond.myCollege;
+  const mine = short ? collegeShort(cond.myCollege) : cond.myCollege;
+  const who = colleges.length > 1 ? `${mine} +${colleges.length - 1}` : mine;
   return `${who} · ${cond.people === 1 ? "혼자" : cond.people + "명"}`;
 }
 

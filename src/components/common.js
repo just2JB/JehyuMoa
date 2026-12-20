@@ -115,7 +115,7 @@ const StoreRow = React.memo(function StoreRow({ store, base, isFav, favCount, on
       </div>
       <div className="save">
         <BookmarkButton on={isFav} onToggle={() => onToggleFav(store)} name={store.name} />
-        <span className="meta">{favCount}</span>
+        {favCount > 0 && <span className="meta">{favCount}</span>}
       </div>
     </div>
   );
@@ -153,7 +153,7 @@ function TopUI({ cond, onOpenCondition, query, setQuery, category, setCategory, 
   const condPill = (
     <button className="cond-pill" onClick={onOpenCondition} aria-label={`조건 바꾸기: ${conditionLabel(cond)}`}>
       <Icon name="users" size={16} />
-      {conditionLabel(cond)}
+      {conditionLabel(cond, isMap)}
       <Icon name="chevron-down-blue" size={16} />
     </button>
   );

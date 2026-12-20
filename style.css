@@ -402,7 +402,7 @@ img {
 }
 
 .list-title {
-  font-size: 15px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -806,7 +806,7 @@ img {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -827,7 +827,7 @@ img {
   min-height: 44px;
   padding: 9px 0;
   border-radius: 9px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
   color: var(--text-3);
 }
@@ -1009,7 +1009,7 @@ img {
 }
 
 .popover .opt b {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
 }
 
@@ -1086,7 +1086,7 @@ img {
 }
 
 .radio-card b {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
 }
 
@@ -1226,7 +1226,7 @@ img {
 
 .hero {
   position: relative;
-  height: 300px;
+  height: 260px;
 }
 
 .hero > img,
@@ -1250,7 +1250,7 @@ img {
   border-radius: 6px;
   background: rgba(11, 15, 26, 0.55);
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 16px;
 }
 
@@ -1356,7 +1356,7 @@ img {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -1407,7 +1407,7 @@ img {
   padding: 12px 4px;
   background: var(--secondary-fill);
   color: #fff;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1.3;
   text-align: center;
@@ -1445,7 +1445,7 @@ img {
 }
 
 .coupon h3 {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.35;
 }
@@ -1461,7 +1461,7 @@ img {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--text-2);
 }
@@ -1793,7 +1793,7 @@ img {
   width: 100%;
   min-height: 52px;
   padding: 14px 16px 14px 20px;
-  font-size: 15px;
+  font-size: 16px;
   text-align: left;
 }
 
@@ -1915,7 +1915,7 @@ img {
   counter-increment: step;
   position: relative;
   padding-left: 34px;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.55;
   color: var(--text-1);
 }
@@ -2083,7 +2083,7 @@ img {
   color: var(--landmark-text);
   /* 테두리 띠는 1px만: 두꺼우면 이름표가 무거워 보여요. 지도 글자와는 진한 바탕 + 옅은 그림자로 갈라요 */
   box-shadow: 0 0 0 1px var(--landmark-ring), 0 1px 4px rgba(11, 15, 26, 0.22);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
@@ -2341,7 +2341,7 @@ img {
 }
 
 .map-results b {
-  font-size: 15px;
+  font-size: 16px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2536,6 +2536,7 @@ img {
 .map-cards {
   position: relative;
   display: flex;
+  align-items: flex-end; /* 카드마다 자기 높이 (가장 긴 카드에 맞춰 늘어나 빈칸이 생기지 않게) · 아래끝을 맞춰요 */
   gap: 8px;
   padding: 0 16px;
   overflow-x: auto;
@@ -2566,7 +2567,6 @@ img {
   pointer-events: none;
 }
 
-/* 한 자리 카드 여러 장은 가장 긴 카드 높이로 맞춰져요. 버튼은 늘 카드 아래에 붙여 빈칸이 버튼 밑에 생기지 않게 */
 .map-card {
   display: flex;
   flex-direction: column;
@@ -2688,7 +2688,7 @@ img {
 }
 
 .map-sheet-head h2 {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -2911,7 +2911,7 @@ img {
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
-  padding: 10px;
+  padding: 10px 10px 24px; /* 아래 저작권 표시(© OpenStreetMap)를 가리지 않게 */
 }
 
 .mini-map-cta {
@@ -3032,7 +3032,7 @@ img {
 .subpage-bar h1 {
   flex: 1;
   min-width: 0;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -3224,7 +3224,7 @@ img {
 }
 
 .ri-main b {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -3302,7 +3302,7 @@ img {
 }
 
 .legal-brief h2 {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -3339,7 +3339,7 @@ img {
   gap: 8px;
   min-height: 52px;
   padding: 12px 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -3429,7 +3429,7 @@ img {
 }
 
 .oss-list b {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -3966,7 +3966,7 @@ mark.hl {
 .demo-head small {
   flex: 1;
   color: var(--text-3);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .demo-head button {
@@ -4019,7 +4019,7 @@ mark.hl {
   padding: 3px 10px;
   border-radius: 99px;
   background: var(--bg-sub);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--text-2);
 }
@@ -4040,18 +4040,18 @@ mark.hl {
 .demo-pad button {
   border-radius: 12px;
   background: var(--bg-sub);
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
 }
 
 .demo-pad .up { grid-area: 1 / 2; }
 .demo-pad .left { grid-area: 2 / 1; }
-.demo-pad .mid { grid-area: 2 / 2; display: grid; place-items: center; font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.demo-pad .mid { grid-area: 2 / 2; display: grid; place-items: center; font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .demo-pad .right { grid-area: 2 / 3; }
 .demo-pad .down { grid-area: 3 / 2; }
 
 .demo-note {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   color: var(--text-3);
   font-variant-numeric: tabular-nums;
