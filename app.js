@@ -233,6 +233,9 @@ function App() {
   // 지도 위에 상세 · 한 단계 안 화면을 열어도(주소에 탭이 없음) 지도의 focusId는 그대로 둬요.
   // 비우면 뒤로 돌아올 때 같은 가게가 '새로 들어온 것'처럼 다시 골라져서, 그사이 고른 핀이 풀리고 지도가 날아가요
   const lastMapFocus = useRef(null);
+  // 상세의 '지도에서 보기'를 누른 횟수. 주소가 이미 같은 가게(#/map/:id)여도 누를 때마다 그 가게로 다시 날아가요
+  // (그 사이 지도를 끌어 옮겼을 수 있어요). 뒤로 가기로 돌아올 때는 늘지 않아서 날아가지 않아요
+  const [showOnMapSeq, setShowOnMapSeq] = useState(0);
   if (route.tab) lastMapFocus.current = route.tab === "map" ? route.focusId || null : null;
   const focusId = route.tab === "map" ? route.focusId || null : route.tab ? null : lastMapFocus.current;
   const mapStores = useMemo(() => {
@@ -472,6 +475,7 @@ function App() {
           {...shared}
           stores={mapStores}
           focusId={focusId}
+          focusSeq={showOnMapSeq}
           onLocate={requestMyPos}
           onMyPos={updateMyPos}
           watchGps={!demoLoc}
@@ -541,7 +545,10 @@ function App() {
             isFav={favSet.has(detailP.item.id)}
             onToggleFav={() => toggleFav(detailP.item)}
             onClose={closeDetail}
-            onShowOnMap={() => navigate("/map/" + encodeURIComponent(detailP.item.id))}
+            onShowOnMap={() => {
+              setShowOnMapSeq((n) => n + 1);
+              navigate("/map/" + encodeURIComponent(detailP.item.id));
+            }}
             onReport={() => openReport(detailP.item)}
             showToast={showToast}
           />

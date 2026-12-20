@@ -156,7 +156,7 @@ function useMouseSwipe(ref) {
 }
 
 function MapScreen(props) {
-  const { stores, noData, base, rowProps, searchQuery, myPos, focusId, query, setQuery, onLocate, onMyPos, watchGps = true, followMe = false, showToast } = props;
+  const { stores, noData, base, rowProps, searchQuery, myPos, focusId, focusSeq = 0, query, setQuery, onLocate, onMyPos, watchGps = true, followMe = false, showToast } = props;
   const viewRef = useRef(null);
   const boxRef = useRef(null);
   const headRef = useRef(null);
@@ -372,12 +372,14 @@ function MapScreen(props) {
   }, [myPos, followMe, mapGen]);
 
   // #/map/:id (상세의 '지도에서 보기'): 지도가 준비되면 그 가게로 부드럽게 날아가 핀을 골라요.
-  // 가게 전체가 보이는 처음 화면에서 날아가므로 학교와 어느 쪽 · 얼마나 떨어졌는지 보여요 (M7)
+  // 가게 전체가 보이는 처음 화면에서 날아가므로 학교와 어느 쪽 · 얼마나 떨어졌는지 보여요 (M7).
+  // 다른 탭에서 넘어오면 지도를 막 만든 참이라, 첫 화면을 다 그린 뒤에 날아요.
+  // 그리는 중에 움직이라고 하면 네이버 지도가 무시해서 처음 화면(전체 보기)에 그대로 멈춰 있었어요
   useEffect(() => {
-    if (!ready || !focusId) return;
+    if (!ready || !painted || !focusId) return;
     const s = stores.find((x) => x.id === focusId);
     if (s) pick(s);
-  }, [mapGen, focusId]);
+  }, [mapGen, focusId, focusSeq, painted]);
 
   // 검색 · 업종 · 조건으로 가게 목록이 바뀌면 결과가 모두 보이게 다시 맞춰요.
   // 결과가 화면 밖에 있으면 '없다'고 오해해요 (M7). 검색은 입력을 멈춘 뒤(0.45초)에 맞춰요
