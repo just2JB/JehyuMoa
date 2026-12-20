@@ -13,6 +13,7 @@ const MAP_FIT_MAX_ZOOM = 18; // 가게가 한두 곳뿐일 때 너무 크게 확
 const MAP_FIT_RADIUS = 1000; // 학교 주변 전체 보기: 정문에서 이만큼(m) 안의 가게만 맞춰요. 멀리 있는 가게 한 곳 때문에 지도가 너무 작아지지 않게
 const CLUSTER_PX = 60; // 화면에서 이 거리보다 가까운 핀은 하나로 묶어요 (핀 44 + 숫자 배지가 겹치지 않게)
 const FAR_M = 5000; // 내 위치가 정문에서 이보다 멀면 학교 주변을 보여 줘요
+const MAX_DOTS = 7; // 묶음 카드가 이보다 많으면 점 대신 '3 / 67' 숫자로 보여 줘요
 /* 핀은 좌표(꼬리 끝)에서 위로 솟아 있어요(고른 핀 54px 틀 + 꼬리 7px). 지도를 맞추거나 핀이 가렸는지 볼 때
    이만큼 더 비워야 뜬 머리 · 화면 끝에 잘리지 않아요 */
 const PIN_UP = 62;
@@ -681,12 +682,17 @@ function MapScreen(props) {
                   );
                 })}
               </div>
-              {/* 묶음 카드: 지금 몇 번째인지 카드 바로 아래 점으로 (옆 카드가 살짝 보여 넘길 수 있다는 건 따로 말하지 않아요) */}
+              {/* 묶음 카드: 지금 몇 번째인지 카드 바로 아래에 (옆 카드가 살짝 보여 넘길 수 있다는 건 따로 말하지 않아요).
+                  몇 곳 안 되면 점, 많으면 점이 화면을 넘쳐서 '3 / 67' 숫자로 */}
               {cardStores.length > 1 && (
-                <div className="map-cards-dots" role="img" aria-label={`이 자리 ${cardStores.length}곳 중 ${cardIndex + 1}번째`}>
-                  {cardStores.map((s, i) => (
-                    <i key={s.id} className={i === cardIndex ? "is-on" : ""} />
-                  ))}
+                <div className="map-cards-pager" role="img" aria-label={`이 자리 ${cardStores.length}곳 중 ${cardIndex + 1}번째`}>
+                  {cardStores.length <= MAX_DOTS ? (
+                    cardStores.map((s, i) => <i key={s.id} className={i === cardIndex ? "is-on" : ""} />)
+                  ) : (
+                    <span>
+                      <b>{cardIndex + 1}</b> / {cardStores.length}
+                    </span>
+                  )}
                 </div>
               )}
             </div>
