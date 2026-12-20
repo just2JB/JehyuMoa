@@ -2745,19 +2745,32 @@ img {
   }
 }
 
-/* 묶음 카드 아래 점: 지금 몇 번째 카드인지. 지도 위에 떠서 작은 알약 바탕을 깔아요 */
-.map-cards-dots {
+/* 묶음 카드 아래: 지금 몇 번째 카드인지. 지도 위에 떠서 작은 알약 바탕을 깔아요.
+   몇 곳이면 점, 많으면 '3 / 67' 숫자 (점이 화면 폭을 넘치지 않게) */
+.map-cards-pager {
+  position: relative; /* 카드 줄(.map-cards, relative)의 아래 여백 · 그림자보다 위에 */
   align-self: center;
   display: inline-flex;
+  align-items: center;
   gap: 4px;
-  margin-top: 8px;
-  padding: 5px 7px;
-  border-radius: 8px;
+  height: 20px;
+  margin-top: 6px;
+  padding: 0 8px;
+  border-radius: 10px;
   background: var(--bg-screen);
   box-shadow: 0 2px 8px rgba(11, 15, 26, 0.12);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
 }
 
-.map-cards-dots i {
+.map-cards-pager b {
+  color: var(--text-1);
+  font-weight: 700;
+}
+
+.map-cards-pager i {
   width: 5px;
   height: 5px;
   border-radius: 3px;
@@ -2765,9 +2778,15 @@ img {
   transition: width 0.18s var(--ease-out), background-color 0.18s;
 }
 
-.map-cards-dots i.is-on {
+.map-cards-pager i.is-on {
   width: 12px;
   background: var(--primary-fill);
+}
+
+/* 묶음 카드일 때는 카드 · 알약을 아래로 더 내려요. 가운데 작은 알약만 맨 아래 줄에 오고
+   카드는 그 위라서, 오른쪽 아래 네이버 로고 · 왼쪽 아래 지도 출처 표기는 그대로 보여요 */
+.map-view .map-bottom:has(.map-cards-pager) {
+  bottom: 8px;
 }
 
 .map-cards-wrap {
@@ -2786,7 +2805,10 @@ img {
   display: flex;
   align-items: flex-end; /* 카드마다 자기 높이 (가장 긴 카드에 맞춰 늘어나 빈칸이 생기지 않게) · 아래끝을 맞춰요 */
   gap: 8px;
-  padding: 0 16px;
+  /* 옆으로 넘기는 상자(overflow-x)는 위아래도 잘라서, 카드 그림자가 카드 높이의 띠로 잘려 보였어요.
+     위아래 여백을 그림자만큼 두고 같은 만큼 바깥 여백을 빼서 자리는 그대로 */
+  padding: 10px 16px 18px;
+  margin: -10px 0 -18px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   touch-action: pan-x;
@@ -2823,7 +2845,7 @@ img {
   border-radius: 18px;
   overflow: hidden;
   background: var(--bg-screen);
-  box-shadow: 0 6px 20px rgba(11, 15, 26, 0.16);
+  box-shadow: 0 4px 14px rgba(11, 15, 26, 0.14);
 }
 
 .map-cards .map-card:not(:only-child) {
