@@ -2307,6 +2307,8 @@ img {
 .map-me {
   position: relative;
   display: block;
+  /* 가게 핀보다 위에 그리지만 누를 일은 없어서, 아래 핀을 누르는 손가락을 막지 않게 해요 */
+  pointer-events: none;
   width: 18px;
   height: 18px;
   border-radius: 50%;
