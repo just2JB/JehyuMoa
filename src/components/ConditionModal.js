@@ -55,7 +55,7 @@ function ConditionModal({ cond, onApply, onClose }) {
               </button>
             </div>
             <p className="modal-desc">
-              {isAdd ? "같이 가는 사람의 단과대를 골라 주세요." : "ERICA 단과대 10곳 중에서 골라 주세요."}
+              {isAdd ? "같이 가는 사람의 단과대 고르기" : "ERICA 단과대 10곳 중에서 고르기"}
             </p>
             <div className="college-grid">
               {COLLEGES.map((c) => {
@@ -105,12 +105,12 @@ function ConditionModal({ cond, onApply, onClose }) {
       <div className="modal-wrap">
         <div className="modal" role="dialog" aria-modal="true" aria-labelledby="cond-title" tabIndex={-1} ref={boxRef}>
           <div className="modal-head">
-            <h2 id="cond-title">누구랑 가요?</h2>
+            <h2 id="cond-title">같이 가는 사람</h2>
             <button className="icon-btn" onClick={onClose} aria-label="닫기">
               <Icon name="x" size={18} />
             </button>
           </div>
-          <p className="modal-desc">같이 가는 인원과 소속에 맞는 혜택만 보여 드려요.</p>
+          <p className="modal-desc">같이 가는 인원 · 소속에 맞는 혜택만 표시</p>
 
           <div className="segment" role="radiogroup" aria-label="혼자 또는 같이">
             <button role="radio" aria-checked={!together} className={!together ? "is-on" : ""} onClick={() => setTogether(false)}>
@@ -182,10 +182,10 @@ function ConditionModal({ cond, onApply, onClose }) {
               <p className={`status-line ${ready ? "ok" : ""}`}>
                 {ready ? <Icon name="check-green" size={16} /> : <Icon name="info" size={16} />}
                 {!ready
-                  ? "같이 가는 사람을 더해 주세요"
+                  ? "같이 가는 사람 더하기"
                   : colleges.length > 1
-                  ? `${colleges.length}개 단과대 · ${mixTotal}명이 같이 가요`
-                  : `모두 ${draft.myCollege} · ${mixTotal}명이 같이 가요`}
+                  ? `${colleges.length}개 단과대 · ${mixTotal}명이 같이 감`
+                  : `모두 ${draft.myCollege} · ${mixTotal}명이 같이 감`}
               </p>
             </>
           )}

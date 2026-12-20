@@ -28,16 +28,16 @@ function ReportSheet({ store, onClose, onDone, onOpenPrivacy }) {
 
   const placeholder =
     {
-      ended: "언제부터 안 되는지 알면 적어 주세요 (선택)",
-      refused: "어떤 혜택을, 언제 요청했는지 적어 주세요 (선택)",
-      benefit: "실제 혜택이 무엇인지 적어 주세요 (선택)",
-      condition: "실제 조건이 무엇인지 적어 주세요 (선택)",
-      hours: "실제 영업시간을 적어 주세요 (선택)",
-      location: "실제 위치(건물 · 층)를 적어 주세요 (선택)",
-      new: "가게 이름과 혜택, 공지 링크를 적어 주세요",
-      wrong: "어느 가게의 무엇이 틀렸는지 적어 주세요 (선택)",
-      app: "어느 화면에서 무엇이 이상했는지 적어 주세요 (선택)",
-    }[reason] || "자세한 내용을 적어 주세요";
+      ended: "언제부터 안 되는지 알면 적기 (선택)",
+      refused: "어떤 혜택을, 언제 요청했는지 적기 (선택)",
+      benefit: "실제 혜택 (선택)",
+      condition: "실제 조건 (선택)",
+      hours: "실제 영업시간 (선택)",
+      location: "실제 위치(건물 · 층) (선택)",
+      new: "가게 이름 · 혜택 · 공지 링크 적기",
+      wrong: "어느 가게의 무엇이 틀렸는지 적기 (선택)",
+      app: "어느 화면에서 무엇이 이상했는지 적기 (선택)",
+    }[reason] || "자세한 내용 적기";
 
   const submit = async () => {
     if (!ready) return;
@@ -72,10 +72,10 @@ function ReportSheet({ store, onClose, onDone, onOpenPrivacy }) {
           <p className="modal-desc">
             {store ? (
               <>
-                <b>{store.name}</b> 정보 중 무엇이 달랐나요? 운영팀이 확인하고 고칠게요.
+                <b>{store.name}</b> 정보 중 달랐던 부분 알리기 · 운영팀이 확인 후 고침
               </>
             ) : (
-              "새 제휴나 틀린 정보를 알려 주시면 운영팀이 확인하고 반영할게요."
+              "새 제휴나 틀린 정보를 알리면 운영팀이 확인 후 반영"
             )}
           </p>
 
@@ -120,8 +120,8 @@ function ReportSheet({ store, onClose, onDone, onOpenPrivacy }) {
           <p className="note">
             <Icon name="info" size={16} />
             <span>
-              이름 · 연락처 같은 개인정보는 적지 마세요 (개인정보 요청에 답을 받아야 할 때만 답받을 이메일을 적어 주세요). 보낸 내용은
-              운영팀에게 그대로 전달돼요.{" "}
+              이름 · 연락처 같은 개인정보는 적지 않기 (개인정보 요청에 답을 받아야 할 때만 답받을 이메일 적기). 보낸 내용은
+              운영팀에게 그대로 전달됨.{" "}
               {onOpenPrivacy && (
                 <button className="inline-link" onClick={onOpenPrivacy}>
                   개인정보 처리방침

@@ -120,7 +120,7 @@ function App() {
       })
       .catch((e) => {
         console.error("[제휴모아] 제휴 데이터를 불러오지 못했어요. 인터넷 연결이나 config.js의 DATA_URL을 확인하세요.", e);
-        setLoadError(e.message || "제휴 정보를 불러오지 못했어요");
+        setLoadError(e.message || "제휴 정보를 불러오지 못함");
       });
   };
   useEffect(load, []);
@@ -129,7 +129,7 @@ function App() {
   useSplashExit(Boolean(stores), Boolean(loadError));
   // 전에 못 보낸 제보가 있으면 조용히 다시 보내요
   useEffect(() => {
-    flushReports().then((n) => n > 0 && showToast(`보관해 둔 제보 ${n}건을 보냈어요`));
+    flushReports().then((n) => n > 0 && showToast(`보관해 둔 제보 ${n}건 보냄`));
   }, []);
 
   // 내 위치는 거리 계산(MY_POS)과 지도 파란 점(myPos)에 같이 써요
@@ -145,13 +145,13 @@ function App() {
     }
   };
   const requestMyPos = (onOk, onFail) => {
-    if (!navigator.geolocation) return onFail("이 브라우저는 위치를 지원하지 않아요");
+    if (!navigator.geolocation) return onFail("위치를 지원하지 않는 브라우저");
     navigator.geolocation.getCurrentPosition(
       (p) => {
         updateMyPos({ lat: p.coords.latitude, lng: p.coords.longitude });
         onOk(MY_POS);
       },
-      (err) => onFail(err.code === 1 ? "위치 권한이 없어 정문 기준으로 보여 드려요" : "위치를 찾지 못해 정문 기준으로 보여 드려요"),
+      (err) => onFail(err.code === 1 ? "위치 권한 없음 · 정문 기준으로 표시" : "위치를 찾지 못함 · 정문 기준으로 표시"),
       { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
     );
   };
@@ -175,11 +175,11 @@ function App() {
   const toggleFav = useStableFn((store) => {
     if (favSet.has(store.id)) {
       setFavorites(favorites.filter((id) => id !== store.id));
-      showToast(`${withObjectJosa(store.name)} 즐겨찾기에서 뺐어요`);
+      showToast(`${withObjectJosa(store.name)} 즐겨찾기에서 뺌`);
     } else {
       setFavorites([...favorites, store.id]);
       showToast(
-        `${withObjectJosa(store.name)} 즐겨찾기에 담았어요`,
+        `${withObjectJosa(store.name)} 즐겨찾기에 담음`,
         "보기",
         () => {
           openedInApp.current = 0;
@@ -288,12 +288,12 @@ function App() {
   const clearRecent = () => {
     const before = recent;
     setRecent([]);
-    showToast("최근 본 기록을 지웠어요", "되돌리기", () => setRecent(before));
+    showToast("최근 본 기록 지움", "되돌리기", () => setRecent(before));
   };
   const clearFavorites = () => {
     const before = favorites;
     setFavorites([]);
-    showToast("즐겨찾기를 비웠어요", "되돌리기", () => setFavorites(before), "fav");
+    showToast("즐겨찾기 비움", "되돌리기", () => setFavorites(before), "fav");
   };
   // 이 기기의 jehyumoa: 저장소를 모두 지우고 화면 상태도 처음 열었을 때로 (새로고침 없이).
   // 시연 뒤 처음 상태로 되돌리는 버튼이기도 해요 (README PC 시연 패널)
@@ -315,7 +315,7 @@ function App() {
     setRecent([]);
     if (!demoLoc) updateMyPos(null);
     setOverlay(null);
-    showToast("이 기기 데이터를 지우고 처음 상태로 되돌렸어요");
+    showToast("이 기기 데이터 지움 · 처음 상태로 되돌림");
   };
   // 기본 정렬 줄을 누르면 그 줄 바로 아래에서 정렬 메뉴가 펼쳐져요 (화면 아래로 넘치지 않게)
   const openSortFrom = (el) => {
@@ -432,13 +432,13 @@ function App() {
           {loadError ? (
             <>
               <h2>{loadError}</h2>
-              <p>인터넷 연결을 확인하고 다시 시도해 주세요.</p>
+              <p>인터넷 연결 확인 후 다시 시도</p>
               <button className="btn-primary" onClick={load}>
                 다시 시도
               </button>
             </>
           ) : (
-            <p>제휴 정보를 불러오는 중이에요</p>
+            <p>제휴 정보 불러오는 중</p>
           )}
         </div>
       </div>
@@ -573,7 +573,7 @@ function App() {
               requestMyPos(
                 () => {
                   setBase("me");
-                  showToast("지금 내 위치에서 가까운 순으로 보여 드려요");
+                  showToast("지금 내 위치에서 가까운 순으로 표시");
                 },
                 (msg) => {
                   setBase("gate");
@@ -604,12 +604,12 @@ function App() {
           onDone={(result, open) => {
             if (result === "failed") {
               // 내용이 틀려 받지 않았어요: 시트와 적은 내용을 그대로 두고 고쳐서 다시 보낼 수 있게
-              showToast("제보를 보내지 못했어요. 내용을 확인해 주세요");
+              showToast("제보를 보내지 못함 · 내용 확인 필요");
               return;
             }
             if (open && overlayRef.current === "report") setOverlay(null);
-            if (result === "sent") showToast("제보를 보냈어요. 고마워요!");
-            else showToast("지금은 보낼 수 없어 기기에 보관했어요. 다음에 앱을 열 때 보내요");
+            if (result === "sent") showToast("제보 보냄");
+            else showToast("보낼 수 없어 기기에 보관함 · 다음에 앱을 열 때 보냄");
           }}
         />
       )}
@@ -624,7 +624,7 @@ function App() {
           onApply={(c) => {
             setCond(c);
             setOverlay(null);
-            showToast(`${conditionLabel(c)} 조건으로 보여 드려요`);
+            showToast(`${conditionLabel(c)} 조건으로 표시`);
           }}
         />
       )}
@@ -650,7 +650,7 @@ function App() {
       onUseAsBase={() => {
         setBase("me");
         setSort("distance");
-        showToast("가상 위치에서 가까운 순으로 보여 드려요");
+        showToast("가상 위치에서 가까운 순으로 표시");
       }}
     />
     </>

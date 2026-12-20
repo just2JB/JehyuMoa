@@ -7,16 +7,16 @@
    개인정보 처리방침(src/screens/LegalPages.js 3 · 9번)과 같아야 해요. 바꾸면 처리방침도 같이 고쳐 주세요. */
 
 const REASONS = {
-  ended: "제휴가 끝났어요",
-  refused: "혜택을 안 해 줬어요",
-  benefit: "혜택 내용이 달라요",
-  condition: "조건(인원 · 소속)이 달라요",
-  hours: "영업시간이 달라요",
-  location: "위치가 달라요",
-  closed: "가게가 없어졌어요",
-  new: "새 제휴를 알려요",
-  wrong: "틀린 정보를 알려요",
-  app: "앱이 이상해요",
+  ended: "제휴 끝남",
+  refused: "혜택 못 받음",
+  benefit: "혜택 내용 다름",
+  condition: "조건(인원 · 소속) 다름",
+  hours: "영업시간 다름",
+  location: "위치 다름",
+  closed: "가게 없어짐",
+  new: "새 제휴 알리기",
+  wrong: "틀린 정보 알리기",
+  app: "앱 이상함",
   etc: "기타",
 };
 
@@ -74,21 +74,21 @@ module.exports = async (req, res) => {
     res.end(JSON.stringify(body));
   };
 
-  if (req.method !== "POST") return reply(405, { error: "POST만 받아요" });
+  if (req.method !== "POST") return reply(405, { error: "POST만 받음" });
 
   const token = process.env.REPORT_GITHUB_TOKEN;
   const repo = (process.env.REPORT_GITHUB_REPO || "").trim();
-  if (!token || !/^[\w.-]+\/[\w.-]+$/.test(repo)) return reply(503, { error: "제보 받을 곳이 아직 설정되지 않았어요" });
+  if (!token || !/^[\w.-]+\/[\w.-]+$/.test(repo)) return reply(503, { error: "제보 받을 곳이 아직 설정되지 않음" });
 
   const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
-  if (tooMany(ip)) return reply(429, { error: "잠시 후 다시 보내 주세요" });
+  if (tooMany(ip)) return reply(429, { error: "잠시 후 다시 시도" });
 
   let body = req.body;
   if (typeof body === "string") {
     try {
       body = JSON.parse(body);
     } catch (e) {
-      return reply(400, { error: "형식이 맞지 않아요" });
+      return reply(400, { error: "형식이 맞지 않음" });
     }
   }
   body = body || {};
@@ -97,9 +97,9 @@ module.exports = async (req, res) => {
   const storeId = clean(body.storeId, 60);
   const storeName = plain(clean(body.storeName, 60));
   const memo = clean(body.memo, 300);
-  if (!REASONS[reason]) return reply(400, { error: "제보 이유가 맞지 않아요" });
-  if (storeId && !/^[a-z0-9-]+$/.test(storeId)) return reply(400, { error: "가게 id가 맞지 않아요" });
-  if ((reason === "etc" || reason === "new") && memo.length < 2) return reply(400, { error: "내용을 적어 주세요" });
+  if (!REASONS[reason]) return reply(400, { error: "제보 이유가 맞지 않음" });
+  if (storeId && !/^[a-z0-9-]+$/.test(storeId)) return reply(400, { error: "가게 id가 맞지 않음" });
+  if ((reason === "etc" || reason === "new") && memo.length < 2) return reply(400, { error: "내용 적기" });
 
   const title = `제보; ${storeName || "가게 미지정"} · ${REASONS[reason]}`;
   const lines = [
@@ -110,9 +110,9 @@ module.exports = async (req, res) => {
     "**내용**",
     memo ? block(memo) : "_(내용 없음)_",
     "",
-    "> 제휴모아 앱의 제보 시트에서 자동으로 만들어진 이슈예요. 확인 후 `data/stores.json`을 고치고 닫아 주세요.",
-    "> 받은 날부터 1년이 지나면 이 이슈를 삭제해 주세요 (개인정보 처리방침 3번 · 닫기만 하면 남아 있어요).",
-    "> 내용에 이름 · 연락처 같은 개인정보가 있으면 수정하지 말고 처리한 뒤 이슈를 삭제하거나, 이미 수정했다면 수정 기록(edit history)에서 그 버전을 지워 주세요.",
+    "> 제휴모아 앱의 제보 시트에서 자동으로 만들어진 이슈. 확인 후 `data/stores.json`을 고치고 닫기.",
+    "> 받은 날부터 1년이 지나면 이 이슈 삭제하기 (개인정보 처리방침 3번 · 닫기만 하면 남아 있음).",
+    "> 내용에 이름 · 연락처 같은 개인정보가 있으면 수정하지 말고 처리한 뒤 이슈 삭제하기. 이미 수정했다면 수정 기록(edit history)에서 그 버전 지우기.",
   ];
 
   const headers = {
@@ -131,7 +131,7 @@ module.exports = async (req, res) => {
     // 처리방침은 '비공개 저장소에 보관해요'라고 약속해요. 공개 저장소면 제보가 모두에게 보이니 받지 않아요
     if (!(await isPrivateRepo(repo, headers))) {
       console.error("[report] REPORT_GITHUB_REPO must be a private repository (visibility: private)");
-      return reply(503, { error: "제보 받을 곳이 아직 설정되지 않았어요" });
+      return reply(503, { error: "제보 받을 곳이 아직 설정되지 않음" });
     }
     let gh = await create(["제보"]);
     // '제보' 라벨을 쓸 수 없는 저장소 · 토큰이면 라벨 없이 한 번 더
@@ -143,6 +143,6 @@ module.exports = async (req, res) => {
     const issue = await gh.json();
     return reply(201, { ok: true, number: issue.number });
   } catch (e) {
-    return reply(502, { error: "GitHub에 연결하지 못했어요" });
+    return reply(502, { error: "GitHub에 연결하지 못함" });
   }
 };

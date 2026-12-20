@@ -48,12 +48,12 @@ function openState(hours, now = new Date()) {
   // 어제 시작한 새벽 영업이 아직 이어지는지, 오늘 영업 중인지
   if (yesterday) {
     const [, close] = spanOf(yesterday);
-    if (close > 24 * 60 && cur < close - 24 * 60) return { isOpen: true, label: "영업 중", text: `${hourText(yesterday.close)}에 닫아요` };
+    if (close > 24 * 60 && cur < close - 24 * 60) return { isOpen: true, label: "영업 중", text: `${hourText(yesterday.close)}에 영업 종료` };
   }
   if (today) {
     const [open, close] = spanOf(today);
-    if (cur >= open && cur < close) return { isOpen: true, label: "영업 중", text: `${hourText(today.close)}에 닫아요` };
-    if (cur < open) return { isOpen: false, label: "영업 전", text: `${hourText(today.open)}에 열어요` };
+    if (cur >= open && cur < close) return { isOpen: true, label: "영업 중", text: `${hourText(today.close)}에 영업 종료` };
+    if (cur < open) return { isOpen: false, label: "영업 전", text: `${hourText(today.open)}에 영업 시작` };
   }
 
   // 오늘은 끝났거나 쉬는 날: 다음 여는 날을 찾아요
@@ -62,14 +62,14 @@ function openState(hours, now = new Date()) {
     const h = dayHours(hours, d);
     if (!h) continue;
     const when = i === 1 ? "내일" : `${DAY_NAMES[d]}요일`;
-    return { isOpen: false, label: today ? "영업 종료" : "오늘 휴무", text: `${when} ${hourText(h.open)}에 열어요` };
+    return { isOpen: false, label: today ? "영업 종료" : "오늘 휴무", text: `${when} ${hourText(h.open)}에 영업 시작` };
   }
-  return { isOpen: false, label: "휴무", text: "영업 정보가 없어요" };
+  return { isOpen: false, label: "휴무", text: "영업 정보 없음" };
 }
 
 /** 상세 '영업' 줄: 같은 시간인 요일끼리 묶어요. 예) ["월~금 오전 11시 ~ 오후 10시", "토 오후 12시 ~ 오후 8시", "일 휴무"] */
 function hoursLines(hours) {
-  if (!hours) return ["정보 없음 (가게에 확인해 주세요)"];
+  if (!hours) return ["정보 없음 (가게에 확인 필요)"];
   const textOf = (h) => (h ? `${hourText(h.open)} ~ ${hourText(h.close)}` : "휴무");
   const groups = [];
   WEEK_ORDER.forEach((d) => {
@@ -98,6 +98,6 @@ function benefitTimeState(b, hours, now = new Date()) {
   const to = minutesOf(toText);
   // 오후 9시부터 새벽 2시까지처럼 자정을 넘기는 조건도 받아요
   const ok = from < to ? cur >= from && cur < to : cur >= from || cur < to;
-  if (ok) return { ok, text: b.timeTo ? `지금 받을 수 있어요 · ${hourText(b.timeTo)}까지` : "지금 받을 수 있어요" };
-  return { ok, text: `${hourText(fromText)}부터 ${hourText(toText)}까지 받을 수 있어요` };
+  if (ok) return { ok, text: b.timeTo ? `지금 받을 수 있음 · ${hourText(b.timeTo)}까지` : "지금 받을 수 있음" };
+  return { ok, text: `${hourText(fromText)}부터 ${hourText(toText)}까지 받을 수 있음` };
 }

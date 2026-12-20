@@ -1714,7 +1714,7 @@ img {
 /* 요약: 카드 세 장 대신 한 상자를 세 칸으로 나눠요. 누르면 그 화면으로 가요 */
 .summary {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;

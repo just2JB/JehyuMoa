@@ -58,7 +58,7 @@ function BaseModal({ base, onApply, onClose }) {
               <Icon name="x" size={18} />
             </button>
           </div>
-          <p className="modal-desc">어디서부터 가까운 순으로 정렬할까요?</p>
+          <p className="modal-desc">가까운 순으로 정렬할 기준 위치</p>
           <div className="radio-list" role="radiogroup">
             {Object.keys(BASES).map((key) => (
               <button
@@ -74,7 +74,7 @@ function BaseModal({ base, onApply, onClose }) {
                   <small>
                     {BASES[key].desc}
                     {/* 위치를 묻기 전에 어디에 쓰는지 먼저 알려요 (개인정보 처리방침 2번) */}
-                    {key === "me" && ". 위치는 이 기기 안에서만 써요"}
+                    {key === "me" && " · 위치는 이 기기 안에서만 사용"}
                   </small>
                 </span>
               </button>
@@ -82,7 +82,7 @@ function BaseModal({ base, onApply, onClose }) {
           </div>
           <p className="note">
             <Icon name="info" size={16} />
-            인기순은 최근 30일 즐겨찾기 수, 가나다순은 가게 이름으로 정해요.
+            인기순은 최근 30일 즐겨찾기 수, 가나다순은 가게 이름 기준
           </p>
           <button className="btn-primary" onClick={() => onApply(pick)}>
             이 기준으로 정렬
